@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imagination | Observation Sandbox</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1150px;background:#0d2125;color:#fff4d9;font:16px/1.5 system-ui}
+h1{font:clamp(32px,5vw,54px) Georgia;margin:4px 0}small{color:#8addc5;letter-spacing:.16em}
+nav,footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:14px 0}
+button,input::file-selector-button{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:#ffdb86;color:#172d30;cursor:pointer}
+input{max-width:100%;accent-color:#ffdb86}canvas{width:100%;height:54vh;display:block;background:radial-gradient(#284a4e,#152f34);border:1px solid #456267;border-radius:14px;touch-action:none;cursor:grab}
+output,p{color:#b6d6ce}footer span:before{content:"";display:inline-block;background:var(--color);width:12px;height:12px;border-radius:50%;margin-right:6px}
+</style>
+<small>OBSERVATION SANDBOX</small><h1>Imagination</h1>
+<nav><input aria-label="Open an OBJ" id="file" type="file" accept=".obj"><button id="reset">Reset view</button><label><input type="checkbox" id="edges" checked> Edges</label><label>Zoom <input type="range" min="30" max="240" value="100" id="zoom"></label></nav>
+<canvas id="view" aria-label="Drag to rotate a local OBJ"></canvas>
+<footer id="legend"></footer><output id="info">Drop an OBJ here. Everything stays on your computer.</output>
+<p>Drag to rotate. Colours identify named groups in the file. Pink marks groups labelled assumed, unseen or guessed. This viewer shows shape only.</p>
+<script>
+const el=id=>document.getElementById(id),canvas=el('view'),ctx=canvas.getContext('2d')
+let model,yaw,pitch
+function parse(text){
+ const points=[],faces=[],colors=new Map()
+ let group='surface'
+ for(const line of text.split(/\r?\n/)){
+  const [kind,...args]=line.split('#')[0].trim().split(/\s+/)
+  if(kind==='v'){
+   const v=args.slice(0,3).map(Number)
+   if(v.length!==3||!v.every(Number.isFinite))throw Error('Invalid vertex')
+   points.push(v)
+  }else if(kind==='g'||kind==='o')group=args.join(' ')||'surface'
+  else if(kind==='f'){
+   const ids=args.map(x=>Number(x.split('/')[0])).map(i=>i<0?points.length+i:i-1)
+   if(ids.length<3||ids.some(i=>!Number.isInteger(i)||!points[i]))throw Error('Invalid face')
+   if(!colors.has(group))colors.set(group,/assum|unseen|guess/i.test(group)?'#dc8b99':/path/i.test(group)?'#ffda83':['#76cfaf','#88b9e5','#dab880','#b2db73'][colors.size%4])
+   faces.push({ids,group})
+  }
+ }
+ if(!faces.length)throw Error('Choose an OBJ with vertices and faces.')
+ const mid=[0,1,2].map(k=>(points.reduce((m,v)=>Math.max(m,v[k]),-Infinity)+points.reduce((m,v)=>Math.min(m,v[k]),Infinity))/2)
+ const vertices=points.map(v=>v.map((n,k)=>n-mid[k]))
+ const radius=vertices.reduce((r,v)=>Math.max(r,Math.hypot(...v)),0)
+ if(!Number.isFinite(radius)||!radius)throw Error('Invalid size')
+ return {vertices,faces,radius,colors}
+}
+function draw(){
+ const w=canvas.width=Math.round(canvas.clientWidth*devicePixelRatio),h=canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
+ if(!model){ctx.fillStyle='#b6d6ce';ctx.textAlign='center';ctx.font=18*devicePixelRatio+'px system-ui';ctx.fillText('Drop a .obj file here',w/2,h/2);return}
+ const scale=Math.min(w,h)*.46*el('zoom').value/100/model.radius
+ const projected=model.vertices.map(([x,y,z])=>{
+  const u=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z*Math.cos(yaw)
+  return [w/2+scale*u,h/2+scale*(d*Math.sin(pitch)-y*Math.cos(pitch)),d*Math.cos(pitch)+y*Math.sin(pitch)]
+ })
+ const sorted=model.faces.map(f=>({...f,depth:f.ids.reduce((s,i)=>s+projected[i][2],0)/f.ids.length})).sort((a,b)=>a.depth-b.depth)
+ for(const {ids,group} of sorted){
+  ctx.beginPath()
+  ids.forEach((i,k)=>{const [x,y]=projected[i];if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)})
+  ctx.closePath();ctx.fillStyle=model.colors.get(group);ctx.fill()
+  if(el('edges').checked){ctx.lineWidth=1.3*devicePixelRatio;ctx.strokeStyle='#15282d';ctx.stroke()}
+ }
+}
+function reset(){yaw=-.34;pitch=.56;el('zoom').value=100;draw()}
+async function openFile(file){
+ if(!file)return
+ try{
+  model=parse(await file.text())
+  el('legend').replaceChildren()
+  for(const [name,color] of model.colors){
+   const label=document.createElement('span');label.textContent=name.replaceAll('_',' ');label.style.setProperty('--color',color);el('legend').append(label)
+  }
+  el('info').textContent=file.name+' · '+model.vertices.length+' vertices · '+model.faces.length+' faces'
+  reset()
+ }catch(e){model=null;el('legend').replaceChildren();el('info').textContent=e.message;draw()}
+}
+el('file').onchange=e=>openFile(e.target.files[0])
+window.ondragover=e=>e.preventDefault()
+window.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0])}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId)
+ const x=e.clientX,y=e.clientY,a=yaw,b=pitch
+ canvas.onpointermove=m=>{if(canvas.hasPointerCapture(m.pointerId)){yaw=a-(m.clientX-x)*.012;pitch=Math.max(-1.57,Math.min(1.57,b+(m.clientY-y)*.012));draw()}}
+}
+el('edges').onchange=el('zoom').oninput=window.onresize=draw
+el('reset').onclick=reset;reset()
+</script></html>

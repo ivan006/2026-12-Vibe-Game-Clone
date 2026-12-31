@@ -3,3 +3,11 @@
 /game/dist
 /game/dist
 /game/distddddd
+
+# Only the observation itself belongs in version control.
+/observation-data/
+/observation-artifacts/**/evidence/
+/observation-artifacts/**/*.html
+/observation-artifacts/**/*.png
+/observation-artifacts/**/*.gpd
+/observation-artifacts/**/*.bin
