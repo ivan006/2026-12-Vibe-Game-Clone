@@ -27,14 +27,14 @@ function parse(text){
    if(v.length!==3||!v.every(Number.isFinite))throw Error('Invalid vertex')
    points.push(v)
   }else if(kind==='g'||kind==='o')group=args.join(' ')||'surface'
-  else if(kind==='f'){
+  else if(kind==='f'||kind==='l'){
    const ids=args.map(x=>Number(x.split('/')[0])).map(i=>i<0?points.length+i:i-1)
-   if(ids.length<3||ids.some(i=>!Number.isInteger(i)||!points[i]))throw Error('Invalid face')
+   if(ids.length<(kind==='l'?2:3)||ids.some(i=>!Number.isInteger(i)||!points[i]))throw Error('Invalid face')
    if(!colors.has(group))colors.set(group,/assum|unseen|guess/i.test(group)?'#dc8b99':/path/i.test(group)?'#ffda83':['#76cfaf','#88b9e5','#dab880','#b2db73'][colors.size%4])
-   faces.push({ids,group})
+   faces.push({ids,group,line:kind==='l'})
   }
  }
- if(!faces.length)throw Error('Choose an OBJ with vertices and faces.')
+ if(!faces.length)throw Error('Choose an OBJ with vertices and lines or faces.')
  const mid=[0,1,2].map(k=>(points.reduce((m,v)=>Math.max(m,v[k]),-Infinity)+points.reduce((m,v)=>Math.min(m,v[k]),Infinity))/2)
  const vertices=points.map(v=>v.map((n,k)=>n-mid[k]))
  const radius=vertices.reduce((r,v)=>Math.max(r,Math.hypot(...v)),0)
@@ -50,14 +50,15 @@ function draw(){
   return [w/2+scale*u,h/2+scale*(d*Math.sin(pitch)-y*Math.cos(pitch)),d*Math.cos(pitch)+y*Math.sin(pitch)]
  })
  const sorted=model.faces.map(f=>({...f,depth:f.ids.reduce((s,i)=>s+projected[i][2],0)/f.ids.length})).sort((a,b)=>a.depth-b.depth)
- for(const {ids,group} of sorted){
+ for(const {ids,group,line} of sorted){
   ctx.beginPath()
   ids.forEach((i,k)=>{const [x,y]=projected[i];if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)})
+  if(line){ctx.strokeStyle=model.colors.get(group);ctx.lineWidth=3*devicePixelRatio;ctx.stroke();continue}
   ctx.closePath();ctx.fillStyle=model.colors.get(group);ctx.fill()
   if(el('edges').checked){ctx.lineWidth=1.3*devicePixelRatio;ctx.strokeStyle='#15282d';ctx.stroke()}
  }
 }
-function reset(){yaw=-.34;pitch=.56;el('zoom').value=100;draw()}
+function reset(){const flat=model?.faces.every(f=>f.line);yaw=flat?0:-.34;pitch=flat?0:.56;el('zoom').value=100;draw()}
 async function openFile(file){
  if(!file)return
  try{
@@ -66,7 +67,7 @@ async function openFile(file){
   for(const [name,color] of model.colors){
    const label=document.createElement('span');label.textContent=name.replaceAll('_',' ');label.style.setProperty('--color',color);el('legend').append(label)
   }
-  el('info').textContent=file.name+' · '+model.vertices.length+' vertices · '+model.faces.length+' faces'
+  el('info').textContent=file.name+' · '+model.vertices.length+' vertices · '+model.faces.filter(f=>f.line).length+' lines / '+model.faces.filter(f=>!f.line).length+' faces'
   reset()
  }catch(e){model=null;el('legend').replaceChildren();el('info').textContent=e.message;draw()}
 }
