@@ -101,3 +101,7 @@ Run node gte-study.mjs on its own. Open lab.html in the printed session folder, 
 The local sandbox is sessions/oa001/sandbox.html. The artifact is a rotatable schematic. Three same-side views support the relationship between a grassy bank and a bending path. Depth, back, slope and walkability are unknown. The Tea Buddies experiment combines a shelf, a painted path and a tree. It does not isolate their effects. Ivan's verdict is stored only in the viewing browser.
 
 The original local baseline is sessions/oa001-before.png. Keep it and the generated sandbox out of Git. With the matching saved scene paused, node hill-check.mjs samples aggregate GTE activity from temporary paired trials. Run node route-test.mjs in the game folder for the demo stages. Run node oa001.mjs in the bridge folder to assemble the local views. The text and metrics in this first study describe its original trials. Review them before replacing evidence.
+
+## Camera observation without images
+
+From paused Redux, run `node select-study.mjs` for idle, repeated taps and held Select. Use `node select-study.mjs --cycle` for ten taps. Uses GPU counters and temporary state only. See [default controls](../game/agents/reference-material.md#emulator-keyboard-controls). Backspace maps to Select. Each tap lasts six refreshes with 54 released. In the tested save, polygon writes at taps 9 and 10 repeated taps 1 and 2. Tap 8 differed from the initial idle reading. Treat this as a workload pattern, not a measured angle or guaranteed return to the starting view.

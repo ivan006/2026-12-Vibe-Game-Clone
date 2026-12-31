@@ -1,0 +1,18 @@
+# OA-002 | Team Buddies | SELECT camera response, no images
+# Behaviour plot, not spatial geometry. X = tap number, Y = settled polygon pixel writes above 200000 in units of 50000. Z unused.
+# Six refreshes pressed, 54 released. Only active samples in the last 14 refreshes used.
+# Taps 9 and 10 repeat 1 and 2. The initial idle sample differs from tap 8. No angle was measured.
+# Holding Select stayed at the first response in a separate 360-refresh control.
+g select_response
+v 0 0.91488 0
+v 1 0.74036 0
+v 2 0.34154 0
+v 3 3.53392 0
+v 4 3.74072 0
+v 5 3.96924 0
+v 6 3.77154 0
+v 7 0.47334 0
+v 8 0.72396 0
+v 9 0.74036 0
+v 10 0.34154 0
+l 1 2 3 4 5 6 7 8 9 10 11

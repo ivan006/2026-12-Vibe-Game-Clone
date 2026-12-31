@@ -10,7 +10,7 @@ input{max-width:100%;accent-color:#ffdb86}canvas{width:100%;height:54vh;display:
 output,p{color:#b6d6ce}footer span:before{content:"";display:inline-block;background:var(--color);width:12px;height:12px;border-radius:50%;margin-right:6px}
 </style>
 <small>OBSERVATION SANDBOX</small><h1>Imagination</h1>
-<nav><input aria-label="Open an OBJ" id="file" type="file" accept=".obj"><button id="reset">Reset view</button><label><input type="checkbox" id="edges" checked> Edges</label><label>Zoom <input type="range" min="30" max="240" value="100" id="zoom"></label></nav>
+<nav><input aria-label="Open an OBJ" id="file" type="file" accept=".obj"><button id="reset">Reset view</button><label><input type="checkbox" id="edges" checked> Edges</label><label>Zoom <input type="range" min="30" max="1200" value="100" id="zoom"></label></nav>
 <canvas id="view" aria-label="Drag to rotate a local OBJ"></canvas>
 <footer id="legend"></footer><output id="info">Drop an OBJ here. Everything stays on your computer.</output>
 <p>Drag to rotate. Colours identify named groups in the file. Pink marks groups labelled assumed, unseen or guessed. This viewer shows shape only.</p>
@@ -18,19 +18,21 @@ output,p{color:#b6d6ce}footer span:before{content:"";display:inline-block;backgr
 const el=id=>document.getElementById(id),canvas=el('view'),ctx=canvas.getContext('2d')
 let model,yaw,pitch
 function parse(text){
- const points=[],faces=[],colors=new Map()
+ const rgb=[],points=[],faces=[],colors=new Map()
  let group='surface'
  for(const line of text.split(/\r?\n/)){
   const [kind,...args]=line.split('#')[0].trim().split(/\s+/)
   if(kind==='v'){
    const v=args.slice(0,3).map(Number)
    if(v.length!==3||!v.every(Number.isFinite))throw Error('Invalid vertex')
+   const channels=args.slice(3).map(Number)
+   rgb.push(channels.length===3&&channels.every(n=>n>=0&&n<=1)?'#'+channels.map(n=>Math.round(n*255).toString(16).padStart(2,'0')).join(''):null)
    points.push(v)
   }else if(kind==='g'||kind==='o')group=args.join(' ')||'surface'
   else if(kind==='f'||kind==='l'){
    const ids=args.map(x=>Number(x.split('/')[0])).map(i=>i<0?points.length+i:i-1)
    if(ids.length<(kind==='l'?2:3)||ids.some(i=>!Number.isInteger(i)||!points[i]))throw Error('Invalid face')
-   if(!colors.has(group))colors.set(group,/assum|unseen|guess/i.test(group)?'#dc8b99':/path/i.test(group)?'#ffda83':['#76cfaf','#88b9e5','#dab880','#b2db73'][colors.size%4])
+   if(!colors.has(group))colors.set(group,rgb[ids[0]]||(/assum|unseen|guess/i.test(group)?'#dc8b99':/path/i.test(group)?'#ffda83':['#76cfaf','#88b9e5','#dab880','#b2db73'][colors.size%4]))
    faces.push({ids,group,line:kind==='l'})
   }
  }
@@ -39,7 +41,7 @@ function parse(text){
  const vertices=points.map(v=>v.map((n,k)=>n-mid[k]))
  const radius=vertices.reduce((r,v)=>Math.max(r,Math.hypot(...v)),0)
  if(!Number.isFinite(radius)||!radius)throw Error('Invalid size')
- return {vertices,faces,radius,colors}
+ return {hasRGB:rgb.some(Boolean),vertices,faces,radius,colors}
 }
 function draw(){
  const w=canvas.width=Math.round(canvas.clientWidth*devicePixelRatio),h=canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
@@ -55,7 +57,7 @@ function draw(){
   ids.forEach((i,k)=>{const [x,y]=projected[i];if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)})
   if(line){ctx.strokeStyle=model.colors.get(group);ctx.lineWidth=3*devicePixelRatio;ctx.stroke();continue}
   ctx.closePath();ctx.fillStyle=model.colors.get(group);ctx.fill()
-  if(el('edges').checked){ctx.lineWidth=1.3*devicePixelRatio;ctx.strokeStyle='#15282d';ctx.stroke()}
+  if(el('edges').checked){ctx.lineWidth=(model.hasRGB ? .35 : 1.3)*devicePixelRatio;ctx.strokeStyle='#15282d';ctx.stroke()}
  }
 }
 function reset(){const flat=model?.faces.every(f=>f.line);yaw=flat?0:-.34;pitch=flat?0:.56;el('zoom').value=100;draw()}

@@ -33,7 +33,7 @@ Redux saves the web-server setting. Use HTTP only on a trusted network. Append `
 
 ## Emulator keyboard controls
 
-**Rotate the gameplay camera with Select (Backspace).** Start (Enter) pauses the game. If Redux itself is paused, keyboard input needs emulation running. From the paused bridge, use `node redux.mjs press SELECT 6` followed by `node redux.mjs step 54` to allow time for the view to settle. These commands advance gameplay and leave Redux paused.
+**Rotate the gameplay camera with Select (Backspace).** Start (Enter) pauses the game. If Redux itself is paused, keyboard input needs emulation running. From the paused bridge, use `node redux.mjs press SELECT 6` followed by `node redux.mjs step 54` to allow time for the view to settle. These commands advance gameplay and leave Redux paused. Release between taps. Holding Select produced only one sustained change. In a screenshot-free GPU test, taps 9 and 10 repeated the readings at taps 1 and 2. Exact angles are unverified. Run `node select-study.mjs --cycle` to repeat the test and restore the starting snapshot.
 
 | Keyboard | PS1 | Default gameplay action |
 |---|---|---|
