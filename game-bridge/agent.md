@@ -189,9 +189,20 @@ node observation-interpretation-maps/observe.mjs "observation-data/$id/terrain.j
 
 To reinterpret saved data, repeat only the second command with a fresh output ID. For projection, pass one full GTE frame. For motion, pass three sparse XYZ files in order (idle, Right at 18, Right at 54). Use the corresponding type name and JSON filename. New OBJs embed RGB values. Older OBJs may also have matching MTL files.
 
-For a live frame, call `collect('terrain', [frame], before, after)` with the stop response and RAM snapshots. Persist only its returned JSON in stage 3. The selected packets retain packed screen words. Stage 4 matches them to coordinates. The older OA-007 replay uses previously matched packet data. Diagonals are diagnostic counts only. Partial lattices produce only measured markers, with the failed completeness check recorded in the OBJ header.
+For a live frame, call `collect('terrain', [frame], before, after)` with the stop response and RAM snapshots. Persist only its returned JSON in stage 3. The selected packets retain packed screen words. Stage 4 matches them to coordinates. The older OA-007 replay uses previously matched packet data. The default export shows marker cubes. Use --surface for a partial diagnostic mesh with packet evidence. Partial lattices produce only measured markers, with the failed completeness check recorded in the OBJ header.
 
 Run `node observation-interpretation-maps/replay.mjs` to replay local cases OA-004 through OA-007. Missing data is skipped. Run `node --test observation-interpretation-maps/*.test.mjs` for synthetic checks without Redux or local captures.
+
+### OA-010 terrain surface
+
+From the repo root, run the following with an unused timestamp and a local terrain capture containing selected packets or the legacy OA-007 matched rows.
+
+```powershell
+$id = (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss') + '_Terrain-surface'
+node observation-interpretation-maps/observe.mjs observation-data/2026-12-31_18-30-28_OA-007_Diagonals/match0.json $id --surface
+```
+
+The [surface map](../observation-interpretation-maps/surface.mjs) preserves planar quads and complete triangle pairs, shares measured vertices and leaves unsupported cells open. Groups indicate height range per face. OA-007 yielded 196 vertices, 109 quads and 104 triangles. Packet matches establish prepared geometry only. No collision, texture or walkability claims.
 
 ## Find a signal again
 
@@ -276,3 +287,17 @@ Keep the original decision above. Use Inspiration Engineering only where it reso
 - Represent the visible relationships in an observation OBJ. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
 - Apply the useful change in Tea Buddies with camera, controls and character scale held fixed. Check sight lines, traversal, all deliveries and restart. Leave preference open for Ivan.
 - Stop when the new view and play test answer the question. Keep camera timing a separate experiment.
+
+## OA-011 — Screen projection accuracy
+
+Run `node imagination/camera.mjs` from the repo root with local OA-009 data and the OA-006 marker OBJ. Open the generated local `observation-data/OA-011.html`. Supply an unused output path as the first argument for another run. Keep embedded screenshots local. The HTML in Imagination is a template.
+
+The [camera map](../observation-interpretation-maps/camera.mjs) projects 425 earlier OBJ centres using one measured terrain transform per view and the GTE division routine. Recorded depth and screen XY are withheld until scoring. All 425 coordinates matched in each view, with 127 and 123 inside the frame. Rotation exposed 72 more sites beyond the OBJ. The separate per-input check matched 873 and 914 projection samples. These tests check projection given measured transforms. They do not establish camera movement rules, visibility or pixel colour. OA-009 took screenshots before the sampled steps.
+
+## OA-012 — Non-terrain candidates
+
+From the repo root run `node imagination/entities.mjs YYYY-MM-DD_HH-mm-ss_OA-012_Entities` with a fresh timestamp and local OA-009 captures. Open OA-012.html under the new observation-data folder. Both marker OBJs go in observations/. For one frame use the entities type with collect.mjs and observe.mjs.
+
+[Selection](../observation-type-maps/entities.mjs) keeps 0x800B0360 rows and one terrain reference transform. Other rendering paths remain unexplored. [Interpretation](../observation-interpretation-maps/entities.mjs) checks screen XY and depth, groups by transform and converts pivots and points into terrain space. Link pivots within 512 units transitively as a working hypothesis. At 400 units the tallest tree-like pair separates. Cluster and part numbers are local labels. Only unique exact sets of local coordinates count as matches. No faces or identities are inferred.
+
+In OA-009, 11 of 15 groups repeated after rotation with pivot differences below 1.4 units. C1 and C3 overlapped trees. C2 was mostly outside the picture. C4 overlapped the tank area, with nine groups before and five after. Four unmatched groups cannot be attributed to camera rotation alone. Compare against idle and movement trials.

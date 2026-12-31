@@ -1,3 +1,5 @@
+import {entityMarkers} from './entities.mjs'
+import {surfaceOBJ} from './surface.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -11,6 +13,7 @@ const palette='60edff ff805e ffd854 e599ff 71ff99 ffaad5 91aaff ffab50 1ce2ae ff
 const heights={'-256':'ff91bc',0:'6593ad',256:'54d5ce',384:'abeb62',768:'ffdd55',1536:'eaa879',1792:'ff7768',2048:'e3adff'}
 
 export function interpret(data) {
+  if(data.type==='entities')return entityMarkers(data)
   const groups=new Map()
   function add(name,color,point) {
     if (!groups.has(name)) groups.set(name,{name,color,points:[]})
@@ -68,9 +71,11 @@ export function toOBJ(data) {
 }
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  const [file,id]=process.argv.slice(2)
+  const [file,id,mode]=process.argv.slice(2)
   if(!/^\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_[A-Za-z0-9_-]+$/.test(id??'')) throw Error('Use YYYY-MM-DD_HH-MM-SS_Name')
-  const obj=toOBJ(JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,'')))
+  if(mode && mode!=='--surface') throw Error('Unknown export mode')
+  const exportOBJ=mode ? surfaceOBJ : toOBJ
+  const obj=exportOBJ(JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,'')))
   const dir=new URL('../observations/',import.meta.url)
   mkdirSync(dir,{recursive:true})
   const target=new URL(id+'.obj',dir)

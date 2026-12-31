@@ -1,3 +1,4 @@
+import {selectEntities} from './entities.mjs'
 import {selectTerrain,selectPackets} from './terrain.mjs'
 import {selectProjection} from './projection.mjs'
 import {selectMotion} from './motion.mjs'
@@ -8,8 +9,9 @@ import {resolve} from 'node:path'
 export function collect(type,frames,before,after) {
   if(type==='motion' && frames.length===3) return selectMotion(...frames)
   if(frames.length!==1) throw Error('Expected one frame or three motion samples')
+  if(type==='entities') return selectEntities(frames[0])
   if(type==='projection') return selectProjection(frames[0])
-  if(type!=='terrain') throw Error('Expected terrain, projection or motion')
+  if(type!=='terrain') throw Error('Expected terrain, projection, entities or motion')
   const data=selectTerrain(frames[0])
   if(before || after) data.packets=selectPackets(data.rows,before,after)
   return data

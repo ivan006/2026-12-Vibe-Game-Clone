@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OA-011 | Camera check</title>
+<style>
+*{box-sizing:border-box}body{background:#0e2026;color:#f0f8f4;font:16px/1.5 system-ui;margin:0}main{max-width:1160px;margin:auto;padding:26px}small{color:#89e4c7;letter-spacing:.14em;font-weight:700}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:4px 0 15px}nav,header{display:flex;flex-wrap:wrap;gap:6px;align-items:center}header{justify-content:space-between}button,select{background:#203c45;color:#e2efed;font:inherit;font-size:14px;border:1px solid #34515a;border-radius:7px;padding:8px 13px;cursor:pointer}button[aria-pressed=true]{background:#a0efd3;color:#10332f;border-color:transparent}article{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(250px,1fr);gap:25px;margin:18px 0}canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:10px;touch-action:manipulation}aside{background:#17313a;padding:22px;border-radius:12px}h2{font-size:17px;margin:0 0 12px}strong{display:block;font-size:28px;letter-spacing:-.03em;line-height:1.3}p{color:#bad0d1;margin:6px 0 18px;font-size:14px}hr{border:none;border-bottom:1px solid #365158;margin:18px 0}#legend{color:#ffdf95;margin:10px 0}#cursor{font:13px monospace;color:#aaccca}select{max-width:100%}@media(max-width:780px){article{grid-template-columns:1fr}main{padding:14px}}
+</style><main><header><small>IMAGINATION &nbsp; / &nbsp; OA-011</small><nav id="camera"><button>Before</button><button>After rotation</button></nav></header>
+<h1>Where do the points land?</h1>
+<header><nav id="mode"><button>Original</button><button>Predicted</button><button>Redux</button><button>Difference</button></nav><select aria-label="Point source" id="source"><option>OA-006 terrain centres</option><option>All captured projections</option></select></header>
+<article><div><canvas id="plot" width="1280" height="960"></canvas><p id="legend"></p><div id="cursor">Select a marker to inspect its coordinates.</div></div>
+<aside><h2 id="label"></h2><strong id="exact"></strong><p>Exact coordinate matches, including off-screen points</p><strong id="maximum"></strong><p>Largest screen-coordinate error</p><hr><strong id="count"></strong><p id="inside"></p><p id="extra"></p><hr><p id="method"></p></aside></article>
+<p>Native coordinates are 640 × 238, displayed at 4:3. The screenshot was taken just before sampling. A projected point can be hidden behind another surface. Difference compares coordinates, not colours or textures.</p></main>
+<script>
+const views=__VIEWS__,el=id=>document.getElementById(id),ctx=el('plot').getContext('2d')
+let view=1,mode=1,points=[],images=views.map(v=>{const img=new Image();img.src='data:image/png;base64,'+v.image;return img})
+function buttons(id,index,fn){Array.from(el(id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',index===i);b.onclick=()=>{fn(i);draw()}})}
+function draw(){
+ buttons('camera',view,i=>view=i);buttons('mode',mode,i=>mode=i)
+ const v=views[view],all=el('source').selectedIndex===1,s=all?v.summary.all:v.summary.terrain
+ points=all?v.all:v.terrainPoints
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(images[view],0,0,1280,960)
+ if(mode){ctx.fillStyle=mode===3?'#08151be0':'#06182155';ctx.fillRect(0,0,1280,960)}
+ const xy=([x,y])=>[(x+.5)*1280/v.w,(y+.5)*960/v.h]
+ function dot(p,color,r){ctx.beginPath();ctx.arc(...xy(p),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#061b23';ctx.stroke()}
+ for(const p of points){
+ if(mode===1)dot(p.xy,'#ffdf70',5)
+ if(mode===2)dot(p.actual,'#62edff',5)
+ if(mode===3){if(!p.error)dot(p.actual,'#90efc6',3);else{dot(p.actual,'#62edff',6);dot(p.xy,'#ff6273',5)}}
+ }
+ el('legend').textContent=['Original screenshot','Yellow · predicted positions','Cyan · coordinates recorded by Redux','Mint · exact match     /     Red · mismatch ('+(s.count-s.exact)+')'][mode]
+ el('label').textContent=view?'After rotation':'Before rotation'
+ el('exact').textContent=s.exact+' / '+s.count;el('maximum').textContent=s.max.toFixed(2)+' px'
+ el('count').textContent=s.inside+' in frame';el('inside').textContent=s.distinct+' distinct screen positions. '+(s.count-s.inside)+' outside the image.'
+ el('extra').textContent=all?'Repeated samples can land on the same pixel.':v.summary.extra+' additional terrain sites in Redux beyond the original OBJ. '+v.summary.missing+' OBJ sites missing.'
+ el('method').textContent=all?'Each projection uses its own input vertex and captured transform.':'One measured transform per view projects the same 425 centres from the earlier OBJ. Redux outputs are used only for scoring.'
+ el('cursor').textContent='Select a marker to inspect its coordinates.'
+ el('plot').onclick=e=>{const box=e.target.getBoundingClientRect();let best=18,hit
+ for(const p of points){const [x,y]=xy(mode===1?p.xy:p.actual),d=Math.hypot(x*box.width/1280-e.clientX+box.left,y*box.height/960-e.clientY+box.top);if(d<best){hit=p;best=d}}
+ el('cursor').textContent=hit&&mode?'Predicted ('+hit.xy+')   Redux ('+hit.actual+')   Error '+hit.error.toFixed(2)+' px':'Select a marker to inspect its coordinates.'}
+}
+el('source').onchange=draw;Promise.all(images.map(i=>i.decode())).then(draw)
+</script></html>
