@@ -1,6 +1,6 @@
 # agent.md — Game bridge
 
-Start here for PCSX-Redux, controls, interpretation maps and experiment history. Run bridge commands from `game-bridge/` unless a section specifies the repository root.
+Start here for PCSX-Redux, controls, observation maps and experiment history. Run bridge commands from `game-bridge/` unless a section specifies the repository root.
 
 **Check first.** Run `node redux.mjs status`. If HTTP fails, look for an existing window. Ivan closes Redux. Never launch a second instance. Preserve saves and report when paused. Stop immediately when asked to wait.
 
@@ -8,7 +8,7 @@ Start here for PCSX-Redux, controls, interpretation maps and experiment history.
 
 **Rotate once.** From paused gameplay, run `node redux.mjs press SELECT 6` followed by `node redux.mjs step 54`. This advances gameplay and leaves Redux paused.
 
-[Setup](#launch-modes) · [Commands](#commands) · [Controls](#emulator-keyboard-controls) · [File locations](#where-the-original-game-and-emulator-files-are) · [GPU](#gpu-diagnostics) · [Paired trials](#paired-trials) · [Interpretation maps](#interpretation-maps) · [Runtime bindings](#runtime-bindings) · [Earlier plan](#earlier-inspection-plan)
+[Setup](#launch-modes) · [Commands](#commands) · [Controls](#emulator-keyboard-controls) · [File locations](#where-the-original-game-and-emulator-files-are) · [GPU](#gpu-diagnostics) · [Paired trials](#paired-trials) · [Observation workflow](#five-stage-observation-workflow) · [Runtime bindings](#runtime-bindings) · [Earlier plan](#earlier-inspection-plan)
 
 ## Overview
 
@@ -165,22 +165,42 @@ From `game-bridge/`, run `node redux.mjs status`. Offline tests write to ignored
 
 Redux HTTP defaults to 127.0.0.1:8080. Override with `REDUX_PORT`. Timed input and inspection use `probe.lua`. From paused with manual logging off, node gpu.mjs 12 requests overdraw stats with the updated probe. Live overdraw verified at 25 guest FPS with writes every other VSync. Zero writes on one tick alone do not indicate a freeze. Use node gpu.mjs --vram 12 to count changed video memory words. Both advance gameplay without input. New byKind fields count pixel writes per category. From paused, node pair.mjs 2 RIGHT:12 NONE:8 compares against idle and restores a temporary snapshot. Check comparison.json for visual onset and estimated background shifts. See [paired trials](#paired-trials) for recovery.
 
-## Interpretation maps
+## Five-stage observation workflow
 
-Raw observations stay local in ignored `observations/`. Keep executable maps in `interpretation-maps/` and loose timestamped OBJ files with matching materials in `interpretation-artifacts/`. Open them in [Imagination](../imagination/index.html). Leave staging and commits to Ivan.
+| Stage | Responsibility | Where |
+|---|---|---|
+| 1. Runtime variables | Redux exposes GTE registers, RAM and GPU packet words. | [Projection probe](projection-probe.lua) and HTTP |
+| 2. Observation type map | Select relevant signals for [terrain](../observation-type-maps/terrain.mjs), [projection](../observation-type-maps/projection.mjs) or [motion](../observation-type-maps/motion.mjs). | [Collector](../observation-type-maps/collect.mjs) |
+| 3. Observation data | Keep selected raw values and their type for offline reuse. Keep legacy captures, trial scripts and screenshots local too. | Git-ignored `observation-data/<id>/` |
+| 4. Observation interpretation map | Decode measured positions, test patterns and generate marker geometry. | [Interpreter](../observation-interpretation-maps/observe.mjs) |
+| 5. Observation | A timestamped OBJ with coloured cubes at measured centres. | `observations/`. Open in [Imagination](../imagination/index.html). |
 
-An observation is raw input. A map tells you where to look and how to interpret it. An interpretation is the result for one encounter. Keep guesses revisable.
+An observation is the final OBJ. Raw data belongs in stage 3. Keep guesses out of geometry. Keep original game assets separate. Ivan handles staging and commits.
 
-From the repo root run `node interpretation-maps/replay.mjs` to read local observations. Missing cases are skipped. Run `node --test interpretation-maps/check.test.mjs` anywhere you have the repo and Node. Neither command touches Redux.
+### Offline example
+
+From the repo root with Node 22, use an unused timestamp. This example needs the local OA-006 capture. Both commands refuse to overwrite existing files.
+
+```powershell
+$id = (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss') + '_Terrain'
+node observation-type-maps/collect.mjs terrain $id observation-data/2026-12-31_18-27-33_OA-006_Height-grid/0.json
+node observation-interpretation-maps/observe.mjs "observation-data/$id/terrain.json" $id
+```
+
+To reinterpret saved data, repeat only the second command with a fresh output ID. For projection, pass one full GTE frame. For motion, pass three sparse XYZ files in order (idle, Right at 18, Right at 54). Use the corresponding type name and JSON filename. New OBJs embed RGB values. Older OBJs may also have matching MTL files.
+
+For a live frame, call `collect('terrain', [frame], before, after)` with the stop response and RAM snapshots. Persist only its returned JSON in stage 3. The selected packets retain packed screen words. Stage 4 matches them to coordinates. The older OA-007 replay uses previously matched packet data. Diagonals are diagnostic counts only. Partial lattices produce only measured markers, with the failed completeness check recorded in the OBJ header.
+
+Run `node observation-interpretation-maps/replay.mjs` to replay local cases OA-004 through OA-007. Missing data is skipped. Run `node --test observation-interpretation-maps/*.test.mjs` for synthetic checks without Redux or local captures.
 
 ## Find a signal again
 
 | Map | Where to look | Result in the original sample |
 |---|---|---|
-| [Motion](../interpretation-maps/motion.mjs) OA-004 | Compare idle centres with Right at offsets 18 and 54. Match both displacements from idle. | 28 shifted by X −114 then −135, 7 by +21 then 0. Select unresolved. |
-| [Projection](../interpretation-maps/projection.mjs) OA-005 | Compare GTE depth, filter to 640 × 238, group by rotation and translation, deduplicate within groups. | 873 samples, zero depth mismatches, 381 distinct in-frame samples in 15 groups. T3 overlapped a canopy. T2 and T4 overlapped a tank. Group numbers change between frames. |
-| [Terrain](../interpretation-maps/terrain.mjs) OA-006 | Try projection PC 0x800AF6D8. Keep off-screen points. Verify a complete X/Z lattice with one height per site. Height = −Y. | 25 × 17 sites at spacing 512. Heights 0, 256, 384, 768, 1536, 1792, 2048. |
-| [Diagonals](../interpretation-maps/diagonals.mjs) OA-007 | Compare changed GPU packet coordinates against that frame's projected grid. Check all four heights before classifying. | 109 planar quads. 52 bent triangle pairs all joined equal heights, 30 lower and 22 higher than the alternative. |
+| [Motion](../observation-interpretation-maps/motion.mjs) OA-004 | Compare idle centres with Right at offsets 18 and 54. Match both displacements from idle. | 28 shifted by X −114 then −135, 7 by +21 then 0. Select unresolved. |
+| [Projection](../observation-interpretation-maps/projection.mjs) OA-005 | Compare GTE depth, filter to 640 × 238, group by rotation and translation, deduplicate within groups. | 873 samples, zero depth mismatches, 381 distinct in-frame samples in 15 groups. T3 overlapped a canopy. T2 and T4 overlapped a tank. Group numbers change between frames. |
+| [Terrain](../observation-interpretation-maps/terrain.mjs) OA-006 | Try projection PC 0x800AF6D8. Keep off-screen points. Verify a complete X/Z lattice with one height per site. Height = −Y. | 25 × 17 sites at spacing 512. Heights 0, 256, 384, 768, 1536, 1792, 2048. |
+| [Diagonals](../observation-interpretation-maps/diagonals.mjs) OA-007 | Compare changed GPU packet coordinates against that frame's projected grid. Check all four heights before classifying. | 109 planar quads. 52 bent triangle pairs all joined equal heights, 30 lower and 22 higher than the alternative. |
 
 These are sample results. Equal height and shortest diagonal predict the same choice here. Seek a cell where neither diagonal joins equal heights before deciding which rule applies. No player, camera or terrain storage address has been confirmed.
 
@@ -190,7 +210,7 @@ The [Lua probe](projection-probe.lua) is an optional extension to the bridge pro
 
 Each row contains PC, signed input X/Y/Z from CP2D 0–5, packed CP2C 0–7 (rotation and translation), CP2C 24–26 (offsets and H), resulting depth and packed screen XY. The post-instruction hook reads CP2D 17–19 and 12–14. A transform can include object motion.
 
-For a new authorized experiment, start paused. Take [snapshotRAM](../interpretation-maps/runtime.mjs) before stepping, POST start to lua/gtecount, step one VSync, POST stop and take the second snapshot. Always POST release in finally. Pass the stop result and both snapshots to interpretFrame. Keep snapshots in memory. A quiet frame can yield no changed coordinates. OA-007 used ten Right ticks before the measured step. The packet check covers only changed 0x34 and 0x3C packets with matching lengths. It does not prove GPU execution.
+For a new authorized experiment, start paused. Take [snapshotRAM](../observation-interpretation-maps/runtime.mjs) before stepping, POST start to lua/gtecount, step one VSync, POST stop and take the second snapshot. Always POST release in finally. Pass the stop result and both snapshots to interpretFrame. Keep snapshots in memory. A quiet frame can yield no changed coordinates. OA-007 used ten Right ticks before the measured step. The packet check covers only changed 0x34 and 0x3C packets with matching lengths. It does not prove GPU execution.
 
 If the PC changes, group rows by PC and try terrain(rows, pc) on each. Reject incomplete or contradictory grids. Record the game build, scene, input and counterexamples with future findings. Preserve old IDs. Update the relevant map and test when a new observation changes the interpretation.
 
@@ -253,6 +273,6 @@ At three hours, document any unresolved questions and resume game work. Reopen t
 Keep the original decision above. Use Inspiration Engineering only where it resolves a design question. Can a change to hill placement make the opening route easier to explore without obscuring the first pickup?
 
 - Observe local gameplay and check whether refresh-time projection readings identify a particular hill. Keep captures in ignored sessions. Record unknowns explicitly.
-- Represent the visible relationships in an Observation Artifact. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
+- Represent the visible relationships in an observation OBJ. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
 - Apply the useful change in Tea Buddies with camera, controls and character scale held fixed. Check sight lines, traversal, all deliveries and restart. Leave preference open for Ivan.
 - Stop when the new view and play test answer the question. Keep camera timing a separate experiment.

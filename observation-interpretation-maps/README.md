@@ -1,8 +1,6 @@
-# README.md — Interpretation maps
+# README.md — Observation interpretation maps
 
-An observation is raw input. A map tells you where to look and how to interpret it. An interpretation is the result for one encounter. Keep guesses revisable.
-
-From the repo root run `node interpretation-maps/replay.mjs` to read local observations. Missing cases are skipped. Run `node --test interpretation-maps/check.test.mjs` anywhere you have the repo and Node. Neither command touches Redux.
+See the [central five-stage guide](../game-bridge/agent.md#five-stage-observation-workflow) for collection, export and verification. Stage 4 takes selected observation data and produces the final observation OBJ.
 
 ## Find a signal again
 

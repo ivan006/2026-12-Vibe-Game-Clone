@@ -1,5 +1,5 @@
 // OA-005. Each row is one projected vertex, not necessarily one instruction.
-export function projection(points, width = 640, height = 238) {
+export function projectGroups(points, width = 640, height = 238) {
   const groups = new Map()
   let mismatches = 0, outside = 0
   for (const row of points) {
@@ -15,6 +15,11 @@ export function projection(points, width = 640, height = 238) {
     if (!groups.has(key)) groups.set(key,new Set())
     groups.get(key).add(xyz.join())
   }
+  return {groups,mismatches,outside}
+}
+
+export function projection(points,width,height) {
+  const {groups,mismatches,outside}=projectGroups(points,width,height)
   const sizes = Array.from(groups.values(),g=>g.size).sort((a,b)=>b-a)
   return {samples:points.length,mismatches,outside,distinct:sizes.reduce((a,b)=>a+b,0),sizes}
 }

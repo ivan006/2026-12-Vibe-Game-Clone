@@ -1,5 +1,7 @@
 # bridge-plan.md — Tea Buddies inspection plan
 
+See [agent.md](agent.md#five-stage-observation-workflow) for the current five-stage observation workflow.
+
 **Decision to make**  Which two changes will make the next Tea Buddies build visibly different during the first ten seconds of play?
 
 Start with framing and terrain composition. The last pass changed movement and the HUD, but the island still felt much the same. Spend up to three hours collecting evidence before returning to the game. Stop earlier if the comparison already identifies two changes we can test.
@@ -44,6 +46,6 @@ At three hours, document any unresolved questions and resume game work. Reopen t
 Keep the original decision above. Use Inspiration Engineering only where it resolves a design question. Can a change to hill placement make the opening route easier to explore without obscuring the first pickup?
 
 - Observe local gameplay and check whether refresh-time projection readings identify a particular hill. Keep captures in ignored sessions. Record unknowns explicitly.
-- Represent the visible relationships in an Observation Artifact. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
+- Represent the visible relationships in an observation OBJ. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
 - Apply the useful change in Tea Buddies with camera, controls and character scale held fixed. Check sight lines, traversal, all deliveries and restart. Leave preference open for Ivan.
 - Stop when the new view and play test answer the question. Keep camera timing a separate experiment.

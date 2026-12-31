@@ -1,5 +1,6 @@
 // OA-006. The PC is a hint for this build. Verify the grid even at that PC.
-export const terrainPC = 0x800af6d8
+import {terrainPC} from '../observation-type-maps/terrain.mjs'
+export {terrainPC}
 export function terrain(rows, pc=terrainPC, spacing=512) {
   const sites = new Map(), counts = {}, xs = new Set(), zs = new Set()
   for (const r of rows) {

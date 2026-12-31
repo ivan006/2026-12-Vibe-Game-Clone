@@ -1,5 +1,7 @@
 # Redux bridge
 
+See [agent.md](agent.md#five-stage-observation-workflow) for the current five-stage observation workflow.
+
 Local PCSX-Redux diagnostics using its HTTP server and a Lua handler. Node 22. Run `npm.cmd ci` for image analysis and tests. The launcher and CPU trace need no packages. Run commands here.
 
 ## Launch modes
