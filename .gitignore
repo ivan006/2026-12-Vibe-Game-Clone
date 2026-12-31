@@ -4,11 +4,8 @@
 /game/dist
 /game/distddddd
 
-# Raw observations stay local. Keep legacy capture paths ignored too.
-/observations/
+# Observation data stays local. Only final OBJ and material files belong in observations.
 /observation-data/
-/interpretation-artifacts/**/evidence/
-/interpretation-artifacts/**/*.html
-/interpretation-artifacts/**/*.png
-/interpretation-artifacts/**/*.gpd
-/interpretation-artifacts/**/*.bin
+/observations/*
+!/observations/*.obj
+!/observations/*.mtl
