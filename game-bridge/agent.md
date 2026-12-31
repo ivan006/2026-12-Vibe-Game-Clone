@@ -173,9 +173,17 @@ Redux HTTP defaults to 127.0.0.1:8080. Override with `REDUX_PORT`. Timed input a
 | 2. Observation type map | Select relevant signals for [terrain](../observation-type-maps/terrain.mjs), [projection](../observation-type-maps/projection.mjs) or [motion](../observation-type-maps/motion.mjs). | [Collector](../observation-type-maps/collect.mjs) |
 | 3. Observation data | Keep selected raw values and their type for offline reuse. Keep legacy captures, trial scripts and screenshots local too. | Git-ignored `observation-data/<id>/` |
 | 4. Observation interpretation map | Decode measured positions, test patterns and generate marker geometry. | [Interpreter](../observation-interpretation-maps/observe.mjs) |
-| 5. Observation | A timestamped OBJ with coloured cubes at measured centres. | `observations/`. Open in [Imagination](../imagination/index.html). |
+| 5. Observation | A timestamped OBJ with coloured cubes at measured centres. | `observations/`. A worldview combines several observation OBJs. |
 
 An observation is the final OBJ. Raw data belongs in stage 3. Keep guesses out of geometry. Keep original game assets separate. Ivan handles staging and commits.
+
+### Worldviews
+
+An observation is a standalone OBJ. A worldview is a collection of observations in one OBJ under worldviews/. Keep all source OBJs in observations/. Use shared terrain coordinates, one named object per source and OBJ comments for provenance. Keep gaps and uncertain markers visible. No separate viewer or manifest is required.
+
+Run `node observation-interpretation-maps/worldview.mjs NewID First.obj Second.obj` at the repo root with existing filenames. Use positive or relative position indices. Untextured points, lines and faces are supported. Source materials are omitted and inline RGB is preserved. Check axes, units and alignment first. Never combine local coordinates from different frames without registration.
+
+WV-001 combines OA-010 terrain, four OA-016 candidate marker observations and OA-013 pivot comparisons. [Field study](../observation-interpretation-maps/field-study.mjs) uses OA-015 RIGHT15 data in terrain coordinates. The terrain is from another trial. The nine yellow lines connect states, not trajectories. Coral markers lack a unique polygon match. Blue and green indicate supported sample points in the moving and stationary groups respectively. Colours require OBJ vertex colour support.
 
 ### Offline example
 
@@ -290,14 +298,32 @@ Keep the original decision above. Use Inspiration Engineering only where it reso
 
 ## OA-011 — Screen projection accuracy
 
-Run `node imagination/camera.mjs` from the repo root with local OA-009 data and the OA-006 marker OBJ. Open the generated local `observation-data/OA-011.html`. Supply an unused output path as the first argument for another run. Keep embedded screenshots local. The HTML in Imagination is a template.
+OA-011 compared camera predictions with recorded screen coordinates. Keep screenshots local.
 
 The [camera map](../observation-interpretation-maps/camera.mjs) projects 425 earlier OBJ centres using one measured terrain transform per view and the GTE division routine. Recorded depth and screen XY are withheld until scoring. All 425 coordinates matched in each view, with 127 and 123 inside the frame. Rotation exposed 72 more sites beyond the OBJ. The separate per-input check matched 873 and 914 projection samples. These tests check projection given measured transforms. They do not establish camera movement rules, visibility or pixel colour. OA-009 took screenshots before the sampled steps.
 
 ## OA-012 — Non-terrain candidates
 
-From the repo root run `node imagination/entities.mjs YYYY-MM-DD_HH-mm-ss_OA-012_Entities` with a fresh timestamp and local OA-009 captures. Open OA-012.html under the new observation-data folder. Both marker OBJs go in observations/. For one frame use the entities type with collect.mjs and observe.mjs.
+Use the entities type with collect.mjs and observe.mjs to create a marker OBJ from a single capture.
 
 [Selection](../observation-type-maps/entities.mjs) keeps 0x800B0360 rows and one terrain reference transform. Other rendering paths remain unexplored. [Interpretation](../observation-interpretation-maps/entities.mjs) checks screen XY and depth, groups by transform and converts pivots and points into terrain space. Link pivots within 512 units transitively as a working hypothesis. At 400 units the tallest tree-like pair separates. Cluster and part numbers are local labels. Only unique exact sets of local coordinates count as matches. No faces or identities are inferred.
 
 In OA-009, 11 of 15 groups repeated after rotation with pivot differences below 1.4 units. C1 and C3 overlapped trees. C2 was mostly outside the picture. C4 overlapped the tank area, with nine groups before and five after. Four unmatched groups cannot be attributed to camera rotation alone. Compare against idle and movement trials.
+
+## OA-013 — Paired movement and packet evidence
+
+[Entity study](../observation-interpretation-maps/entity-study.mjs) compares unique matching local point sets across idle and Right from the same state. Use matched ticks with terrain and entity samples in both trials. Some VSyncs split a frame. At tick 15 all 15 parts matched. Six stayed still. A single yaw of about −44.7° and translation fit C4’s nine pivots within 1.30 units. This supports common movement, not a definitive object ID.
+
+Right tick 15 yielded 33 triangle and 41 quad packet candidates within parts, none spanning parts and 14 ambiguous matches. Only changed screen words in single-polygon packets count. Idle zeros do not mean absent geometry. The OBJ uses points for stationary pivots and comparison lines for paired positions.
+
+## OA-014 — Ambiguous corners
+
+[Packet selection](../observation-type-maps/entity-packets.mjs) retains opcode and screen coordinates only. [Audit](../observation-interpretation-maps/ambiguity.mjs) separates repeated corners, within-part pixel collisions and cross-part collisions in that order. At Right tick 15, 74 of 88 matched uniquely. Assuming one part per polygon would narrow seven more to one possibility. Seven remain unresolved. Do not silently promote conditional matches.
+
+Ticks 15, 16 and 38 had 14, 23 and 10 ambiguous packets. All used textured opcodes 0x34 or 0x3C. UV values were not retained. Test ordered texture corners across views on known matches first. Account for seams and repeated mappings.
+
+## OA-015 — UV evidence for connectivity
+
+[Selection](../observation-type-maps/entity-packets.mjs) saves packed UV words, palette and page from changed textured packets. [Evaluation](../observation-interpretation-maps/uv-check.mjs) learns only from unique screen matches in two directions and tests the third direction at ticks 15, 16, 38. Run validate.mjs in the local OA-015 data folder. Up was incomplete after probe errors and excluded.
+
+Ordered UVs narrowed 27/47 Right, 3/12 Left and 12/24 Down ambiguous packets. Among 603 screen-unique packets we could predict 149 fully, with six disagreements, all on Left. Local coordinates are compared, not persistent object IDs. Repeated frames are correlated. Treat UVs as supporting evidence only. No inferred faces were exported.

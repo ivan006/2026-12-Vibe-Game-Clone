@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OA-013 | Movement and draw evidence</title>
+<style>*{box-sizing:border-box}body{background:#0e2228;color:#fff4d9;font:16px/1.4 system-ui;max-width:1150px;margin:auto;padding:3vw}small{color:#8addc5;letter-spacing:.15em}h1{font:42px Georgia;margin:10px 0}p{color:#b5cfd0}main{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}section{background:#17353c;padding:18px;border-radius:14px}svg{width:100%;display:block}button{padding:9px;background:#254951;color:white;border:0;border-radius:7px;margin-right:6px;cursor:pointer}button.active{background:#ffda82;color:#142b31}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:4px 7px;border-bottom:1px solid #29515b}tr:hover,tr.pick{background:#355962}tr{cursor:pointer}th{color:#9ac7c4}#info{color:#ffda82;font-size:14px}@media(max-width:760px){main{display:block}section{margin-bottom:12px}}</style>
+<small>IMAGINATION &nbsp; / &nbsp; OA-013</small><h1>Which parts move together?</h1>
+<p>Idle and Right at tick 15, starting from the same save. Each dot is a part's pivot in a top-down view.</p>
+<main><section><button id="focus">Moving group</button><button id="all">All 15 parts</button>
+<svg viewBox="0 0 540 440"></svg>
+<div><span style="color:#8af1dc">● Idle</span> &nbsp; <span style="color:#ffda82">● Right</span> &nbsp; <span style="color:#9fbfff">● Stationary</span></div>
+<p id="info"></p><p>Lines connect two trials at one instant. They do not show the path travelled.</p></section>
+<section><b>Matched parts</b><table><thead><tr><th>Group</th><th>Part</th><th>3D shift</th><th>Polygons</th></tr></thead><tbody></tbody></table>
+<p id="detail">Select a row to highlight its pivot.</p><p>Polygon counts include changed packets with unique screen-coordinate matches. A zero can mean insufficient evidence. 14 ambiguous packets excluded.</p></section></main>
+<script>
+const {rows,fit}=__DATA__,el=id=>document.getElementById(id)
+let selected,all=false
+function draw(){
+ const g=rows.filter(p=>all||p.group===4),v=g.flatMap(p=>[p.start,p.end])
+ const min=i=>Math.min(...v.map(p=>p[i])),max=i=>Math.max(...v.map(p=>p[i]))
+ const scale=Math.min(456/(max(0)-min(0)),362/(max(2)-min(2)))
+ const xy=p=>[270+(p[0]-(max(0)+min(0))/2)*scale,220-(p[2]-(max(2)+min(2))/2)*scale]
+ document.querySelector('svg').innerHTML=g.map(p=>{
+ const [x,y]=xy(p.start),[a,b]=xy(p.end)
+ return '<g opacity="'+(!selected||selected===p.id?1:.24)+'"><line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="#7ba8ad" stroke-width="1.6"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#8af1dc"/><circle cx="'+a+'" cy="'+b+'" r="6" fill="'+(p.shift?'#ffda82':'#9fbfff')+'"/><text x="'+(a+9)+'" y="'+(b-6)+'" fill="white" font-size="13">P'+p.id+'</text></g>'}).join('')
+ el('all').className=all?'active':'';el('focus').className=all?'':'active'
+ el('info').textContent='C4 · '+Math.abs(fit.degrees).toFixed(1)+'° turn plus translation. Largest pivot error '+fit.max.toFixed(2)+' game units.'
+ document.querySelector('tbody').innerHTML=rows.map(p=>'<tr class="'+(p.id===selected?'pick':'')+'"><td>C'+p.group+'</td><td>P'+p.id+'</td><td>'+p.shift.toFixed(1)+'</td><td>'+p.faces+'</td></tr>').join('')
+ document.querySelectorAll('tbody tr').forEach((r,i)=>r.onclick=()=>{const p=rows[i];selected=selected===p.id?null:p.id;all=p.group!==4;el('detail').textContent=selected?'P'+p.id+' · Shift in X, Y, Z: '+p.delta.join(', '):'Select a row to highlight its pivot.';draw()})
+}
+for(const k of ['focus','all'])el(k).onclick=()=>{all=k==='all';selected=null;el('detail').textContent='Select a row to highlight its pivot.';draw()}
+draw()
+</script>

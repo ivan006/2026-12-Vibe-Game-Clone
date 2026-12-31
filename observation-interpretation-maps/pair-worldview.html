@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WV-001 · Camera comparison</title>
+<style>*{box-sizing:border-box}body{background:#0c2025;color:#f4f5e8;max-width:1470px;margin:auto;padding:2.5vw;font:16px/1.45 system-ui}small{letter-spacing:.16em;color:#88ebc9}h1{font:clamp(28px,3.6vw,48px) Georgia;margin:6px 0 16px}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}button,select{font:inherit;padding:8px 12px;border:1px solid #456164;background:#17343c;color:white;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:#a6efd6;color:#123331}nav{margin:8px 0 18px}input{accent-color:#9ee6ce}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}canvas{width:100%;display:block;border-radius:9px;background:#17343c}h2{font:600 16px system-ui;margin:0 0 10px}section{min-width:0}footer{margin:12px 0 20px;font-size:14px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-top:1px solid #36545b;padding-top:16px}b{color:#ffdf96;font-size:19px}p{margin:6px 0;color:#bfd1d4}#hint{font-size:14px;color:#abc4c8} @media(max-width:800px){main,article{grid-template-columns:1fr}}</style>
+<header><div><small>WV-001 &nbsp; / &nbsp; FIELD STUDY</small><h1>What lines up?</h1></div><label>Screenshot <select id="tick"></select></label></header>
+<nav><button id="split">Side by side</button><button id="overlay">Overlay</button>
+<label><input id="land" type="checkbox" checked> Terrain</label><label><input id="points" type="checkbox" checked> Entity centres</label><label><input id="lines" type="checkbox"> Movement</label><label>Photo <input type="range" min="0" max="100" value="75" id="alpha"></label></nav>
+<main><section><h2 id="title">Redux</h2><canvas width="1280" height="960" id="original"></canvas></section><section><h2 id="right"></h2><canvas width="1280" height="960" id="view"></canvas></section></main>
+<footer><span style="color:#7bdec3">▧ Terrain</span><span style="color:#ffef8e">● C1</span><span style="color:#ff987f">● C2</span><span style="color:#e2a6ff">● C3</span><span style="color:#6ce3ff">● C4</span><span id="hint"></span></footer>
+<article><div><b id="size"></b><p>Projected terrain footprint, including areas behind objects. This measures coverage, not accuracy.</p></div><div><b id="precision"></b><p>Rounded OBJ centres compared with Redux coordinates. This checks geometry placement, not screenshot colours.</p></div><div><b>Missing detail</b><p>Look at the fence, road markings and leafy patches. The current OBJ has no separate representation of these details. C2 is mostly off screen.</p></div></article>
+<p>OA-010 terrain and OA-016 centres use the RIGHT15 camera. The screenshots come from a separate replay. Tick 18 gave the strongest boundary contrast for each group among ticks 13–18. Movement lines compare idle with Right and are hidden by default.</p>
+<script>
+const data=__PAYLOAD__,el=id=>document.getElementById(id),colors=['#ffef8e','#ff987f','#e2a6ff','#6ce3ff']
+let overlay=false
+const images=data.scores.map(({tick})=>{el('tick').add(new Option(tick+(tick===18?' · best alignment':''),tick));let img=new Image();img.src='data:image/png;base64,'+data.images[tick];return img})
+el('tick').value=18
+function draw(){
+ const index=el('tick').selectedIndex,photo=images[index]
+ el('title').textContent='Redux · tick '+el('tick').value
+ el('right').textContent=overlay?'WV-001 over screenshot':'WV-001 · projected OBJ'
+ el('hint').textContent='Boundary contrast by group: '+data.scores[index].contrast.join(' / ')+' (higher is stronger)'
+ el('split').setAttribute('aria-pressed',!overlay);el('overlay').setAttribute('aria-pressed',overlay)
+ el('alpha').disabled=!overlay
+ const a=el('original').getContext('2d'),b=el('view').getContext('2d')
+ a.imageSmoothingEnabled=b.imageSmoothingEnabled=false;a.drawImage(photo,0,0,1280,960)
+ b.fillStyle='#122e35';b.fillRect(0,0,1280,960)
+ if(overlay){b.globalAlpha=el('alpha').value/100;b.drawImage(photo,0,0,1280,960);b.globalAlpha=1}
+ const pos=([x,y])=>[(x+.5)*2,(y+.5)*960/238]
+ if(el('land').checked)for(const f of data.terrain){b.beginPath();f.forEach(p=>b.lineTo(...pos(p)));b.closePath();b.fillStyle=overlay?'#61dfc317':'#27554f';b.fill();b.strokeStyle=overlay?'#baffedcc':'#77cbb4';b.lineWidth=1.6;b.stroke()}
+ if(el('lines').checked)for(const l of data.motion){b.beginPath();l.forEach(p=>b.lineTo(...pos(p)));b.strokeStyle='#fff8af';b.lineWidth=2;b.stroke()}
+ if(el('points').checked)data.dots.forEach((group,i)=>group.forEach(p=>{b.beginPath();b.arc(...pos(p),4.6,0,Math.PI*2);b.fillStyle=colors[i];b.fill();b.strokeStyle='#0b1424';b.lineWidth=1.5;b.stroke()}))
+}
+el('size').textContent=data.coverage+'% of the frame'
+el('precision').textContent=data.exact+' / 276 exact · '+data.max+' px max'
+el('overlay').onclick=()=>{overlay=true;draw()};el('split').onclick=()=>{overlay=false;draw()}
+document.querySelectorAll('input,select').forEach(n=>n.oninput=draw)
+Promise.all(images.map(img=>img.decode())).then(draw)
+</script></html>

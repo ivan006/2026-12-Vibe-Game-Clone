@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OA-014 | Shared pixels</title>
+<style>*{box-sizing:border-box}body{background:#10252c;color:#fff4db;font:16px/1.5 system-ui;margin:4vw auto;padding:0 24px;max-width:960px}small{letter-spacing:.15em;color:#82e4c8}h1{font:42px Georgia;margin:8px 0}p{color:#bbd2d1}nav{display:flex;gap:8px}button{padding:10px 16px;background:#24434b;color:white;border:0;border-radius:7px;cursor:pointer;font:inherit}button.active{background:#ffdf91;color:#10252c}#bar{display:flex;gap:3px;height:20px;border-radius:5px;overflow:hidden;margin:24px 0 8px}#key{display:flex;gap:20px;flex-wrap:wrap}article{background:#19363e;padding:20px;margin-top:24px;border-radius:12px}h2{margin:0;font-size:20px}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:10px 3px;border-bottom:1px solid #34535b}th{font-weight:500;color:#a7c7c7}b{color:#ffdf91}</style>
+<small>IMAGINATION &nbsp; / &nbsp; OA-014</small><h1>When points share a pixel</h1>
+<p>Each row shows one screen location where several 3D points landed. Compare their part numbers and camera depths.</p>
+<nav></nav><div id="bar"></div><div id="key"></div><article><h2></h2><p id="explain"></p>
+<table><thead><tr><th>Pixel (X, Y)</th><th>Part · depth</th><th>Packets affected</th></tr></thead><tbody></tbody></table>
+<p>A packet can touch several shared pixels. The bars count each packet once. Repeated corners count as unresolved.</p></article>
+<script>
+const reports=__REPORTS__,el=q=>document.querySelector(q)
+for(const r of reports){const b=document.createElement('button');b.textContent='Tick '+r.tick;b.onclick=()=>show(r);el('nav').append(b)}
+function show(r){
+document.querySelectorAll('button').forEach((b,i)=>b.className=reports[i]===r?'active':'')
+const rows=[[r.unique,'Unique match','#7ce5c8'],[r.uniqueWithinCommonPart,'Conditional match','#ffdf91'],[r.ambiguous-r.uniqueWithinCommonPart,'Unresolved','#ff9182']]
+el('#bar').innerHTML=rows.map(([n,l,c])=>'<div style="flex:'+n+';background:'+c+'"></div>').join('')
+el('#key').innerHTML=rows.map(([n,l,c])=>'<span style="color:'+c+'">'+n+' '+l+'</span>').join('')
+el('h2').textContent=r.ambiguous+' of '+r.total+' packets had ambiguous corners'
+el('#explain').textContent='If every corner belongs to one part, '+r.uniqueWithinCommonPart+' more packets have a single possible match. This assumption is unverified.'
+el('tbody').innerHTML=r.collisions.map(c=>'<tr><td>'+c.x+', '+c.y+'</td><td>'+c.ids.map((id,i)=>'<b>P'+id+'</b> · '+c.depths[i]).join(' &nbsp; / &nbsp; ')+'</td><td>'+c.count+'</td></tr>').join('')
+}show(reports[0])
+</script>
