@@ -95,3 +95,9 @@ With identity rotation, Z translation 256, H 128 and centre (160,120), (32,16,0)
 ## Geometry lab
 
 Run node gte-study.mjs on its own. Open lab.html in the printed session folder, then press Play. Both GTE commands use the same isolated runtime, so run them sequentially. The new study uses 14 edge cases and 192 cube samples. It compares naive division and a separate fixed-point prediction against Redux pixels, depth and MAC0 with DQA=1. It records flags without predicting them. See https://psx-spx.consoledev.net/geometrytransformationenginegte/ for reciprocal arithmetic. The four terrain views are illustrative WebGL shaders. The cube points come from the isolated experiment. No game assets are needed.
+
+## OA-001 | Around the bank
+
+The local sandbox is sessions/oa001/sandbox.html. The artifact is a rotatable schematic. Three same-side views support the relationship between a grassy bank and a bending path. Depth, back, slope and walkability are unknown. The Tea Buddies experiment combines a shelf, a painted path and a tree. It does not isolate their effects. Ivan's verdict is stored only in the viewing browser.
+
+The original local baseline is sessions/oa001-before.png. Keep it and the generated sandbox out of Git. With the matching saved scene paused, node hill-check.mjs samples aggregate GTE activity from temporary paired trials. Run node route-test.mjs in the game folder for the demo stages. Run node oa001.mjs in the bridge folder to assemble the local views. The text and metrics in this first study describe its original trials. Review them before replacing evidence.

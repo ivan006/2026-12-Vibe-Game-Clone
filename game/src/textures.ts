@@ -57,7 +57,7 @@ const land = paint('meadow tiles', 1024, (g) => {
   }
   for (const [i, t] of tiers.entries()) {
     outline(t, t[5])
-    g.fillStyle = i % 2 ? slate : amber
+    g.fillStyle = i === 2 ? '#659c28' : i === 3 ? '#58912c' : i % 2 ? slate : amber
     g.fill()
     outline(t, 0.14)
     g.strokeStyle = '#347722'
@@ -70,6 +70,17 @@ const land = paint('meadow tiles', 1024, (g) => {
     g.fillStyle = top
     g.fill()
   }
+  // A trail skirts the bank, then turns onto the far shelf.
+  g.beginPath()
+  const trail = [[5.5, 0], [3.5, 0], [1.65, 1.85], [1.65, 6.45], [3.2, 8], [5, 8]]
+  trail.forEach(([x,z],i) => i ? g.lineTo(px(x),pz(z)) : g.moveTo(px(x),pz(z)))
+  g.lineJoin = 'bevel'
+  g.strokeStyle = '#477321'
+  g.lineWidth = 36
+  g.stroke()
+  g.strokeStyle = slate
+  g.lineWidth = 32
+  g.stroke()
   // The lagoon and stepping stones are painted flat onto the ground.
   outline(pond, 0.46)
   g.fillStyle = '#917361'

@@ -58,11 +58,12 @@ try {
       move('A', 63)
       move('W', 20)
       use()
-      move('D', 27)
+      move('D', 15)
       move('W', 59)
+      move('D', 12)
       use()
-      move('S', 64)
       move('A', 17)
+      move('S', 64)
       use()
       return [p.x, p.z, document.getElementById('count').textContent]
     }),

@@ -2,6 +2,20 @@ import { Vector3 as V } from '@babylonjs/core/Maths/math.vector'
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
 import { scene, group, box, disc, navy, red, cream, rnd, paint, surface, shape } from './render'
 import { trees, ground } from './terrain'
+// Fade trees between the follow camera and the runner.
+const occluders: {root: ReturnType<typeof group>, size: number, parts: {visibility:number}[]}[] = []
+export function clearSightline(p: V, overview: boolean, dt: number) {
+  for (const {root, size, parts} of occluders) {
+    const gap = p.z - root.position.z
+    const across = Math.abs(p.x - root.position.x)
+    const near = Math.min(1, Math.max(0, (gap - 0.25) * 2), Math.max(0, (5.8-gap)),
+      Math.max(0, (1.95*size - across) * 1.55))
+    const target = overview ? 1 : 1 - 0.92 * near
+    const alpha = parts[0].visibility
+    const value = Math.abs(alpha-target) < .01 || overview ? target : alpha + (target-alpha)*(1-Math.exp(-18*dt))
+    for (const part of parts) part.visibility = value
+  }
+}
 export function buildScenery() {
   const blockers: V[] = []
   const bark = paint('bark', 32, (g) => {
@@ -58,6 +72,7 @@ export function buildScenery() {
     })
     const crown = surface('windcap', v, u, f, foliage)
     crown.parent = trunk
+    occluders.push({root:trunk,size:s,parts:[foot,crown]})
     crown.rotation.y = rnd() * 6
   }
   const lookout = group(-6, 6)
@@ -78,9 +93,9 @@ export function buildScenery() {
   disc(navy, 0, 2.85, 0, 1.68, 0.18, 1.68, lookout)
   disc('ffe175', 0, 3.3, 0, 1.04, 0.84, 1.04, lookout)
   shape('cone', red, 0, 4, 0, 1.65, 0.72, 1.65, lookout)
-  for (const x of [2.25, 4.85]) {
+  for (const x of [3.95, 6.1]) {
     const flag = group(x, 3.1)
-    flag.position.y = ground(x, 3.38)
+    flag.position.y = ground(x, 3.1)
     disc(navy, 0, 0.99, 0, 0.09, 2, 0.09, flag)
     box(red, 0.36, 1.79, 0, 0.75, 0.46, 0.09, flag)
     box(cream, 0.26, 1.79, -0.055, 0.14, 0.46, 0.02, flag)

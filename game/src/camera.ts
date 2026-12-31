@@ -2,11 +2,13 @@ import { Vector3 as V } from '@babylonjs/core/Maths/math.vector'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { engine, scene } from './render'
 import { ground } from './terrain'
+import { clearSightline } from './scenery'
 import { follow } from './framing'
 const cam = new FreeCamera('follow', new V(0, 12, -15), scene)
 cam.fov = .76
 const focus = new V(0, 0, -3)
 export function updateCamera(p: V, overview: boolean, dt: number, v: {x:number,z:number}) {
+  clearSightline(p, overview, dt)
   const ease = 1 - Math.exp(-7 * dt)
   const lead = 0.065
   focus.y += (ground(p.x, p.z) - focus.y) * (1 - Math.exp(-5 * dt))

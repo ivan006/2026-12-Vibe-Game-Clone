@@ -38,3 +38,12 @@ Report measured values, estimates and unknowns separately. A background shift ca
 For each of the two strongest findings, show the paired frames, the observed difference, one proposed change and how to retest it. First candidates are a more enclosed route through the island and a camera that settles predictably after release. Choose from the evidence. Keep Tea Buddies’ layouts and assets original.
 
 At three hours, document any unresolved questions and resume game work. Reopen the bridge only when a specific design decision needs more evidence.
+
+## OA-001 | Opening route
+
+Keep the original decision above. Use Inspiration Engineering only where it resolves a design question. Can a change to hill placement make the opening route easier to explore without obscuring the first pickup?
+
+- Observe local gameplay and check whether refresh-time projection readings identify a particular hill. Keep captures in ignored sessions. Record unknowns explicitly.
+- Represent the visible relationships in an Observation Artifact. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
+- Apply the useful change in Tea Buddies with camera, controls and character scale held fixed. Check sight lines, traversal, all deliveries and restart. Leave preference open for Ivan.
+- Stop when the new view and play test answer the question. Keep camera timing a separate experiment.

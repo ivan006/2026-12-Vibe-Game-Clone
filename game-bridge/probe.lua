@@ -12,6 +12,7 @@ end
 b.listener = P.Events.createEventListener("GPU::Vsync", function()
     b.tick = b.tick + 1
     if b.observe then b.observe() end
+    if b.checkProjection then b.checkProjection() end
     if b.left > 0 then
         if b.left == 1 then b.stop() else b.left = b.left - 1 end
     end
@@ -135,4 +136,25 @@ P.WebServer.Handlers.trial=function(req)
         if req.body=="finish" then baseline=nil end
     else return '{"error":"missing trial or unknown action"}' end
     return '{"ok":true}'
+end
+
+-- Aggregate-only comparison at refresh boundaries, no vertex or transform export.
+local check=nil
+function b.checkProjection()
+    if not check or check.left==0 then return end
+    local r=P.getRegisters()
+    local c,d=r.CP2C.r,r.CP2D.r
+    local key=""
+    for i=0,7 do key=key.."/"..tostring(c[i]) end
+    if key~=check.key then check.changes=check.changes+1;check.key=key end
+    if c[26]~=0 then check.h=check.h+1 end
+    if d[19]~=0 then check.z=check.z+1 end
+    check.left=check.left-1
+end
+P.WebServer.Handlers.projectioncheck=function(req)
+    if req.body=="start" and (req.method=="POST" or req.method=="HTTP_POST") then
+        check={left=24,changes=0,h=0,z=0}
+    end
+    if not check then return '{"error":"start check first"}' end
+    return string.format('{"remaining":%d,"transitions":%d,"nonzeroH":%d,"nonzeroDepth":%d}',check.left,math.max(0,check.changes-1),check.h,check.z)
 end

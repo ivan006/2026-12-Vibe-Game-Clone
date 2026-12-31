@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OA-001 · Around the bank</title><style>
+*{box-sizing:border-box}body{background:#102426;color:#fff6da;font:16px/1.45 system-ui;max-width:1220px;margin:auto;padding:24px}small{color:#75debe;letter-spacing:.14em;font-weight:700}h1{font:700 clamp(28px,4vw,48px) Georgia;margin:6px 0}p{color:#c1d7d1;margin:8px 0 16px}nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}button{border:1px solid #53706e;border-radius:20px;background:none;color:inherit;padding:8px 14px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#ffdb83;color:#162f31;border-color:transparent}main{display:grid;grid-template-columns:1fr 1.2fr;gap:25px}img,canvas{display:block;width:100%;border-radius:12px;background:#203f40}canvas{touch-action:none;cursor:grab}h2{font-size:19px;margin:15px 0 0}input{accent-color:#ffc35e;vertical-align:middle}#ref{aspect-ratio:4/3}#trial{aspect-ratio:1.6}label{font-size:14px}b{color:#ffdb83}summary{cursor:pointer}details{border-top:1px solid #395455;padding-top:12px}@media(max-width:800px){main{grid-template-columns:1fr}body{padding:14px}}
+</style>
+<small>OA–001 &nbsp; / &nbsp; OBSERVATION SANDBOX</small><h1>Around the bank</h1>
+<p>Can a hill make the last pickup feel like a discovery? Compare the two openings, then follow the trail.</p>
+<main><section><h2>Observation Artifact · the bend</h2>
+<nav><label>Rotate <input type="range" id="turn" min="-180" max="180" value="-12"></label><label>Rise <input type="range" id="rise" min="10" max="100" value="65"></label></nav>
+<canvas id="model" width="680" height="390" aria-label="Rotatable schematic of a bank and trail"></canvas>
+<p><b>Amber</b> marks the visible relationship between trail and bank. Pink faces fill in the unseen back. The height, footprint and green top are illustrative.</p>
+<details open><summary>Local gameplay evidence</summary><nav id="refs"></nav><img id="ref" alt="Reference view of the bank"><p>Three views of the same side, displayed at an assumed 4∶3. The trail turns beside the grassy lip. Neither the gradient nor walkability was established.</p></details>
+</section><section><h2>Tea Buddies · the design test</h2><nav id="stages"></nav><img id="trial" alt="Tea Buddies route comparison"><p id="caption"></p>
+<details open><summary>What did the bridge tell us?</summary><p>The transform changed 19 times while standing still and 20 times moving either way, over 24 refreshes per run. Those samples cannot identify a hill. The bend comes from looking at the scene.</p><p>In Tea Buddies the raised shelf and the tree work together. The tree fades on approach. This test cannot say how much each change contributes.</p></details>
+<h2>Ivan’s verdict</h2><p>Which opening makes you want to explore? The choice stays in this browser where local storage is available.</p><nav id="vote"></nav><output id="saved"></output>
+</section></main>
+<script>
+const images=/*IMAGES*/,get=id=>document.getElementById(id)
+function buttons(id,names,fn,initial){
+ const nav=get(id)
+ names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name
+ b.onclick=()=>{for(const x of nav.children)x.setAttribute('aria-pressed',x===b);fn(i)}
+ nav.append(b)})
+ nav.children[initial]?.click()
+}
+buttons('refs',['Left','Start','Right'],i=>get('ref').src=images[i],1)
+buttons('stages',['Before','New opening','Bend','Pickup','Return'],i=>{
+ get('trial').src=images[i+3]
+ get('caption').textContent=['All three crates are visible. Look above the flags on the right.','Two nearby crates remain clear. The third is mostly behind the tree.','The path passes the beacon and hugs the new shelf.','Around the bend the tree fades, revealing the player and crate.','The runner returns with the crate. The three-delivery route still works.'][i]
+},1)
+let choice=-1
+try{choice=Number(localStorage.getItem('oa001-verdict')??-1)}catch{}
+buttons('vote',['Before','New opening','Neither','Unsure'],i=>{try{localStorage.setItem('oa001-verdict',i);get('saved').textContent='Saved locally'}catch{get('saved').textContent='Selected for this session'}},choice)
+const canvas=get('model'),ctx=canvas.getContext('2d'),turn=get('turn'),rise=get('rise')
+function draw(){
+ const a=turn.value*Math.PI/180,h=+rise.value
+ const project=([x,z,y])=>[340+x*Math.cos(a)-z*Math.sin(a),222+.54*(x*Math.sin(a)+z*Math.cos(a))-y]
+ function poly(points,col,line='#193335',w=1.5){
+ ctx.beginPath();points.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...project(p)));ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=line;ctx.lineWidth=w;ctx.stroke()}
+ ctx.clearRect(0,0,680,390)
+ const ring=(x,z,y)=>[[-x+50,-z,y],[x-50,-z,y],[x,-z+50,y],[x,z-50,y],[x-50,z,y],[-x+50,z,y],[-x,z-50,y],[-x,-z+50,y]]
+ const lo=ring(161,94,0),hi=ring(121,64,h)
+ poly(ring(224,166,0),'#598b57')
+ const path=ring(196,131,0)
+ for(let i=2;i<6;i++){const j=i+1;poly([path[i],path[j],lo[j],lo[i]],'#ffcf74')}
+ for(let i=0;i<8;i++){
+ const j=(i+1)%8,p=project(lo[i]),q=project(lo[j])
+ if(p[0]>q[0])poly([lo[i],lo[j],hi[j],hi[i]],i>=2&&i<=5?['#b87539','#dc954a','#ebac60','#c78345'][i-2]:'#a86e82')
+ }
+ poly(hi,'#a5ce61')
+}
+turn.oninput=rise.oninput=draw
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);const x=e.clientX,start=+turn.value;canvas.onpointermove=m=>{if(canvas.hasPointerCapture(e.pointerId)){turn.value=((start+m.clientX-x+900)%360)-180;draw()}}}
+draw()
+</script></html>
