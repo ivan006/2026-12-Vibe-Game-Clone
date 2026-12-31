@@ -33,9 +33,23 @@ Redux saves the web-server setting. Use HTTP only on a trusted network. Append `
 
 ## Emulator keyboard controls
 
-- Arrows move. Enter starts. Backspace selects.
-- X = Cross, Z = Square, S = Triangle, D = Circle.
-- Q/R = L1/R1, A/F = L2/R2, W/T = L3/R3.
+**Rotate the gameplay camera with Select (Backspace).** Start (Enter) pauses the game. If Redux itself is paused, keyboard input needs emulation running. From the paused bridge, use `node redux.mjs press SELECT 6` followed by `node redux.mjs step 54` to allow time for the view to settle. These commands advance gameplay and leave Redux paused.
+
+| Keyboard | PS1 | Default gameplay action |
+|---|---|---|
+| Arrows | D-pad | Move or steer |
+| Z | Square | Attack or pick up and throw a crate |
+| S | Triangle | Switch controlled buddy |
+| D | Circle | Walk, open a crate, enter or exit a vehicle, unload a crate |
+| X | Cross | Jump, drive forward or keep a plane aloft |
+| Q | L1 | Assign buddies while using binoculars |
+| A | L2 | Give building orders |
+| R | R1 | Strafe. With direction input, turn a tank turret or roll a plane |
+| F | R2 | Use binoculars for squad commands |
+| Backspace | Select | Rotate the camera |
+| Enter | Start | Pause menu |
+
+Source — [JDStuart, Team Buddies guide, Controls](https://gamefaqs.gamespot.com/ps/374591-team-buddies/faqs/14291). Keys reflect Ivan’s Redux pad mapping. W and T are mapped to L3 and R3, with no gameplay action verified.
 
 ## Where the original game and emulator files are
 
