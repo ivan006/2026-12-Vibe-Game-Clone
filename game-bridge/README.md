@@ -1,0 +1,85 @@
+# Redux bridge
+
+Local PCSX-Redux diagnostics using its HTTP server and a Lua handler. Node 22. Run `npm.cmd ci` for image analysis and tests. The launcher and CPU trace need no packages. Run commands here.
+
+## Launch modes
+
+From the repo’s `game` folder, use one launcher at a time. Close Redux between runs. All use the same interpreter, BIOS and disc without test mode.
+
+- `Start-Redux-Normal.cmd` turns HTTP off and skips the Lua probe.
+- `Start-Redux-HTTP.cmd` turns HTTP on and skips the Lua probe.
+- `Start-Redux-Quick-Slot1.cmd` starts the full bridge, restores slot 1, runs for one second, then pauses and verifies the pause. Close Redux first. No saves are written.
+- `Start-Redux-HTTP-And-Lua-Bridge.cmd` turns HTTP on and loads the full Lua bridge.
+
+Redux saves the web-server setting. Use HTTP only on a trusted network. Append `--check` to verify paths and flags without launching.
+
+## Windows setup
+
+1. Copy `local.example.json` to `local.json`. Set absolute paths to your emulator, BIOS and disc. Forward slashes work.
+2. Run `node launch.mjs --check` to verify files without starting Redux. Run `node test.mjs` for an offline input test.
+3. Check for an existing instance first. If none is open, run `Launch-Redux.cmd`. This copies the probe beside Redux and starts interpreter mode with the web server enabled. Use a trusted network since Redux can listen beyond localhost.
+
+For an existing session, enable the web server and load this folder’s `probe.lua` from the Lua console with `dofile([[C:/full/path/to/probe.lua]])`. Reload it after edits. Set `REDUX_PORT` for a nondefault client port.
+
+## Commands
+
+```powershell
+node redux.mjs status
+node redux.mjs regs
+node redux.mjs caps
+node redux.mjs screen
+```
+
+Status and screenshots use native HTTP. Screenshots go to ignored `sessions/`. Registers, GPU capability checks and controller commands require the probe. GPU recording is not implemented in the client.
+
+```powershell
+node redux.mjs pause
+node redux.mjs step 1
+node redux.mjs press DOWN 6
+node redux.mjs resume
+```
+
+Step and press accept 1–600 VSyncs and leave Redux paused. A VSync can repeat a game frame. Use `node redux.mjs stop` to cancel a pending action and release the button. Run only one experiment at a time.
+
+Keep local settings, captures, emulator binaries, BIOS, game images and saves out of Git.
+
+
+## Passive diagnostics first
+
+Run `node trace.mjs 120` while Redux is running. The Lua probe records up to 600 consecutive VSync samples with no screenshots, controller changes or pauses. The JSON in sessions/ includes PC, 34 register values, guest FPS when supported and last-frame GPU write statistics when available. Passive traces leave GPU logging unchanged. Missing stats are null. Sampling at VSync can repeatedly catch the same interrupt routine. Neither a repeated PC nor zero guest FPS proves a hang.
+
+Optionally append up to eight decimal or hex RAM byte offsets in the first 2 MiB. Values are sampled read-only. Use one trace at a time.
+
+## Optional visual sessions
+
+With Redux paused, run `node observer.mjs 5 NONE:10 RIGHT:30 NONE:10`. This advances gameplay and presses Right. Each phase is divided into intervals of up to five VSyncs. The result stays paused. Open the printed folder's index.html or run `node observer.mjs report sessions/NAME` to reanalyse saved PNGs and session.json. Patch estimates measure screen movement within ±16 pixels per interval. They cannot isolate player movement.
+
+Run `npm.cmd test` offline.
+
+## Local files
+
+Run commands from the repository’s `game-bridge` folder. Offline test fixtures go to `temp/`. Screenshots, traces and observation reports go to `sessions/`. Both folders are ignored by Git. Keep any sessions you want to analyse later. The launcher still deploys its Lua runtime copy next to the external emulator.
+
+
+
+## GPU diagnostics
+
+Start paused with manual GPU logging off. Run `node gpu.mjs 12` after loading the updated probe. This enables logging with overdraw for a short no-input step and disables it on exit. A 404 means the probe needs reloading. Pixels counts distinct locations touched and writes includes repeated writes. Null means unavailable. No command dumps are saved.
+
+`node gpu.mjs --vram 12` compares 16-bit video memory words after each single step. Only counts are saved in sessions/. Zero changes can mean repeated values or stale readback. Neither mode proves a freeze.
+
+## Paired trials
+
+Reload the probe first. Start paused with no other probes, controller input or manual logging. Run node pair.mjs 2 RIGHT:12 NONE:8 for an idle control and a matching input sequence sampled every two VSyncs. Each run uses the same temporary snapshot. The bridge restores it at the end. Avoid experiments that write to memory cards. After interruption pause and use node pair.mjs finish before reloading Lua to recover an outstanding snapshot.
+
+Under sessions/pair-*, comparison.json reports the first sampled visual difference, matched-time screen shifts and successive input-frame shifts in pixels. Missing shifts are uncertain. A frame difference can come from any visible object. These are proxies for response timing and camera motion. Compare against an all-NONE pair before attributing changes to input.
+
+With the updated probe, node gpu.mjs 12 also reports byKind pixel writes for polygons, rectangles, lines and transfers. These measure workload. Primitive counts require separate command instrumentation.
+
+## Comparing Tea Buddies with a paused reference
+
+Run node pair.mjs 2 NONE:12 NONE:48, then replace the first NONE with RIGHT and LEFT in separate runs. Confirm the idle control matches. Run node browser-trial.mjs to collect deterministic browser views and a locked camera control. The separate Vite server uses the sibling game dependencies and Edge. It injects the test hook in memory.
+
+Run node compare-views.mjs sessions/BROWSER sessions/RIGHT_PAIR sessions/LEFT_PAIR sessions/views.html using the printed directory names. Keep this self-contained report local. It contains frame images. Select a sample and click two landmarks to measure their separation. The 4:3 reference display and 50 Hz timing are assumptions. At 60 Hz the browser holds input for 14 simulation steps, about 7 ms shorter than the nominal reference press.
+
+The tracker samples three screen bands. Treat missing values as unknown and disagreement as possible parallax. Validate the fixed camera series before interpreting timing. Pixel-write categories are not geometry counts.

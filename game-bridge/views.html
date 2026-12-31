@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tea Buddies · Motion study</title>
+<style>
+*{box-sizing:border-box}body{background:#101d22;color:#f7f2da;font:16px/1.5 system-ui;margin:3vh auto;padding:0 3vw;max-width:1300px}
+small,label,p{color:#bdd1d4}h1{font-size:clamp(27px,4vw,46px);letter-spacing:-.04em;margin:0}h2{font-size:18px;margin:12px 0 6px}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+button,select{font:inherit;cursor:pointer;padding:7px 12px;background:#20373e;border:1px solid #507078;color:inherit;border-radius:8px}
+button[aria-pressed=true]{background:#ffdc80;color:#16262e}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}img{width:100%;height:100%;display:block}
+figure{position:relative;aspect-ratio:4/3;margin:0;cursor:crosshair;overflow:hidden}
+.grid figure:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#fff6 1px,transparent 1px),linear-gradient(90deg,#fff6 1px,transparent 1px);background-size:10% 10%;pointer-events:none}
+i{position:absolute;border:2px solid #ffeb78;box-shadow:0 0 0 1px #111;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%}
+output{display:block;color:#90edd3;font-size:14px}svg{width:100%;background:#192e34;border-radius:10px}b{color:#ffdc80}em{color:#83dfd1;font-style:normal}
+@media(max-width:680px){main{grid-template-columns:1fr}}
+</style>
+<small>TEA BUDDIES &nbsp; / &nbsp; FIELD NOTES &nbsp; 01</small>
+<h1>What moves after release?</h1>
+<nav><select id="mode" aria-label="Trial"><option value="right">Right</option><option value="left">Left</option><option value="fixed">Right · locked browser camera</option></select><span id="steps"></span><label><input type="checkbox" id="grid"> Grid</label></nav>
+<main><section><h2>Redux · <b id="tick"></b></h2><figure><img alt="Reference gameplay"></figure><output></output></section>
+<section><h2>Tea Buddies · <em id="frame"></em></h2><figure><img alt="Browser gameplay"></figure><output></output></section></main>
+<small>Click two points in either view to measure distance as a percentage of picture height. A third click resets. Redux 640 × 238 is displayed at an assumed 4∶3. Tea Buddies was captured at 800 × 600.</small>
+<h2>Horizontal background travel per sample</h2>
+<svg viewBox="0 0 1000 140" id="plot" aria-label="Absolute horizontal shifts for each interval"></svg>
+<small><b>Redux</b> &nbsp; <em>Tea Buddies</em> &nbsp; · &nbsp; Baseline 0, top 2% of picture width. Vertical marker at release. Gaps indicate uncertain matches.</small>
+<p id="detail"></p>
+<p>Each sample spans two Redux refreshes. The browser uses the nearest 60 Hz step assuming 50 Hz in Redux. Release is at 12 refreshes versus 14 simulation steps. The scenes differ, so compare timing and framing rather than world speed.</p>
+<script>
+const data=/*DATA*/
+const get=id=>document.getElementById(id)
+let idx=6
+const figures=[...document.querySelectorAll('figure')]
+for(const [i,title] of [[0,'Start'],[3,'Turn'],[6,'Release'],[10,'+8'],[12,'+12'],[20,'+28'],[30,'End']]){
+ const b=document.createElement('button');b.textContent=title;b.dataset.idx=i;b.onclick=()=>{idx=i;show()};get('steps').append(b)
+}
+function show(){
+ const {state,game,ref}=data[get('mode').value]
+ const r=state[idx]
+ get('tick').textContent='tick '+idx*2
+ get('frame').textContent='step '+r.end
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.idx===idx))
+ figures.forEach((f,k)=>{
+  f.querySelector('img').src='data:image/png;base64,'+[ref,game][k][idx].image
+  const out=f.nextElementSibling
+  function reset(){f.querySelectorAll('i').forEach(p=>p.remove());out.textContent='Select head and feet or two landmarks'}
+  reset()
+  f.onclick=e=>{
+   if(f.querySelectorAll('i').length===2)reset()
+   const a=f.querySelector('i'),box=f.getBoundingClientRect(),x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height
+   const dot=document.createElement('i');dot.style.left=x*100+'%';dot.style.top=y*100+'%';dot.dataset.x=x;dot.dataset.y=y;f.append(dot)
+   out.textContent=a?(100*Math.hypot((x-a.dataset.x)*4/3,y-a.dataset.y)).toFixed(1)+'% of picture height':'Point at '+(x*100).toFixed(1)+'%, '+(y*100).toFixed(1)+'%'
+  }
+ })
+ let html='<path stroke="#79929a" d="M200 0V140 M0 130H1000"/><path stroke="#fff" opacity=".4" d="M'+idx*1000/30+' 0v140"/>'
+ for(const [arr,w,color] of [[ref,640,'#ffdc80'],[game,800,'#83dfd1']]){
+ let path='',pen=false
+ arr.forEach(({dx},i)=>{if(dx===null){pen=false;return}path+=(pen?'L':'M')+i*1000/30+' '+(130-6000*Math.abs(dx)/w)+' ';pen=true})
+ html+='<path fill="none" stroke="'+color+'" stroke-width="3" d="'+path+'"/>'
+ }
+ get('plot').innerHTML=html
+ const shifts=a=>a[idx].bands.map(b=>b.dx??'–').join(' / ')||'baseline'
+ get('detail').textContent='Upper / middle / lower band shifts in source pixels. Redux '+shifts(ref)+'. Tea Buddies '+shifts(game)+'. Browser world X — player '+r.x.toFixed(2)+', camera '+r.camera.toFixed(2)+'.'
+}
+get('mode').onchange=show
+get('grid').onchange=()=>document.body.classList.toggle('grid',get('grid').checked)
+show()
+</script></html>

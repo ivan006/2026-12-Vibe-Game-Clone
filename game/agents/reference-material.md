@@ -1,0 +1,49 @@
+# reference-material.md
+
+## Overview
+
+Team Buddies is the reference for the browser project. Distinguish measured behaviour from visual estimates.
+
+## How to inspect the original
+
+Compare screenshots before and after short inputs. Check scale, framing, routes and which details are painted. Battle Hill was last saved in slot 1. Verify before loading.
+
+## The emulator-to-command-line bridge
+
+From [game-bridge](../../game-bridge/README.md), run `node redux.mjs status`. Offline tests write to ignored `temp/`. Captures and traces go to ignored `sessions/`.
+
+- `screen` saves a PNG in ignored `sessions/`. `regs` reads MIPS registers. `caps` checks GPU dump support.
+- `pause` before `step 1` or `press DOWN 6`. Both count VSyncs and leave Redux paused. Use `resume` to continue.
+
+Redux HTTP defaults to 127.0.0.1:8080. Override with `REDUX_PORT`. Timed input and inspection use `probe.lua`. From paused with manual logging off, node gpu.mjs 12 requests overdraw stats with the updated probe. Live overdraw verified at 25 guest FPS with writes every other VSync. Zero writes on one tick alone do not indicate a freeze. Use node gpu.mjs --vram 12 to count changed video memory words. Both advance gameplay without input. New byKind fields count pixel writes per category. From paused, node pair.mjs 2 RIGHT:12 NONE:8 compares against idle and restores a temporary snapshot. Check comparison.json for visual onset and estimated background shifts. See bridge README for recovery.
+
+## Managing the emulator wisely
+
+**Preferred launcher** — With Redux closed, double-click [Start-Redux-Quick-Slot1.cmd](../Start-Redux-Quick-Slot1.cmd) in the game folder. It starts the full bridge, restores slot 1, runs for one second, then pauses and verifies the pause. No saves are written.
+
+Check for an existing window even if HTTP fails. The user closes instances. Avoid duplicates and preserve saves. Tell the user when paused. Stop immediately when asked to wait.
+
+From the repo’s `game` folder, use these alternatives for troubleshooting. Close Redux between runs. All use the same interpreter, BIOS and disc without test mode.
+
+- `Start-Redux-Normal.cmd` turns HTTP off and skips the Lua probe.
+- `Start-Redux-HTTP.cmd` uses native HTTP for status, pause, resume and screenshots. No Lua probe.
+- `Start-Redux-HTTP-And-Lua-Bridge.cmd` adds the Lua probe to HTTP for pad input, VSync stepping, registers and telemetry.
+
+Redux saves the web-server setting. Use HTTP only on a trusted network. Append `--check` to verify paths and flags without launching.
+
+## Emulator keyboard controls
+
+- Arrows move. Enter starts. Backspace selects.
+- X = Cross, Z = Square, S = Triangle, D = Circle.
+- Q/R = L1/R1, A/F = L2/R2, W/T = L3/R3.
+
+## Where the original game and emulator files are
+
+Relative to `%USERPROFILE%` on this PC.
+
+- Bridge — `game-bridge/` in this repository. See `README.md` and ignored `local.json`.
+- Emulator — `Documents\Codex\2026-12-30\referenced-chatgpt-conversation-this-is-an\work\redux\pcsx-redux.exe`
+- Archive — `Downloads\pcsx-redux-nightly-36290.20261230.17-x64.zip`
+- BIOS — `Downloads\bios\scph5501.bin`
+- Disc — `Downloads\Team Buddies\Team Buddies (USA)\Team Buddies (USA).cue`. Keep both BIN tracks beside it.
+

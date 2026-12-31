@@ -1,0 +1,1 @@
+{"name":"redux-bridge","private":true,"type":"module","scripts":{"test":"node test.mjs && node --test observer.test.mjs quick-launch.test.mjs gpu.test.mjs pair.test.mjs measure.test.mjs"},"dependencies":{"pngjs":"^7.0.0"}}

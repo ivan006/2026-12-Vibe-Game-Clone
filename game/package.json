@@ -1,0 +1,21 @@
+{
+  "name": "tea-buddies",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --skipLibCheck main.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "smoke": "node smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@babylonjs/core": "^8.56.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

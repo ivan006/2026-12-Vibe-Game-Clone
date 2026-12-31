@@ -1,0 +1,10 @@
+/local.json
+/sessions/
+/*.gpd
+/*.bin
+/*.cue
+/*.iso
+/*.exe
+/screen-*.png
+/node_modules/
+/temp/
