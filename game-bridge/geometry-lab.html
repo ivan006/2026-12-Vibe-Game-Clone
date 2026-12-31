@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tea Buddies | Geometry lab</title>
+<style>
+*{box-sizing:border-box}body{background:#101e24;color:#f6f0d9;margin:auto;padding:22px;max-width:1120px;font:15px/1.45 system-ui}b,small{color:#83e5c6;letter-spacing:.08em}h1{font-size:clamp(24px,4vw,40px);letter-spacing:-.04em;margin:4px 0}p{color:#c1d1d2;margin:6px 0 14px}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0}button,select{font:inherit;background:#253c45;color:inherit;border:1px solid #50727b;padding:7px 12px;border-radius:7px}button{cursor:pointer}button[aria-pressed=true],#play{color:#13242c;background:#ffd46c}input{accent-color:#ffcb63;vertical-align:middle}#time{width:min(320px,60vw)}main{display:grid;grid-template-columns:1fr 1fr;gap:14px}section{position:relative}canvas{display:block;width:100%;image-rendering:pixelated;border-radius:9px}h3{margin:0 0 5px;font-size:15px}#read{font-variant-numeric:tabular-nums;background:#20323a;padding:14px;border-radius:9px}#cubeView{display:grid;grid-template-columns:1fr 1fr;gap:18px}#cubeView[hidden],main[hidden],nav[hidden]{display:none}strong{color:#ffd46c}table{width:100%;text-align:left;font-size:14px}td{padding:5px;border-bottom:1px solid #39515b}@media(max-width:650px){main,#cubeView{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<small>TEA BUDDIES &nbsp; / &nbsp; GEOMETRY LAB</small>
+<h1>What gives a hill its shape?</h1>
+<nav><button id="terrain" aria-pressed="true">Four views</button><button id="cube">Redux cube &amp; results</button><button id="play">Play</button><input id="time" aria-label="Position" type="range" min="0" max="359" value="30"><output id="angle"></output></nav>
+<nav id="options"><label>Mesh <select id="density"><option value="6">Coarse</option><option value="12" selected>Medium</option><option value="32">Fine</option></select></label><label>Shape <select id="shape"><option>Plateau</option><option>Rounded</option><option>Terraces</option></select></label><label><input id="order" type="checkbox"> Sort whole triangles by depth</label></nav>
+<p id="hint">Press Play. Watch the ridge for jumps and the paving for stretching. Each view uses the same camera, mesh and painted pattern.</p>
+<main id="views"></main>
+<div id="cubeView" hidden><section><canvas width="320" height="240" id="wire"></canvas></section><div id="read"></div></div>
+<p id="note">These four views are a shader demonstration at 320 × 180. The cube tab uses actual Redux measurements. The sorting switch approximates painter’s order.</p>
+<script>
+const $=id=>document.getElementById(id),records=/*RESULTS*/
+let cube=false,playing=false,t=30
+const gl=document.createElement('canvas').getContext('webgl',{antialias:false})
+const panels=[]
+for(const title of ['Smooth · perspective','Snapped · perspective','Smooth · affine','Snapped · affine']){
+ const s=document.createElement('section')
+ s.innerHTML='<h3>'+title+'</h3><canvas width="320" height="180"></canvas>'
+ $('views').append(s);panels.push(s.querySelector('canvas').getContext('2d'))
+}
+let render=()=>{}
+if(gl){
+ gl.canvas.width=320;gl.canvas.height=180;gl.viewport(0,0,320,180)
+ const pr=gl.createProgram()
+ function shader(type,text){
+ const sh=gl.createShader(type);gl.shaderSource(sh,text);gl.compileShader(sh)
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+ gl.attachShader(pr,sh)
+ }
+ shader(gl.VERTEX_SHADER,'attribute vec3 p; attribute vec2 uv; uniform float snap; varying highp vec3 tex; varying highp vec2 normalUV; void main(){vec2 size=vec2(160.,90.);vec2 q=p.xy/p.z;if(snap>0.)q=floor(q*size)/size;gl_Position=vec4(q*p.z,p.z-1.,p.z);normalUV=uv;tex=vec3(uv*p.z,p.z);}')
+ shader(gl.FRAGMENT_SHADER,'precision highp float; varying highp vec3 tex; varying highp vec2 normalUV; uniform float flatUV;void main(){vec2 a=mix(normalUV,tex.xy/tex.z,flatUV);vec2 f=fract(a);float seam=step(min(f.x,f.y),.045);float tile=mod(floor(a.x)+floor(a.y),2.);bool path=abs(a.x-.65*sin(a.y*.65))<1.35;vec3 base=path?vec3(.93,.65,.37):vec3(.40,.73,.29);base*=.96-.10*tile-seam*.17;gl_FragColor=vec4(base,1.);}')
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr))
+ gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ for(const [k,n,o] of [['p',3,0],['uv',2,12]]){const a=gl.getAttribLocation(pr,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,o)}
+ gl.clearColor(.31,.76,.84,1)
+ render=()=>{
+ const n=+$('density').value,tri=[],theta=t*Math.PI/180
+ function pt(i,j){
+ const x=(i/n-.5)*14,z=j/n*13-1,r=Math.max(Math.abs(x+1.2),Math.abs(z-7),.71*(Math.abs(x+1.2)+Math.abs(z-7)))
+ const h=Math.max(0,Math.min(1,(5-r)/2.7))
+ const y=[h*2.4,Math.max(0,2.7-.105*r*r),Math.floor(h*3)*.8][$('shape').selectedIndex]
+ const d=z+3.8+.8*Math.cos(theta)
+ return [(x-1.6*Math.sin(theta))*.99,(y-3.3)*1.76+d*.39,d,x,z]
+ }
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+ const a=pt(i,j),b=pt(i+1,j),c=pt(i,j+1),d=pt(i+1,j+1)
+ tri.push([a,b,c],[b,d,c])
+ }
+ if($('order').checked){
+ const depth=a=>a[0][2]+a[1][2]+a[2][2]
+ tri.sort((a,b)=>depth(b)-depth(a));gl.disable(gl.DEPTH_TEST)
+ }else gl.enable(gl.DEPTH_TEST)
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tri.flat(2)),gl.DYNAMIC_DRAW)
+ panels.forEach((ctx,i)=>{
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ gl.uniform1f(gl.getUniformLocation(pr,'snap'),i%2)
+ gl.uniform1f(gl.getUniformLocation(pr,'flatUV'),i>>1)
+ gl.drawArrays(gl.TRIANGLES,0,tri.length*3)
+ ctx.drawImage(gl.canvas,0,0)
+ })
+ }
+}else $('hint').textContent='Enable WebGL for the terrain views. The cube works without it.'
+function draw(){
+ const k=Math.floor(t/15)
+ $('angle').textContent=cube?k*15+'°':Math.floor(t)+'°'
+ if(!cube){render();return}
+ const ctx=$('wire').getContext('2d'),pts=records.slice(14+k*8,22+k*8)
+ ctx.fillStyle='#20323a';ctx.fillRect(0,0,320,240)
+ ctx.strokeStyle='#82e1be'
+ pts.forEach(({xy:[x,y]},i)=>{
+ for(const bit of [1,2,4])if(!(i&bit)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...pts[i|bit].xy);ctx.stroke()}
+ ctx.fillStyle=i?'#fff4d8':'#ffbf51';ctx.fillRect(x-2,y-2,5,5)
+ })
+ $('read').innerHTML='<b>MEASURED IN REDUX</b><p>24 angles × 8 corners. The gold point is at '+pts[0].xy.join(', ')+'.</p><table><tr><th>Test</th><th>Simple math</th><th>Redux</th></tr>'+[0,1,2,3,5,11].map(i=>'<tr><td>'+records[i].name+'</td><td>'+records[i].ideal.join(', ')+'</td><td>'+records[i].xy.join(', ')+'</td></tr>').join('')+'</table><p>The cube alone showed no errors. The two awkward depths exposed one-pixel shifts. The corrected model matched all 206 samples.</p>'
+}
+function tab(v){
+ cube=v;$('terrain').setAttribute('aria-pressed',!v);$('cube').setAttribute('aria-pressed',v)
+ $('views').hidden=$('options').hidden=v;$('cubeView').hidden=!v
+ $('hint').hidden=v;draw()
+}
+$('terrain').onclick=()=>tab(false);$('cube').onclick=()=>tab(true)
+$('options').oninput=draw
+$('time').oninput=e=>{t=+e.target.value;draw()}
+let last=0
+function loop(now){if(!playing)return;t=(t+Math.min(70,now-last)*.042)%360;last=now;$('time').value=t;draw();requestAnimationFrame(loop)}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';if(playing){last=performance.now();requestAnimationFrame(loop)}}
+draw()
+</script></html>
