@@ -1,4 +1,4 @@
-# Worldview | collection of observations in terrain space X,-Y,-Z
+# Scene | collection of observations in terrain space X,-Y,-Z
 # Composite across trials. Motion lines compare states, not trajectories.
 # Source: observations/2026-12-31_19-27-06_OA-010_Terrain-surface.obj
 o 2026-12-31_19-27-06_OA-010_Terrain-surface

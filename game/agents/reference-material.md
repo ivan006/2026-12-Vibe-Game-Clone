@@ -64,4 +64,4 @@ Relative to `%USERPROFILE%` on this PC.
 
 ## Observation workflow
 
-Follow the [five stages](../../game-bridge/agent.md#five-stage-observation-workflow). Selected raw data stays local in observation-data/. Individual OBJs live in observations/. Collections are worldview OBJs in worldviews/.
+Follow the [five stages](../../game-bridge/agent.md#five-stage-observation-workflow). Selected raw data stays local in observation-data/. Individual OBJs live in observations/. Collections are scene OBJs in scenes/.

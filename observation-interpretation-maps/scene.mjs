@@ -1,11 +1,11 @@
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve,basename} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 // One shared coordinate frame. No auto-scaling, warping or welding across observations.
-export function worldview(sources) {
-  if(sources.length<2)throw Error('A worldview needs at least two observations')
-  const lines=['# Worldview | collection of observations in terrain space X,-Y,-Z',
+export function scene(sources) {
+  if(sources.length<2)throw Error('A scene needs at least two observations')
+  const lines=['# Scene | collection of observations in terrain space X,-Y,-Z',
     '# Composite across trials. Motion lines compare states, not trajectories.']
   let offset=0
   const seen=new Set()
@@ -45,13 +45,24 @@ export function worldview(sources) {
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [id,...names]=process.argv.slice(2)
- if(!/^[\w-]+$/.test(id??''))throw Error('Use a plain worldview ID')
+ const flag=names.indexOf('--screenshot')
+ let png
+ if(flag!==-1){
+   if(flag!==names.length-2)throw Error('End with --screenshot path.png')
+   png=readFileSync(names[flag+1])
+   if(png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Expected a PNG screenshot')
+   names.splice(flag)
+ }
+ if(!/^[\w-]+$/.test(id??''))throw Error('Use a plain scene ID')
  const sources=names.map(name=>{
    if(basename(name)!==name||!/^[-\w.]+\.obj$/.test(name))throw Error('Supply filenames in observations/')
    return {name,obj:readFileSync(new URL('../observations/'+name,import.meta.url),'utf8')}
  })
- const output=worldview(sources)
- const dir=new URL('../worldviews/',import.meta.url)
+ const output=scene(sources)
+ const dir=new URL('../scenes/',import.meta.url)
  mkdirSync(dir,{recursive:true})
+ const image=new URL(id+'.png',dir)
+ if(png&&existsSync(image))throw Error('Screenshot already exists')
  writeFileSync(new URL(id+'.obj',dir),output,{flag:'wx'})
+ if(png)writeFileSync(image,png,{flag:'wx'})
 }

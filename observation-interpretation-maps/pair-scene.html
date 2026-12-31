@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WV-001 · Camera comparison</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SC-001 · Camera comparison</title>
 <style>*{box-sizing:border-box}body{background:#0c2025;color:#f4f5e8;max-width:1470px;margin:auto;padding:2.5vw;font:16px/1.45 system-ui}small{letter-spacing:.16em;color:#88ebc9}h1{font:clamp(28px,3.6vw,48px) Georgia;margin:6px 0 16px}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}button,select{font:inherit;padding:8px 12px;border:1px solid #456164;background:#17343c;color:white;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:#a6efd6;color:#123331}nav{margin:8px 0 18px}input{accent-color:#9ee6ce}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}canvas{width:100%;display:block;border-radius:9px;background:#17343c}h2{font:600 16px system-ui;margin:0 0 10px}section{min-width:0}footer{margin:12px 0 20px;font-size:14px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-top:1px solid #36545b;padding-top:16px}b{color:#ffdf96;font-size:19px}p{margin:6px 0;color:#bfd1d4}#hint{font-size:14px;color:#abc4c8} @media(max-width:800px){main,article{grid-template-columns:1fr}}</style>
-<header><div><small>WV-001 &nbsp; / &nbsp; FIELD STUDY</small><h1>What lines up?</h1></div><label>Screenshot <select id="tick"></select></label></header>
+<header><div><small>SC-001 &nbsp; / &nbsp; FIELD STUDY</small><h1>What lines up?</h1></div><label>Screenshot <select id="tick"></select></label></header>
 <nav><button id="split">Side by side</button><button id="overlay">Overlay</button>
 <label><input id="land" type="checkbox" checked> Terrain</label><label><input id="points" type="checkbox" checked> Entity centres</label><label><input id="lines" type="checkbox"> Movement</label><label>Photo <input type="range" min="0" max="100" value="75" id="alpha"></label></nav>
 <main><section><h2 id="title">Redux</h2><canvas width="1280" height="960" id="original"></canvas></section><section><h2 id="right"></h2><canvas width="1280" height="960" id="view"></canvas></section></main>
@@ -15,7 +15,7 @@ el('tick').value=18
 function draw(){
  const index=el('tick').selectedIndex,photo=images[index]
  el('title').textContent='Redux · tick '+el('tick').value
- el('right').textContent=overlay?'WV-001 over screenshot':'WV-001 · projected OBJ'
+ el('right').textContent=overlay?'SC-001 over screenshot':'SC-001 · projected OBJ'
  el('hint').textContent='Boundary contrast by group: '+data.scores[index].contrast.join(' / ')+' (higher is stronger)'
  el('split').setAttribute('aria-pressed',!overlay);el('overlay').setAttribute('aria-pressed',overlay)
  el('alpha').disabled=!overlay

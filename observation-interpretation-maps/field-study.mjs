@@ -1,6 +1,6 @@
 import {parts,clusters} from './entities.mjs'
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
-import {worldview} from './worldview.mjs'
+import {scene} from './scene.mjs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 
@@ -53,9 +53,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const id='2026-12-31_20-11-55'
  const added=observations.map((obj,i)=>({name:id+'_OA-016_C'+(i+1)+'.obj',obj}))
  const sources=[terrain,...added,motion]
- const combined=worldview(sources)
- mkdirSync(new URL('worldviews/',root),{recursive:true})
+ const combined=scene(sources)
+ mkdirSync(new URL('scenes/',root),{recursive:true})
  for(const {name,obj} of added)write(new URL('observations/'+name,root),obj,{flag:'wx'})
- write(new URL('worldviews/'+id+'_WV-001_Field-study.obj',root),combined,{flag:'wx'})
+ write(new URL('scenes/'+id+'_SC-001_Field-study.obj',root),combined,{flag:'wx'})
+ write(new URL('scenes/'+id+'_SC-001_Field-study.png',root),read(new URL('observation-data/2026-12-31_20-11-55_OA-016_Combined/screen18.png',root)),{flag:'wx'})
  console.log({matches,supported,total,objects:sources.length})
 }

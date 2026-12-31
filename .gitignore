@@ -9,3 +9,6 @@
 /observations/*
 !/observations/*.obj
 !/observations/*.mtl
+
+# Scene reference screenshots are local.
+/scenes/*.png

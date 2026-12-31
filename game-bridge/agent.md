@@ -173,17 +173,19 @@ Redux HTTP defaults to 127.0.0.1:8080. Override with `REDUX_PORT`. Timed input a
 | 2. Observation type map | Select relevant signals for [terrain](../observation-type-maps/terrain.mjs), [projection](../observation-type-maps/projection.mjs) or [motion](../observation-type-maps/motion.mjs). | [Collector](../observation-type-maps/collect.mjs) |
 | 3. Observation data | Keep selected raw values and their type for offline reuse. Keep legacy captures, trial scripts and screenshots local too. | Git-ignored `observation-data/<id>/` |
 | 4. Observation interpretation map | Decode measured positions, test patterns and generate marker geometry. | [Interpreter](../observation-interpretation-maps/observe.mjs) |
-| 5. Observation | A timestamped OBJ with coloured cubes at measured centres. | `observations/`. A worldview combines several observation OBJs. |
+| 5. Observation | A timestamped OBJ with coloured cubes at measured centres. | `observations/`. A scene combines several observation OBJs. |
 
 An observation is the final OBJ. Raw data belongs in stage 3. Keep guesses out of geometry. Keep original game assets separate. Ivan handles staging and commits.
 
-### Worldviews
+### Scenes and assessments
 
-An observation is a standalone OBJ. A worldview is a collection of observations in one OBJ under worldviews/. Keep all source OBJs in observations/. Use shared terrain coordinates, one named object per source and OBJ comments for provenance. Keep gaps and uncertain markers visible. No separate viewer or manifest is required.
+An observation is a standalone OBJ. A scene is a collection of observations in one OBJ under scenes/. Keep all source OBJs in observations/. Use shared terrain coordinates, one named object per source and OBJ comments for provenance. Keep gaps and uncertain markers visible. An assessment compares a scene with a screenshot at a measured camera pose. Record the source frames, alignment, coverage and unexplained differences separately. The assessment is not part of the scene OBJ.
 
-Run `node observation-interpretation-maps/worldview.mjs NewID First.obj Second.obj` at the repo root with existing filenames. Use positive or relative position indices. Untextured points, lines and faces are supported. Source materials are omitted and inline RGB is preserved. Check axes, units and alignment first. Never combine local coordinates from different frames without registration.
+Pair a scene with a reference PNG in the same folder using exactly the same filename stem. Screenshots stay Git-ignored. SC-001 uses replay tick 18, selected by alignment with RIGHT15.
 
-WV-001 combines OA-010 terrain, four OA-016 candidate marker observations and OA-013 pivot comparisons. [Field study](../observation-interpretation-maps/field-study.mjs) uses OA-015 RIGHT15 data in terrain coordinates. The terrain is from another trial. The nine yellow lines connect states, not trajectories. Coral markers lack a unique polygon match. Blue and green indicate supported sample points in the moving and stationary groups respectively. Colours require OBJ vertex colour support.
+Run `node observation-interpretation-maps/scene.mjs NewID First.obj Second.obj --screenshot path/to/reference.png` at the repo root with existing filenames. Omit --screenshot and its path for an unpaired scene. Use positive or relative position indices. Untextured points, lines and faces are supported. Source materials are omitted and inline RGB is preserved. Check axes, units and alignment first. Never combine local coordinates from different frames without registration.
+
+SC-001 combines OA-010 terrain, four OA-016 candidate marker observations and OA-013 pivot comparisons. [Field study](../observation-interpretation-maps/field-study.mjs) uses OA-015 RIGHT15 data in terrain coordinates. The terrain is from another trial. The nine yellow lines connect states, not trajectories. Coral markers lack a unique polygon match. Blue and green indicate supported sample points in the moving and stationary groups respectively. Colours require OBJ vertex colour support.
 
 ### Offline example
 
@@ -327,3 +329,11 @@ Ticks 15, 16 and 38 had 14, 23 and 10 ambiguous packets. All used textured opcod
 [Selection](../observation-type-maps/entity-packets.mjs) saves packed UV words, palette and page from changed textured packets. [Evaluation](../observation-interpretation-maps/uv-check.mjs) learns only from unique screen matches in two directions and tests the third direction at ticks 15, 16, 38. Run validate.mjs in the local OA-015 data folder. Up was incomplete after probe errors and excluded.
 
 Ordered UVs narrowed 27/47 Right, 3/12 Left and 12/24 Down ambiguous packets. Among 603 screen-unique packets we could predict 149 fully, with six disagreements, all on Left. Local coordinates are compared, not persistent object IDs. Repeated frames are correlated. Treat UVs as supporting evidence only. No inferred faces were exported.
+
+## SC-001 — Screenshot assessment
+
+Run `node observation-interpretation-maps/pair-scene.mjs` from the root with the original SC-001 OBJ, OA-015 RIGHT15 and OA-016 replay screenshots. Open SC-001-pair.html in the local OA-016 data folder. Keep the embedded shots ignored. The report is a comparison aid, separate from the scene OBJ.
+
+Tick 18 gave the strongest average colour contrast across projected group boundaries among ticks 13–18 (sampled two pixels either side of convex hulls). This is a pairing heuristic across replays, not a measured universal delay. Only five C2 centres are on screen. The camera check rounded marker centres to integer terrain coordinates. 261/276 exactly matched Redux and 15 differed by one native pixel, including off-screen samples. Terrain footprint covers 89.5% of the image before visibility tests. It is not a similarity score.
+
+The foreground trees and tank align visually. Several road edges follow the grid. Fence detail and leafy patches lack separate representation. Check draw evidence before interpreting them as independent objects. The upper edge includes coverage gaps in the older terrain sample.

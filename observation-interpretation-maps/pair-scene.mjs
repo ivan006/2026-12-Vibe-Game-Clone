@@ -4,7 +4,10 @@ import {predict} from './camera.mjs'
 import {parts,clusters} from './entities.mjs'
 const root=new URL('../',import.meta.url)
 const dir=new URL('observation-data/2026-12-31_20-11-55_OA-016_Combined/',root)
-const obj=read(new URL('worldviews/2026-12-31_20-11-55_WV-001_Field-study.obj',root),'utf8')
+const sceneFile=new URL('scenes/2026-12-31_20-11-55_SC-001_Field-study.obj',root)
+const obj=read(sceneFile,'utf8')
+const reference=new URL(sceneFile.href.replace(/\.obj$/,'.png'))
+const shot=tick=>tick===18?reference:new URL('screen'+tick+'.png',dir)
 const {data}=JSON.parse(read(new URL('observation-data/2026-12-31_20-08-05_OA-015_UV-check/RIGHT15.json',root)))
 const ctrl=[...data.reference,...data.rows[0].slice(12,15)]
 const terrain=[],v=[],markers=[[],[],[],[]],motion=[]
@@ -58,7 +61,7 @@ function score(png,points){
  return hits.length?Math.round(hits.reduce((a,b)=>a+b,0)/hits.length):null
 }
 const scores=[13,14,15,16,17,18].map(tick=>{
- const png=PNG.sync.read(read(new URL('screen'+tick+'.png',dir)))
+ const png=PNG.sync.read(read(shot(tick)))
  if(png.width!==640||png.height!==238)throw Error('Unexpected screenshot dimensions')
  return {tick,contrast:dots.map(p=>score(png,p))}
 })
@@ -80,7 +83,7 @@ for(const face of terrain){
 }
 const coverage=(100*mask.reduce((a,b)=>a+b,0)/mask.length).toFixed(1)
 console.log('terrain footprint',coverage)
-const images=Object.fromEntries(scores.map(({tick})=>[tick,read(new URL('screen'+tick+'.png',dir)).toString('base64')]))
+const images=Object.fromEntries(scores.map(({tick})=>[tick,read(shot(tick)).toString('base64')]))
 const payload={images,dots,terrain,motion,scores,coverage,exact:err.filter(e=>!e).length,max:Math.max(...err)}
-write(new URL('WV-001-pair.html',dir),read(new URL('observation-interpretation-maps/pair-worldview.html',root),'utf8').replace('__PAYLOAD__',()=>JSON.stringify(payload)))
+write(new URL('SC-001-pair.html',dir),read(new URL('observation-interpretation-maps/pair-scene.html',root),'utf8').replace('__PAYLOAD__',()=>JSON.stringify(payload)))
 
