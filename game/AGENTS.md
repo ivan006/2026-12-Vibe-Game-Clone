@@ -5,3 +5,5 @@
 - [Game aesthetic](agents/game-aesthetic.md) — art direction by asset and camera settings.
 
 - [Bridge plan](../game-bridge/bridge-plan.md) — experiments, evidence and when to return to Tea Buddies.
+
+- [Interpretation maps](../interpretation-maps/README.md) — runtime bindings, evidence and offline replay.

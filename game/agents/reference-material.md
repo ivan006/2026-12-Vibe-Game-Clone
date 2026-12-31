@@ -61,3 +61,7 @@ Relative to `%USERPROFILE%` on this PC.
 - BIOS — `Downloads\bios\scph5501.bin`
 - Disc — `Downloads\Team Buddies\Team Buddies (USA)\Team Buddies (USA).cue`. Keep both BIN tracks beside it.
 
+
+## Interpreting observations
+
+Start with [interpretation maps](../../interpretation-maps/README.md). Raw observations stay local in observations/. Open interpreted OBJ files from interpretation-artifacts/ in Imagination.

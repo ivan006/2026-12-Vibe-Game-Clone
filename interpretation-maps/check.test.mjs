@@ -29,3 +29,14 @@ test('a different diagonal is allowed to disprove the hypothesis',()=>{
 test('unknown motion stays unclassified',()=>{
   assert.equal(motion([[1,2,3]],[],[]).unclassified,1)
 })
+
+import {interpretFrame} from './runtime.mjs'
+test('match a changed packet and ignore stale coordinates',()=>{
+  const points=rows.map((r,i)=>[...r.slice(0,16),i+1])
+  const after=new Int32Array(14)
+  after[0]=12<<24; after[1]=0x3c<<24
+  for(let i=0;i<4;i++) after[2+3*i]=i+1
+  const before=new Int32Array(14)
+  assert.equal(interpretFrame({points},before,after).diagonals.quads,1)
+  assert.equal(interpretFrame({points},after,after).diagonals.quads,0)
+})
