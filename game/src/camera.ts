@@ -5,10 +5,11 @@ import { ground } from './terrain'
 import { clearSightline } from './scenery'
 import { follow } from './framing'
 const cam = new FreeCamera('follow', new V(0, 12, -15), scene)
-cam.fov = .76
+cam.fov = follow.fov
 let tilt = 0
 const focus = new V(0, 0, -3)
 export function updateCamera(p: V, overview: boolean, dt: number, v: {x:number,z:number}) {
+  cam.fov = overview ? .76 : follow.fov
   clearSightline(p, overview, dt)
   const ease = 1 - Math.exp(-7 * dt)
   const lead = 0.065

@@ -239,16 +239,16 @@ function rockPaint(rail: boolean) {
     }
     for (let i = 0; i < 128; i++) {
       const y =
-        19 +
-        4 * Math.sin((i * Math.PI) / 16) +
+        22 +
+        5 * Math.sin((i * Math.PI) / 16) +
         3 * Math.cos((i * Math.PI) / 8) +
         1.6 * Math.sin((i * Math.PI) / 4)
       g.fillStyle = '#225a19'
       g.fillRect(i, 0, 1, y + 4)
       g.fillStyle = '#52af13'
       g.fillRect(i, 0, 1, y + 2)
-      g.fillStyle = '#94db29'
-      g.fillRect(i, 0, 1, y - 2)
+      g.fillStyle = '#a3da27'
+      g.fillRect(i, 0, 1, y - 3)
       g.fillStyle = '#61af22'
       g.fillRect(i, 126 - Math.sin(i * 0.54) * 2, 1, 6)
     }
