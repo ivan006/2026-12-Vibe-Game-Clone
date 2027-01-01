@@ -8,6 +8,8 @@ An **observation interpretation map** explains how to read the selected values. 
 
 Run `node 04-understanding/replay.mjs` to replay local cases OA-004 through OA-007. Missing data is skipped. Run `npm.cmd test` for synthetic checks without Redux or local captures.
 
+See [experiment history](history.md) for the motion, projection, terrain and diagonal checks in OA-004 through OA-008.
+
 ## Geometry lab
 
 Run node experiments/gte-study.mjs on its own. Open lab.html in the printed session folder, then press Play. Both GTE commands use the same isolated runtime, so run them sequentially. The new study uses 14 edge cases and 192 cube samples. It compares naive division and a separate fixed-point prediction against Redux pixels, depth and MAC0 with DQA=1. It records flags without predicting them. See https://psx-spx.consoledev.net/geometrytransformationenginegte/ for reciprocal arithmetic. The four terrain views are illustrative WebGL shaders. The cube points come from the isolated experiment. No game assets are needed.

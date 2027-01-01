@@ -12,3 +12,6 @@
 
 # Scene reference screenshots are local.
 /scenes/*.png
+
+# Local notes from archived gameplay captures
+/agents/history-local.md
