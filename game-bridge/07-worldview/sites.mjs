@@ -1,4 +1,4 @@
-import {selectTerrain} from '../02-interest/terrain.mjs'
+import {selectTerrain} from '../02-hunt/terrain.mjs'
 import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'

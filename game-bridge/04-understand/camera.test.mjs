@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {predict,compare,markerCentres} from './camera.mjs'
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 const controls=[4096,0,4096,0,4096,0,0,0,320*65536,120*65536,256]
 test('known projection, negative floor and screen limits',()=>{
   assert.deepEqual(predict([32,-33,512],controls),{xy:[336,103],depth:512})

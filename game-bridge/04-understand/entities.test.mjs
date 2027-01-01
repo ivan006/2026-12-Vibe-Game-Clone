@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {collect} from '../03-information/collect.mjs'
-import {modelPC} from '../02-interest/entities.mjs'
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {modelPC} from '../02-hunt/entities.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 import {parts,clusters,matchParts} from './entities.mjs'
 import {toOBJ} from '../05-observation/observe.mjs'
 const row=(pc,t=0)=>[pc,0,0,0,4096,0,4096,0,4096,t,0,1024,0,0,256,1024,t/4]

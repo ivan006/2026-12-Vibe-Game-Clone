@@ -1,4 +1,4 @@
-import {quotient} from '../04-understanding/gte-divide.mjs'
+import {quotient} from '../04-understand/gte-divide.mjs'
 import {machine} from './gte.mjs'
 import {writeFile,readFile} from 'node:fs/promises'
 import {join} from 'node:path'

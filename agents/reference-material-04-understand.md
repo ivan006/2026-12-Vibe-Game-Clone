@@ -1,4 +1,4 @@
-# reference-material-04-understanding.md — Understanding
+# reference-material-04-understand.md — Understand
 
 [The 7 steps of awareness](reference-material.md) · Step 4 of 7
 
@@ -6,7 +6,7 @@ An **observation interpretation map** explains how to read the selected values. 
 
 **Hand off** the rule, the test that supports it and a case where it fails. If the PC changes, group rows by PC and try terrain(rows, pc) on each. Reject incomplete or contradictory grids. Record the game build, scene, input and counterexamples with future findings. Preserve old IDs. Update the relevant map and test when a new observation changes the interpretation.
 
-Run `node 04-understanding/replay.mjs` to replay local cases OA-004 through OA-007. Missing data is skipped. Run `npm.cmd test` for synthetic checks without Redux or local captures.
+Run `node 04-understand/replay.mjs` to replay local cases OA-004 through OA-007. Missing data is skipped. Run `npm.cmd test` for synthetic checks without Redux or local captures.
 
 See [experiment history](history.md) for the motion, projection, terrain and diagonal checks in OA-004 through OA-008.
 

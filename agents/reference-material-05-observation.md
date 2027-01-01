@@ -29,4 +29,4 @@ $id = (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss') + '_Terrain-surface'
 node 05-observation/observe.mjs 03-information/data/2026-12-31_18-30-28_OA-007_Diagonals/match0.json $id --surface
 ```
 
-The [surface map](../game-bridge/04-understanding/surface.mjs) preserves planar quads and complete triangle pairs, shares measured vertices and leaves unsupported cells open. Groups indicate height range per face. Packet matches establish prepared geometry only. No collision, texture or walkability claims.
+The [surface map](../game-bridge/04-understand/surface.mjs) preserves planar quads and complete triangle pairs, shares measured vertices and leaves unsupported cells open. Groups indicate height range per face. Packet matches establish prepared geometry only. No collision, texture or walkability claims.

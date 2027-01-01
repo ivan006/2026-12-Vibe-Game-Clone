@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sample,check} from './sites.mjs'
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 const row=(x,z,h=0,t=0)=>[terrainPC,x,h,z,t,...Array(12).fill(0)]
 const grid=(...rows)=>sample({rows})
 test('distinguish line, gap, rectangle and single point',()=>{

@@ -7,9 +7,9 @@ When you learn something at any step, leave the next AI enough to follow your re
 Run the examples from `game-bridge/`. The folder links open the code and outputs for each step.
 
 1. [World](reference-material-01-world.md) — Runtime variables · [Folder](../game-bridge/01-world/)
-2. [Interest](reference-material-02-interest.md) — Observation type maps · [Folder](../game-bridge/02-interest/)
+2. [Hunt](reference-material-02-hunt.md) — Observation type maps · [Folder](../game-bridge/02-hunt/)
 3. [Information](reference-material-03-information.md) — Observation data · [Folder](../game-bridge/03-information/)
-4. [Understanding](reference-material-04-understanding.md) — Observation interpretation maps · [Folder](../game-bridge/04-understanding/)
+4. [Understand](reference-material-04-understand.md) — Observation interpretation maps · [Folder](../game-bridge/04-understand/)
 5. [Observation](reference-material-05-observation.md) — Observations · [Folder](../game-bridge/05-observation/)
 6. [Awareness](reference-material-06-awareness.md) — Scenes · [Folder](../game-bridge/06-awareness/)
 7. [Worldview](reference-material-07-worldview.md) — Worldviews · [Folder](../game-bridge/07-worldview/)

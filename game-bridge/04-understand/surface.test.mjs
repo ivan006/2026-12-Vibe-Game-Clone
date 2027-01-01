@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {surfaceOBJ} from './surface.mjs'
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 const rows=[0,1,2,3].map(i=>[terrainPC,i%2*512,0,(i>>1)*512,...Array(12).fill(0),i+1])
 const packet=(...xy)=>({xy,tag:xy.length*3,op:xy.length===3?52:60})
 test('preserve planar quad perimeter and both possible triangle splits',()=>{

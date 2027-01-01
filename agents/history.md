@@ -24,10 +24,10 @@ OA-007 used ten Right ticks before the measured step.
 
 | Map | Where to look | Result in the original sample |
 |---|---|---|
-| [Motion](../game-bridge/04-understanding/motion.mjs) OA-004 | Compare idle centres with Right at offsets 18 and 54. Match both displacements from idle. | 28 shifted by X −114 then −135, 7 by +21 then 0. Select unresolved. |
-| [Projection](../game-bridge/04-understanding/projection.mjs) OA-005 | Compare GTE depth, filter to 640 × 238, group by rotation and translation, deduplicate within groups. | 873 samples, zero depth mismatches, 381 distinct in-frame samples in 15 groups. T3 overlapped a canopy. T2 and T4 overlapped a tank. Group numbers change between frames. |
-| [Terrain](../game-bridge/04-understanding/terrain.mjs) OA-006 | Try projection PC 0x800AF6D8. Keep off-screen points. Verify a complete X/Z lattice with one height per site. Height = −Y. | 25 × 17 sites at spacing 512. Heights 0, 256, 384, 768, 1536, 1792, 2048. |
-| [Diagonals](../game-bridge/04-understanding/diagonals.mjs) OA-007 | Compare changed GPU packet coordinates against that frame's projected grid. Check all four heights before classifying. | 109 planar quads. 52 bent triangle pairs all joined equal heights, 30 lower and 22 higher than the alternative. |
+| [Motion](../game-bridge/04-understand/motion.mjs) OA-004 | Compare idle centres with Right at offsets 18 and 54. Match both displacements from idle. | 28 shifted by X −114 then −135, 7 by +21 then 0. Select unresolved. |
+| [Projection](../game-bridge/04-understand/projection.mjs) OA-005 | Compare GTE depth, filter to 640 × 238, group by rotation and translation, deduplicate within groups. | 873 samples, zero depth mismatches, 381 distinct in-frame samples in 15 groups. T3 overlapped a canopy. T2 and T4 overlapped a tank. Group numbers change between frames. |
+| [Terrain](../game-bridge/04-understand/terrain.mjs) OA-006 | Try projection PC 0x800AF6D8. Keep off-screen points. Verify a complete X/Z lattice with one height per site. Height = −Y. | 25 × 17 sites at spacing 512. Heights 0, 256, 384, 768, 1536, 1792, 2048. |
+| [Diagonals](../game-bridge/04-understand/diagonals.mjs) OA-007 | Compare changed GPU packet coordinates against that frame's projected grid. Check all four heights before classifying. | 109 planar quads. 52 bent triangle pairs all joined equal heights, 30 lower and 22 higher than the alternative. |
 
 These are sample results. Equal height and shortest diagonal predict the same choice here. Seek a cell where neither diagonal joins equal heights before deciding which rule applies. No player, camera or terrain storage address has been confirmed.
 
@@ -47,31 +47,31 @@ One Select tap retained all 425 original terrain sites and added 72. Depth match
 
 OA-011 compared camera predictions with recorded screen coordinates. Keep screenshots local.
 
-The [camera map](../game-bridge/04-understanding/camera.mjs) projects 425 earlier OBJ centres using one measured terrain transform per view and the GTE division routine. Recorded depth and screen XY are withheld until scoring. All 425 coordinates matched in each view, with 127 and 123 inside the frame. Rotation exposed 72 more sites beyond the OBJ. The separate per-input check matched 873 and 914 projection samples. These tests check projection given measured transforms. They do not establish camera movement rules, visibility or pixel colour. OA-009 took screenshots before the sampled steps.
+The [camera map](../game-bridge/04-understand/camera.mjs) projects 425 earlier OBJ centres using one measured terrain transform per view and the GTE division routine. Recorded depth and screen XY are withheld until scoring. All 425 coordinates matched in each view, with 127 and 123 inside the frame. Rotation exposed 72 more sites beyond the OBJ. The separate per-input check matched 873 and 914 projection samples. These tests check projection given measured transforms. They do not establish camera movement rules, visibility or pixel colour. OA-009 took screenshots before the sampled steps.
 
 ## OA-012 — Non-terrain candidates
 
 Use the entities type with collect.mjs and observe.mjs to create a marker OBJ from a single capture.
 
-[Selection](../game-bridge/02-interest/entities.mjs) keeps 0x800B0360 rows and one terrain reference transform. Other rendering paths remain unexplored. [Interpretation](../game-bridge/04-understanding/entities.mjs) checks screen XY and depth, groups by transform and converts pivots and points into terrain space. Link pivots within 512 units transitively as a working hypothesis. At 400 units the tallest tree-like pair separates. Cluster and part numbers are local labels. Only unique exact sets of local coordinates count as matches. No faces or identities are inferred.
+[Selection](../game-bridge/02-hunt/entities.mjs) keeps 0x800B0360 rows and one terrain reference transform. Other rendering paths remain unexplored. [Interpretation](../game-bridge/04-understand/entities.mjs) checks screen XY and depth, groups by transform and converts pivots and points into terrain space. Link pivots within 512 units transitively as a working hypothesis. At 400 units the tallest tree-like pair separates. Cluster and part numbers are local labels. Only unique exact sets of local coordinates count as matches. No faces or identities are inferred.
 
 In OA-009, 11 of 15 groups repeated after rotation with pivot differences below 1.4 units. C1 and C3 overlapped trees. C2 was mostly outside the picture. C4 overlapped the tank area, with nine groups before and five after. Four unmatched groups cannot be attributed to camera rotation alone. Compare against idle and movement trials.
 
 ## OA-013 — Paired movement and packet evidence
 
-[Entity study](../game-bridge/04-understanding/entity-study.mjs) compares unique matching local point sets across idle and Right from the same state. Use matched ticks with terrain and entity samples in both trials. Some VSyncs split a frame. At tick 15 all 15 parts matched. Six stayed still. A single yaw of about −44.7° and translation fit C4’s nine pivots within 1.30 units. This supports common movement, not a definitive object ID.
+[Entity study](../game-bridge/04-understand/entity-study.mjs) compares unique matching local point sets across idle and Right from the same state. Use matched ticks with terrain and entity samples in both trials. Some VSyncs split a frame. At tick 15 all 15 parts matched. Six stayed still. A single yaw of about −44.7° and translation fit C4’s nine pivots within 1.30 units. This supports common movement, not a definitive object ID.
 
 Right tick 15 yielded 33 triangle and 41 quad packet candidates within parts, none spanning parts and 14 ambiguous matches. Only changed screen words in single-polygon packets count. Idle zeros do not mean absent geometry. The OBJ uses points for stationary pivots and comparison lines for paired positions.
 
 ## OA-014 — Ambiguous corners
 
-[Packet selection](../game-bridge/02-interest/entity-packets.mjs) retains opcode and screen coordinates only. [Audit](../game-bridge/04-understanding/ambiguity.mjs) separates repeated corners, within-part pixel collisions and cross-part collisions in that order. At Right tick 15, 74 of 88 matched uniquely. Assuming one part per polygon would narrow seven more to one possibility. Seven remain unresolved. Do not silently promote conditional matches.
+[Packet selection](../game-bridge/02-hunt/entity-packets.mjs) retains opcode and screen coordinates only. [Audit](../game-bridge/04-understand/ambiguity.mjs) separates repeated corners, within-part pixel collisions and cross-part collisions in that order. At Right tick 15, 74 of 88 matched uniquely. Assuming one part per polygon would narrow seven more to one possibility. Seven remain unresolved. Do not silently promote conditional matches.
 
 Ticks 15, 16 and 38 had 14, 23 and 10 ambiguous packets. All used textured opcodes 0x34 or 0x3C. UV values were not retained. Test ordered texture corners across views on known matches first. Account for seams and repeated mappings.
 
 ## OA-015 — UV evidence for connectivity
 
-[Selection](../game-bridge/02-interest/entity-packets.mjs) saves packed UV words, palette and page from changed textured packets. [Evaluation](../game-bridge/04-understanding/uv-check.mjs) learns only from unique screen matches in two directions and tests the third direction at ticks 15, 16, 38. Run validate.mjs in the local OA-015 data folder. Up was incomplete after probe errors and excluded.
+[Selection](../game-bridge/02-hunt/entity-packets.mjs) saves packed UV words, palette and page from changed textured packets. [Evaluation](../game-bridge/04-understand/uv-check.mjs) learns only from unique screen matches in two directions and tests the third direction at ticks 15, 16, 38. Run validate.mjs in the local OA-015 data folder. Up was incomplete after probe errors and excluded.
 
 Ordered UVs narrowed 27/47 Right, 3/12 Left and 12/24 Down ambiguous packets. Among 603 screen-unique packets we could predict 149 fully, with six disagreements, all on Left. Local coordinates are compared, not persistent object IDs. Repeated frames are correlated. Treat UVs as supporting evidence only. No inferred faces were exported.
 

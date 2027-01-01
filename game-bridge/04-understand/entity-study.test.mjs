@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {rigidFit,connectivity} from './entity-study.mjs'
-import {modelPC} from '../02-interest/entities.mjs'
+import {modelPC} from '../02-hunt/entities.mjs'
 
 test('recover yaw and translation, flag nonrigid movement',()=>{
  const a=[[0,0,0],[1,2,0],[0,1,3]],b=a.map(([x,y,z])=>[8-z,y+2,x+6])

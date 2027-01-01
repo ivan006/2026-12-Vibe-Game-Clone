@@ -13,4 +13,4 @@ const views=['before','after'].map(name=>{
  console.log(name,w,h,JSON.stringify(result.summary))
  return {...result,w,h,image:png.toString('base64')}
 })
-write(output,read('04-understanding/view-camera.html','utf8').replace('__VIEWS__',()=>JSON.stringify(views)),{flag:'wx'})
+write(output,read('04-understand/view-camera.html','utf8').replace('__VIEWS__',()=>JSON.stringify(views)),{flag:'wx'})

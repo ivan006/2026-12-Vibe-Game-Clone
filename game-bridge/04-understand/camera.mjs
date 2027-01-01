@@ -1,5 +1,5 @@
 import {quotient} from './gte-divide.mjs'
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 // Inputs only. The output depth and screen registers are withheld until scoring.

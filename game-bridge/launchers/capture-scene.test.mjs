@@ -41,7 +41,7 @@ test('reserve IDs in local data even without a final scene',t=>{
 })
 test('mock Redux produces paired scene files from one frame and records the screenshot offset',t=>{
  const root=fixture(t),base=fileURLToPath(new URL('../',import.meta.url))
- for(const dir of ['launchers','01-world','02-interest','03-information','04-understanding','05-observation','06-awareness']){
+ for(const dir of ['launchers','01-world','02-hunt','03-information','04-understand','05-observation','06-awareness']){
    mkdirSync(join(root,dir))
    for(const file of readdirSync(join(base,dir)).filter(f=>f.endsWith('.mjs')))
      copyFileSync(join(base,dir,file),join(root,dir,file))

@@ -1,13 +1,13 @@
-import {entityMarkers} from '../04-understanding/entities.mjs'
-import {surfaceOBJ} from '../04-understanding/surface.mjs'
+import {entityMarkers} from '../04-understand/entities.mjs'
+import {surfaceOBJ} from '../04-understand/surface.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {motion} from '../04-understanding/motion.mjs'
-import {projectGroups} from '../04-understanding/projection.mjs'
-import {terrain} from '../04-understanding/terrain.mjs'
+import {motion} from '../04-understand/motion.mjs'
+import {projectGroups} from '../04-understand/projection.mjs'
+import {terrain} from '../04-understand/terrain.mjs'
 import {matchPackets} from '../01-world/runtime.mjs'
-import {diagonals} from '../04-understanding/diagonals.mjs'
+import {diagonals} from '../04-understand/diagonals.mjs'
 
 const palette='60edff ff805e ffd854 e599ff 71ff99 ffaad5 91aaff ffab50 1ce2ae ff608b bdef54 f6eeff d3a165 849cff f666ff'.split(' ')
 const heights={'-256':'ff91bc',0:'6593ad',256:'54d5ce',384:'abeb62',768:'ffdd55',1536:'eaa879',1792:'ff7768',2048:'e3adff'}

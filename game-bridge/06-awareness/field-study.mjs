@@ -1,4 +1,4 @@
-import {parts,clusters} from '../04-understanding/entities.mjs'
+import {parts,clusters} from '../04-understand/entities.mjs'
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 import {scene} from './scene.mjs'
 import {fileURLToPath} from 'node:url'

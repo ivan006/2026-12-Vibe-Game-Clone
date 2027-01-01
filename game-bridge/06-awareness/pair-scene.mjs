@@ -1,7 +1,7 @@
 import {readFileSync as read,writeFileSync as write} from 'node:fs'
 import {PNG} from 'pngjs'
-import {predict} from '../04-understanding/camera.mjs'
-import {parts,clusters} from '../04-understanding/entities.mjs'
+import {predict} from '../04-understand/camera.mjs'
+import {parts,clusters} from '../04-understand/entities.mjs'
 const root=new URL('../',import.meta.url)
 const dir=new URL('03-information/data/2026-12-31_20-11-55_OA-016_Combined/',root)
 const sceneFile=new URL('06-awareness/scenes/2026-12-31_20-11-55_SC-001_Field-study.obj',root)

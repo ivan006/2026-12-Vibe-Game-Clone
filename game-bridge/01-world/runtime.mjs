@@ -1,9 +1,9 @@
-import {selectTerrain,selectPackets} from '../02-interest/terrain.mjs'
-import {selectProjection} from '../02-interest/projection.mjs'
+import {selectTerrain,selectPackets} from '../02-hunt/terrain.mjs'
+import {selectProjection} from '../02-hunt/projection.mjs'
 // Read-only adapter. Caller controls frame boundaries and any emulator inputs.
-import {terrain} from '../04-understanding/terrain.mjs'
-import {diagonals} from '../04-understanding/diagonals.mjs'
-import {projection} from '../04-understanding/projection.mjs'
+import {terrain} from '../04-understand/terrain.mjs'
+import {diagonals} from '../04-understand/diagonals.mjs'
+import {projection} from '../04-understand/projection.mjs'
 
 export async function snapshotRAM() {
   const response=await fetch('http://127.0.0.1:'+(Number(process.env.REDUX_PORT)||8080)+'/api/v1/cpu/ram/raw',

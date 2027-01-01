@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {collect} from '../03-information/collect.mjs'
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 import {toOBJ,interpret} from '../05-observation/observe.mjs'
 
 const row=(x,z)=>[terrainPC,x*512,-256,z*512,4096,0,4096,0,4096,0,0,100,0,0,100,100+z*512,x+2*z+1]

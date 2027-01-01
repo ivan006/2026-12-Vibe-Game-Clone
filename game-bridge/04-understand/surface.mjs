@@ -1,4 +1,4 @@
-import {selectTerrain} from '../02-interest/terrain.mjs'
+import {selectTerrain} from '../02-hunt/terrain.mjs'
 import {matchPackets} from '../01-world/runtime.mjs'
 import {diagonals} from './diagonals.mjs'
 

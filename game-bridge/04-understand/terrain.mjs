@@ -1,5 +1,5 @@
 // OA-006. The PC is a hint for this build. Verify the grid even at that PC.
-import {terrainPC} from '../02-interest/terrain.mjs'
+import {terrainPC} from '../02-hunt/terrain.mjs'
 export {terrainPC}
 export function terrain(rows, pc=terrainPC, spacing=512) {
   const sites = new Map(), counts = {}, xs = new Set(), zs = new Set()

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {selectEntityPackets} from '../02-interest/entity-packets.mjs'
+import {selectEntityPackets} from '../02-hunt/entity-packets.mjs'
 import {evaluate} from './uv-check.mjs'
 
 test('preserve ordered UV, page and palette without other RAM',()=>{

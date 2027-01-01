@@ -21,7 +21,7 @@ const views=['before','after'].map(name=>{
 const matches=matchParts(views[0].list,views[1].list)
 write(new URL('matches.json',dir),JSON.stringify(matches))
 const payload=views.map(({info,image},i)=>({info,image,matched:i?matches.filter(Boolean).map(m=>m.id):matches.flatMap((m,j)=>m?[j+1]:[])}))
-const viewer=read(new URL('04-understanding/view-index.html',root),'utf8')
+const viewer=read(new URL('04-understand/view-index.html',root),'utf8')
 const html=viewer.replace(/<small>.*?<\/h1>/,'<small>IMAGINATION &nbsp; / &nbsp; OA-012</small><h1>Beyond the terrain</h1>')
 .replace(/<input aria-label="Open[^>]+>/,'<input id="file" hidden><select id="angle" aria-label="Camera"><option>Before</option><option>After rotation</option></select><select id="candidate" aria-label="Candidate"></select><select id="part" aria-label="Part"></select><label><input id="overlay" type="checkbox" checked> Points</label>')
 .replace('<canvas id="view"',`<style>body{max-width:1460px;padding:2vw}select{background:#25434a;color:white;padding:9px;border-radius:8px;font:inherit}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}#scene{position:relative}img,svg{display:block;width:100%;aspect-ratio:4/3}svg{position:absolute;inset:0;height:100%}#view{height:auto;aspect-ratio:4/3}#info,#legend{display:none}#summary{color:#ffdb86}@media(max-width:800px){main{grid-template-columns:1fr}}</style><main><div id="scene"><img alt="Redux reference" id="shot"><svg id="dots" viewBox="0 0 640 238" preserveAspectRatio="none"></svg></div><canvas id="view"`)

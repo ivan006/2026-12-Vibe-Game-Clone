@@ -1,4 +1,4 @@
-import {selectEntityPackets} from '../02-interest/entity-packets.mjs'
+import {selectEntityPackets} from '../02-hunt/entity-packets.mjs'
 import {parts,clusters,matchParts} from './entities.mjs'
 
 // Summarise changed polygon packets. Reject duplicated screen positions.
