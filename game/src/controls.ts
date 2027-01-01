@@ -34,7 +34,7 @@ window.onkeydown = (e) => {
     showMode()
   }
   if (e.code === 'KeyR') {
-    location.replace(location.pathname)
+    location.replace(location.pathname + (new URLSearchParams(location.search).has('world') ? location.search : ''))
     return
   }
   keys.add(e.code)

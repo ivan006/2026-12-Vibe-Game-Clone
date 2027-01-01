@@ -12,7 +12,7 @@ One capsule body with a painted face, detached gloves and boots. Keep the shadow
 
 ## Walkable hills
 
-Bellwater Reach stamps terraces and ridges into a 65 × 65 plan with nine elevation levels. Use the same diagonal selection for rendering and movement. Keep walkable rises to 0.2 per half-unit step. Shallow slopes around flat plateaus. Use straight edges, 45° corner cuts and smaller tiers on top.
+Bellwater Reach reads its elevations from game/public/heightmap.png. Use the same diagonal selection for rendering and movement. Keep walkable rises to 0.2 per half-unit step. Shallow slopes around flat plateaus. Use straight edges, 45° corner cuts and smaller tiers on top.
 
 ## Mountains
 
@@ -57,3 +57,21 @@ The camera uses runner scale 0.57, height 7.8, distance 10.8, target height 0.82
 ## HUD
 
 Compact prompts and progress indicators. Keep the play area clear.
+
+## Painting terrain
+
+Edit game/public/heightmap.png at 65 × 65 with a hard one-pixel pencil. Use opaque RGB, no smoothing. Save and refresh the game. Top is +Z, right is +X. Centre (32,32) is the world origin. Each pixel spans half a world unit. Coordinates start at zero.
+
+| RGB | Height |
+| --- | ---: |
+| #2088cc | -0.65 |
+| #287040 | 0 |
+| #50ae46 | 0.2 |
+| #a4df56 | 0.4 |
+| #ffda42 | 0.6 |
+| #ff922b | 0.8 |
+| #965738 | 1.8 |
+| #aaaabb | 2.4 |
+| #ffffff | 3 |
+
+Keep the edge blue and preserve walkable ground at spawn (32,38), beacon (32,26) and crates (22,32), (42,32), (38,16). Paving, sand, props and mission coordinates remain separate. Run the delivery check after changing routes.

@@ -3,6 +3,7 @@ import { group, disc, navy, cream, gold, ball, box, teal, mat, el } from './rend
 import { ground } from './terrain'
 import { player } from './runner'
 const base = group(0, 3)
+base.position.y = ground(0, 3)
 for (const [w, y, c] of [
   [4.5, 0.04, '719d42'],
   [4, 0.13, navy],

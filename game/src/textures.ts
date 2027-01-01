@@ -1,7 +1,19 @@
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Color3 as C } from '@babylonjs/core/Maths/math.color'
 import { paint, rnd } from './render'
-import { trees, tiers, pond } from './terrain'
+import { cover, colors } from './world'
+import { trees } from './terrain'
+// Decorative paving and sand for Bellwater Reach.
+const tiers = [
+  [-6, 6, 2, 1.5, 1, 4], // lighthouse headland
+  [4, 8, 2, 1.5, 1, 3], // high orchard
+  [8, 0, 3.5, 1.5, 1, 2],
+  [-6, -1, 2, 2, 1, 2],
+  [-3, -9, 4, 1, 1, 3],
+  [8, -8, 1.5, 2, 1, 2],
+]
+const pond = [-1, 10, 2, 2.5, 1]
+
 const land = paint('meadow tiles', 1024, (g) => {
   const px = (x: number) => 512 + 32 * x,
     pz = (z: number) => 512 - 32 * z
@@ -124,6 +136,11 @@ const land = paint('meadow tiles', 1024, (g) => {
       }
     }
   }
+  cover.forEach((v,k)=>{
+    if(!v)return
+    g.fillStyle = v===2 ? amber : v===4 ? slate : colors[2][v]
+    g.fillRect(k%65*16-8,Math.floor(k/65)*16-8,16,16)
+  })
   for (const [x, z, r] of trees) {
     const shadow = g.createRadialGradient(px(x), pz(z), 0, px(x), pz(z), r * 36)
     shadow.addColorStop(0, '#073c22a8')

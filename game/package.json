@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --skipLibCheck main.ts",
+    "test": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --skipLibCheck boot.ts",
     "dev": "vite",
     "build": "vite build",
     "smoke": "node smoke.mjs"

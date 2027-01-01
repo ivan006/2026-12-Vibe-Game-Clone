@@ -1,46 +1,5 @@
-// Bellwater Reach. Stamp a plan in X/Z, then lift each site by its level.
 export const N = 64, side = N + 1, LIMIT = 0.68
-const levels = [-0.65, 0, 0.2, 0.4, 0.6, 0.8, 1.8, 2.4, 3]
-const plan = new Uint8Array(side * side)
-// Centre, half extents, clipped corner, number of half-cell steps up.
-export const tiers = [
-  [-6, 6, 2, 1.5, 1, 4], // lighthouse headland
-  [4, 8, 2, 1.5, 1, 3], // high orchard
-  [8, 0, 3.5, 1.5, 1, 2],
-  [-6, -1, 2, 2, 1, 2],
-  [-3, -9, 4, 1, 1, 3],
-  [8, -8, 1.5, 2, 1, 2],
-]
-const ridges = [
-  [-11, 6, 1, 4, 1, 7], [-9, 10, 2, 1, 1, 8],
-  [-4, 12, 2, 1, 1, 6], [7, 11, 3, 1, 1, 7],
-  [10, 8, 1, 2, 1, 8], [12, 5, 1, 1, 1, 6],
-  [-11, -5, 1, 3, 1, 7], [-9, -8, 1.5, 1, 1, 6],
-  [2, -12, 3, 1, 1, 6], [5, -11, 1, 1, 1, 7],
-  [6, 4.5, 1.5, 0.5, 0.5, 6],
-]
-export const pond = [-1, 10, 2, 2.5, 1]
-function distance(x: number, z: number, [cx, cz, w, d, cut]: number[]) {
-  const dx = Math.abs(x - cx) - w, dz = Math.abs(z - cz) - d
-  return Math.max(dx, dz, (dx + dz + cut) / 2)
-}
-const island = [0, 0, 14.5, 14, 6]
-const inlet = [14, -5, 4.5, 2, 1.5]
-for (let k = 0; k < plan.length; k++) {
-  const x = (k % side) / 2 - 16, z = Math.floor(k / side) / 2 - 16
-  if (distance(x,z,island) > 0 || distance(x,z,inlet) <= 0 || distance(x,z,pond) <= 0) continue
-  let level = 1
-  for (const t of tiers) {
-    const steps = Math.ceil(2 * Math.max(0, distance(x,z,t)))
-    level = Math.max(level, 1 + t[5] - steps)
-  }
-  for (const r of ridges) {
-    const gap = distance(x,z,r)
-    if (gap <= 0.5) level = Math.max(level, gap <= 0 ? r[5] : 5)
-  }
-  plan[k] = level
-}
-export const heights = Array.from(plan, level => levels[level])
+export const heights: number[] = []
 // Prefer the flatter diagonal to keep both directions of cut corners crisp.
 function forward(k: number) {
   return Math.abs(heights[k] - heights[k+side+1]) < Math.abs(heights[k+1] - heights[k+side])

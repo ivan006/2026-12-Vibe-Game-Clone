@@ -30,3 +30,7 @@ From the game folder, run `npm.cmd ci` if dependencies are missing. Use `Play.cm
 - `runner.ts`, `movement.ts`, `controls.ts` handle character, physics, input and demo.
 - `mission.ts` currently runs the temporary delivery test.
 - `camera.ts` follows the player. `framing.ts` owns the camera defaults and sliders.
+
+## World editor
+
+Open World editor from the game or use ?edit&world=1. Three localStorage slots hold arrays of PNG data URLs in terrain, foliage and ground cover order. Slots are local to this browser and origin. Unsaved slots start from Bellwater Reach. Save & play loads ?world=1 (or 2 or 3). The plain URL still loads the original. Export individual layers for backups. Import affects the active layer only. Strict import requires 65 × 65 opaque palette pixels. Optional conversion stretches to the grid and chooses nearest RGB colours, mapping transparency to index zero. Ground cover paints over the original meadow artwork. Keep fixed mission locations reachable. Dense foliage is preserved in storage and sampled down to 256 trees during play.
