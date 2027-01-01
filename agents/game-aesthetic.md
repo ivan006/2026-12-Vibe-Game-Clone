@@ -16,7 +16,7 @@ Bellwater Reach reads its elevations from game/public/heightmap.png. Use the sam
 
 ## Mountains
 
-Same shape, taller and steeper. Allow climbing. Uphill speed decreases with the grade in the direction of travel. Group peaks around passes and sheltered openings. Paint rock streaks, grass fringes and rail motifs directly onto faces.
+Same shape, taller and steeper. Allow slow uphill travel on low banks whose three vertices are at or below 0.8. Block mountain faces above 45 degrees. Climbable slopes reduce speed by the uphill grade squared using 1 / (1 + 3 × grade²). Cross-slope and downhill travel keep normal speed. Group peaks around passes and sheltered openings. Paint rock streaks, grass fringes and rail motifs directly onto faces.
 
 ## Grass and foliage
 
@@ -32,7 +32,7 @@ Short tapered trunks and broad, faceted crowns. Leave sightlines open.
 
 ## Water
 
-Bellwater Reach uses one turquoise water plane beneath the inlet, pond and coast. The runner wades at up to 0.21 units below the waterline, slowing to 53% speed. The map edge alone limits horizontal travel across open water.
+Bellwater Reach uses one turquoise water plane beneath the inlet, pond and coast. The runner wades at normal speed with feet at most 0.055 units below the waterline. Shorelines leading to level ground stay passable. The map edge alone limits horizontal travel across open water.
 
 ## Crates
 

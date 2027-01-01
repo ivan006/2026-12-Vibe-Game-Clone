@@ -21,7 +21,12 @@ export function sample(x: number, z: number) {
   const gx = 2 * ((flip ? !left : left) ? b-a : d-c)
   const gz = 2 * (left ? c-a : d-b)
   const h = flip || left ? a + (u*gx + v*gz)/2 : d + ((u-1)*gx + (v-1)*gz)/2
-  return { h, gx, gz, grade: Math.hypot(gx,gz) }
+  // Classify by the actual triangle, so a nearby peak in the other
+  // half of this cell cannot turn a low bank into a cliff.
+  const highest = flip
+    ? Math.max(a,d,left ? c : b)
+    : Math.max(b,c,left ? a : d)
+  return { h, gx, gz, grade: Math.hypot(gx,gz), highest }
 }
 export function ground(x: number, z: number) {
   return sample(x, z).h
@@ -29,19 +34,30 @@ export function ground(x: number, z: number) {
 export const WATER_LEVEL = -0.22
 export const PLAYER_RADIUS = 0.20
 export const EDGE = N/4 - PLAYER_RADIUS
-export function passable(x:number,z:number){
-  return Math.abs(x)<=EDGE && Math.abs(z)<=EDGE
+// Low banks remain climbable even where diagonal cuts increase the grade.
+const MAX_GRADE = 1
+function climbable(s: ReturnType<typeof sample>){
+  return s.h<=0 || s.highest<=0.8 || s.grade<=MAX_GRADE
 }
-// Wading keeps the runner's head and hands clear of the surface.
+export function passable(x:number,z:number){
+  if(Math.abs(x)>EDGE || Math.abs(z)>EDGE)return false
+  return climbable(sample(x,z))
+}
 export function footHeight(x:number,z:number){
-  return Math.max(ground(x,z), WATER_LEVEL-0.21)
+  return Math.max(ground(x,z), WATER_LEVEL-0.055)
 }
 export function travelFactor(x:number,z:number,ux:number,uz:number){
-  const h=footHeight(x,z)
-  // Sample along the direction of travel so traversing a contour stays fast.
-  const grade=Math.max(0,(footHeight(x+ux*0.08,z+uz*0.08)-h)/0.08)
-  const depth=Math.max(0,Math.min(1,(WATER_LEVEL-h)/0.21))
-  return (1-0.47*depth)/Math.hypot(1,grade)
+  const h=Math.max(0,ground(x,z))
+  const next=Math.max(0,ground(x+ux*0.08,z+uz*0.08))
+  const grade=Math.max(0,(next-h)/0.08)
+  return 1/(1+3*grade*grade)
+}
+export function canStep(x:number,z:number,nx:number,nz:number){
+  const from=ground(x,z),to=ground(nx,nz)
+  if(to<=from+1e-8 || to<=0)return true
+  // Check the face itself so walking diagonally cannot bypass a cliff.
+  const mid=sample((x+nx)/2,(z+nz)/2)
+  return climbable(mid) && passable(nx,nz)
 }
 export const trees = [
   [-8,5,0.92], [-4,7,0.84], [-3.5,5,0.8], [0.5,6.5,0.76],

@@ -1,5 +1,5 @@
 import { Vector3 as V } from '@babylonjs/core/Maths/math.vector'
-import { footHeight, passable, travelFactor, PLAYER_RADIUS, EDGE } from './terrain'
+import { footHeight, passable, canStep, travelFactor, PLAYER_RADIUS, EDGE } from './terrain'
 import { body, player, animateRunner } from './runner'
 import { held, base, updateMission } from './mission'
 import { down, takeJump, pollControls } from './controls'
@@ -10,8 +10,15 @@ let altitude = 0,
 export const velocity = { x: 0, z: 0 }
 let landing = 0
 function traverse(dx: number, dz: number) {
-  p.x=Math.max(-EDGE,Math.min(EDGE,p.x+dx))
-  p.z=Math.max(-EDGE,Math.min(EDGE,p.z+dz))
+  const x=Math.max(-EDGE,Math.min(EDGE,p.x+dx))
+  const z=Math.max(-EDGE,Math.min(EDGE,p.z+dz))
+  if(canStep(p.x,p.z,x,z)){
+    p.x=x
+    p.z=z
+  }else{
+    if(dx && canStep(p.x,p.z,x,p.z))p.x=x
+    if(dz && canStep(p.x,p.z,p.x,z))p.z=z
+  }
 }
 function separation(b:V,blockers:V[]){
   // Scenery registers the lighthouse first, followed by tree trunks.
