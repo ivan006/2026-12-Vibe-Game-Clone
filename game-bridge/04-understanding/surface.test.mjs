@@ -1,0 +1,28 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {surfaceOBJ} from './surface.mjs'
+import {terrainPC} from '../02-interest/terrain.mjs'
+const rows=[0,1,2,3].map(i=>[terrainPC,i%2*512,0,(i>>1)*512,...Array(12).fill(0),i+1])
+const packet=(...xy)=>({xy,tag:xy.length*3,op:xy.length===3?52:60})
+test('preserve planar quad perimeter and both possible triangle splits',()=>{
+  const data={type:'terrain',rows}
+  const run=(...packets)=>surfaceOBJ({...data,packets})
+  assert.match(run(packet(1,2,3,4)),/f 1 2 3 4/)
+  for(const pair of [[packet(1,2,3),packet(2,3,4)],[packet(1,2,4),packet(1,3,4)]]) {
+    const obj=run(...pair)
+    assert.equal(obj.match(/^v /gm).length,4)
+    assert.equal(obj.match(/^f /gm).length,2)
+    const vertices=obj.split('\n').filter(l=>l.startsWith('v ')).map(l=>l.split(' ').slice(1).map(Number))
+    for(const face of obj.split('\n').filter(l=>l.startsWith('f '))){
+      const [a,b,c]=face.split(' ').slice(1).map(i=>vertices[i-1])
+      assert.ok((b[2]-a[2])*(c[0]-a[0])>(b[0]-a[0])*(c[2]-a[2]))
+    }
+  }
+})
+test('leave out unsupported, ambiguous and incomplete cells',()=>{
+  assert.throws(()=>surfaceOBJ({rows}),/draw evidence/)
+  for(const packets of [[],[packet(1,2,3)],[packet(1,2,3),packet(1,2,3)]])
+    assert.throws(()=>surfaceOBJ({rows,packets}),/No complete/)
+  const bent=structuredClone(rows);bent[3][2]=-384
+  assert.throws(()=>surfaceOBJ({rows:bent,packets:[packet(1,2,3,4)]}),/No complete/)
+})

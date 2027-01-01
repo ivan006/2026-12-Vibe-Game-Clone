@@ -2,7 +2,7 @@
 setlocal
 pushd "%~dp0"
 
-node redux.mjs pause
+node launchers/redux.mjs pause
 if errorlevel 1 (
   echo Failed to pause Redux. Is Redux open with Start-Redux-Scene-Probe.cmd?
   popd
@@ -11,9 +11,9 @@ if errorlevel 1 (
 )
 
 if "%~1"=="" (
-  node "capture-scene.mjs" Live-scene
+  node "launchers\capture-scene.mjs" Live-scene
 ) else (
-  node "capture-scene.mjs" %*
+  node "launchers\capture-scene.mjs" %*
 )
 
 set "RC=%ERRORLEVEL%"

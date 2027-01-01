@@ -26,7 +26,7 @@ Start with framing and terrain composition. The last pass changed movement and t
 ## Repeatable experiment
 
 1. Reuse a paused Redux instance. If needed, use Quick Slot 1 once and wait for auto-pause. Keep numbered saves untouched. Run from the bridge directory.
-2. Run `node pair.mjs 2 NONE:12 NONE:8` for the idle control, then `node pair.mjs 2 RIGHT:12 NONE:8` to reproduce the first trial. Reject a mismatched baseline. If idle diverges, report its range before attributing changes to input.
+2. Run `node experiments/pair.mjs 2 NONE:12 NONE:8` for the idle control, then `node experiments/pair.mjs 2 RIGHT:12 NONE:8` to reproduce the first trial. Reject a mismatched baseline. If idle diverges, report its range before attributing changes to input.
 3. Extend the release window until motion settles. Repeat in the opposite direction on clear ground. Record elapsed time using the measured refresh rate. Keep VSync ticks, distinct pictures and browser simulation steps separate.
 4. Run the same input durations in Tea Buddies. Record player and camera positions directly in the browser to check the image estimates. Use a stationary camera trial to detect false camera movement.
 5. Keep reports and captures in the bridge’s ignored sessions folder. Verify pause, released controls, logging off and restored starting state after each trial.
