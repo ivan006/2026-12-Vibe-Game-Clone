@@ -181,9 +181,9 @@
               Number.isFinite(z)
             ) {
               if (zUp) {
-                rawVerts.push(x, z, -y);
+                rawVerts.push(-x, z, y); // try toggling '-' between x and y/z
               } else {
-                rawVerts.push(x, y, z);
+                rawVerts.push(-x, y, z); // horizontal (X) flip fix
               }
             }
           } else if (line.startsWith("f ")) {
@@ -268,6 +268,7 @@
 
         currentMesh = new BABYLON.Mesh(fileName || "objMesh", scene);
         vertexData.applyToMesh(currentMesh, true);
+        currentMesh.convertToFlatShadedMesh(); // breaks shared normals across faces
         currentMesh.material = heightMat;
 
         const center = new BABYLON.Vector3(
