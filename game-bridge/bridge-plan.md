@@ -1,6 +1,6 @@
 # bridge-plan.md — Tea Buddies inspection plan
 
-See [agent.md](agent.md#five-stage-observation-workflow) for the current five-stage observation workflow.
+See [The 7 steps of awareness](../agents/reference-material.md) for the current observation workflow.
 
 **Decision to make**  Which two changes will make the next Tea Buddies build visibly different during the first ten seconds of play?
 

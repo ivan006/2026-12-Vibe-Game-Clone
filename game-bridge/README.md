@@ -1,10 +1,10 @@
 # Redux bridge
 
-See [agent.md](agent.md#five-stage-observation-workflow) for the current five-stage observation workflow.
+See [The 7 steps of awareness](../agents/reference-material.md) for the current observation workflow.
 
 Local PCSX-Redux diagnostics using its HTTP server and a Lua handler. Node 22. Run `npm.cmd ci` for image analysis and tests. The launcher and CPU trace need no packages. Run commands here.
 
-For scene acquisition use [Capture a scene](agent.md#capture-a-scene). Both clickable scene tools are in this folder.
+For scene acquisition use [Capture a scene](../agents/reference-material-awareness.md#capture-a-scene). Both clickable scene tools are in this folder.
 
 ## Launch modes
 
@@ -108,4 +108,4 @@ The original local baseline is sessions/oa001-before.png. Keep it and the genera
 
 ## Camera observation without images
 
-From paused Redux, run `node select-study.mjs` for idle, repeated taps and held Select. Use `node select-study.mjs --cycle` for ten taps. Uses GPU counters and temporary state only. See [default controls](../game/agents/reference-material.md#emulator-keyboard-controls). Backspace maps to Select. Each tap lasts six refreshes with 54 released. In the tested save, polygon writes at taps 9 and 10 repeated taps 1 and 2. Tap 8 differed from the initial idle reading. Treat this as a workload pattern, not a measured angle or guaranteed return to the starting view.
+From paused Redux, run `node select-study.mjs` for idle, repeated taps and held Select. Use `node select-study.mjs --cycle` for ten taps. Uses GPU counters and temporary state only. See [default controls](../agents/reference-material-world.md#emulator-keyboard-controls). Backspace maps to Select. Each tap lasts six refreshes with 54 released. In the tested save, polygon writes at taps 9 and 10 repeated taps 1 and 2. Tap 8 differed from the initial idle reading. Treat this as a workload pattern, not a measured angle or guaranteed return to the starting view.

@@ -1,6 +1,6 @@
 # history.md — Game bridge
 
-Use [agent.md](agent.md) for current commands and the observation workflow. These notes describe particular captures and past decisions. Keep new results here and change the guide only when the procedure changes.
+Use [the reference guide](../agents/reference-material.md) for current commands and the observation workflow. These notes describe particular captures and past decisions. Keep new results here and change the guide only when the procedure changes.
 
 ## Setup and diagnostic checks
 
