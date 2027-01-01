@@ -4,8 +4,8 @@ import { palette, loadHeightmap } from './heightmap'
 export const names = ['Terrain','Foliage','Ground cover']
 export const colors = [
   [...palette.keys()].map(c => '#'+c.toString(16).padStart(6,'0')),
-  ['#101e30','#85d452','#20834b'],
-  ['#101e30','#e5bf78','#be8260','#77bf40','#a69bb8']
+  ['#000000','#b5e61d','#22b14c'],
+  ['#000000','#efe4b0','#b97a57','#b5e61d','#7092be']
 ]
 export const levels = [...palette.values()]
 export const labels = [

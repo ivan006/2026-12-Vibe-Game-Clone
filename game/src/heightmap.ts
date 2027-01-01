@@ -1,13 +1,13 @@
 // One opaque pixel per vertex. The top row faces positive Z.
 export const palette = new Map<number, number>([
-  [0x2088cc, -0.65],
-  [0x287040, 0],
-  [0x50ae46, 0.2],
-  [0xa4df56, 0.4],
-  [0xffda42, 0.6],
-  [0xff922b, 0.8],
-  [0x965738, 1.8],
-  [0xaaaabb, 2.4],
+  [0x00a2e8, -0.65],
+  [0x22b14c, 0],
+  [0xb5e61d, 0.2],
+  [0xefe4b0, 0.4],
+  [0xfff200, 0.6],
+  [0xff7f27, 0.8],
+  [0xb97a57, 1.8],
+  [0xc3c3c3, 2.4],
   [0xffffff, 3],
 ])
 
