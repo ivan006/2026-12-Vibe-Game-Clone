@@ -1,8 +1,11 @@
 export const N = 64, side = N + 1, LIMIT = 0.68
 export const heights: number[] = []
-// Prefer the flatter diagonal to keep both directions of cut corners crisp.
+// On summit cells the higher diagonal carries the ridge across both faces.
+// Preserve the flatter split for ties, cliffs and walkable ground.
 function forward(k: number) {
-  return Math.abs(heights[k] - heights[k+side+1]) < Math.abs(heights[k+1] - heights[k+side])
+  const a=heights[k], b=heights[k+1], c=heights[k+side], d=heights[k+side+1]
+  if (Math.min(a,b,c,d)>1 && Math.abs((a+d)-(b+c))>1e-8) return a+d>b+c
+  return Math.abs(a-d)<Math.abs(b-c)
 }
 export function triangles(k: number) {
   const b = k+1, c = k+side, d = c+1

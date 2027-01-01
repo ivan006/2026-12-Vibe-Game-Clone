@@ -261,11 +261,7 @@ function rockPaint(rail: boolean) {
 const stone = rockPaint(false),
   striped = rockPaint(true)
 const cap = paint('sunlit grass', 128, (g) => {
-  const grad = g.createRadialGradient(59, 68, 4, 64, 64, 81)
-  grad.addColorStop(0, '#c4ee3a')
-  grad.addColorStop(0.68, '#a2dc23')
-  grad.addColorStop(1, '#7dc31b')
-  g.fillStyle = grad
+  g.fillStyle = '#a2dc23'
   g.fillRect(0, 0, 128, 128)
 })
 

@@ -75,4 +75,6 @@ Edit game/public/heightmap.png at 65 × 65 with a hard one-pixel pencil. Use opa
 | #ffffff | 3 |
 
 Keep the edge blue and preserve walkable ground at spawn (32,38), beacon (32,26) and crates (22,32), (42,32), (38,16). Paving, sand, props and mission coordinates remain separate. Run the delivery check after changing routes.
-The original height grid uses Bellwater Reach artwork. Other grids use elevation tints and cobbled low banks derived from terrain triangles. Painted ground cover overrides the meadow. Keep every summit vertex at its source elevation. Share vertices for smooth grass lighting only. Triangles wholly in that band form the grassy summit. Mixed triangles meet it at a continuous grass fringe. Preserve height samples and collision when changing materials.
+The original height grid uses Bellwater Reach artwork. Other grids use elevation tints and cobbled low banks derived from terrain triangles. Painted ground cover overrides the meadow. Keep every summit vertex at its source elevation. Use flat shading per face and solid summit grass without radial highlights. Triangles wholly in that band form the grassy summit. Mixed triangles meet it at a continuous grass fringe. Preserve height samples and collision when changing materials.
+
+For cells with all four heights above 1, prefer the diagonal with the greater sum of endpoint elevations. Ties and other cells retain the flatter split.
