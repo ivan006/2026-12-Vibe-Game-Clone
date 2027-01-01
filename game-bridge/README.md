@@ -4,6 +4,8 @@ See [agent.md](agent.md#five-stage-observation-workflow) for the current five-st
 
 Local PCSX-Redux diagnostics using its HTTP server and a Lua handler. Node 22. Run `npm.cmd ci` for image analysis and tests. The launcher and CPU trace need no packages. Run commands here.
 
+For scene acquisition use [Capture a scene](agent.md#capture-a-scene). Both clickable scene tools are in this folder.
+
 ## Launch modes
 
 From the repo’s `game` folder, use one launcher at a time. Close Redux between runs. All use the same interpreter, BIOS and disc without test mode.

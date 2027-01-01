@@ -1,6 +1,6 @@
 @echo off
 setlocal
-pushd "%~dp0.."
+pushd "%~dp0"
 
 node redux.mjs pause
 if errorlevel 1 (
@@ -11,9 +11,9 @@ if errorlevel 1 (
 )
 
 if "%~1"=="" (
-  node "antigravities files\capture-scene.mjs" Live-surface --allow-nudge
+  node "capture-scene.mjs" Live-scene
 ) else (
-  node "antigravities files\capture-scene.mjs" %*
+  node "capture-scene.mjs" %*
 )
 
 set "RC=%ERRORLEVEL%"

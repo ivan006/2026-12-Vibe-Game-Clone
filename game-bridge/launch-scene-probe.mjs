@@ -3,10 +3,9 @@ import {mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs'
 import {dirname, isAbsolute, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {once} from 'node:events'
-import {checkClosed, restoreSlotOne} from '../quick-launch.mjs'
+import {checkClosed, restoreSlotOne} from './quick-launch.mjs'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-const BRIDGE = resolve(HERE, '..')
+const BRIDGE = dirname(fileURLToPath(import.meta.url))
 const checkOnly = process.argv.includes('--check')
 const noSlot = process.argv.includes('--no-slot')
 
@@ -20,10 +19,9 @@ for (const name of ['emulator', 'bios', 'disc']) {
 
 const {emulator, bios, disc} = paths
 const tempDir = join(BRIDGE, 'temp')
-mkdirSync(tempDir, {recursive: true})
+
 const activeLua = resolve(join(tempDir, 'scene-probe-active.lua'))
 const combined = readFileSync(join(BRIDGE, 'probe.lua'), 'utf8') + '\n' + readFileSync(join(BRIDGE, 'projection-probe.lua'), 'utf8')
-writeFileSync(activeLua, combined)
 
 const args = ['-interpreter', '-debugger', '-webserver', '-bios', bios, '-iso', disc, '-dofile', activeLua, '-run']
 if (checkOnly) {
@@ -32,6 +30,8 @@ if (checkOnly) {
 }
 
 checkClosed()
+mkdirSync(tempDir, {recursive: true})
+writeFileSync(activeLua, combined)
 const child = spawn(emulator, args, {cwd: dirname(emulator), detached: true, stdio: 'ignore'})
 await once(child, 'spawn')
 child.unref()
