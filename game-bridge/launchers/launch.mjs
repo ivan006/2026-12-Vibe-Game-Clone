@@ -12,7 +12,7 @@ async function launch() {
     throw Error('Usage: node launchers/launch.mjs [normal|http|bridge|quick] [--check]')
   }
   const config = new URL('../local.json', import.meta.url)
-  const probe = new URL('../01-world/probe.lua', import.meta.url)
+  const probe = new URL('../01-run-world/probe.lua', import.meta.url)
   const paths = JSON.parse((await readFile(config, 'utf8')).replace(/^\uFEFF/, ''))
   for (const name of ['emulator', 'bios', 'disc']) {
     const path = paths[name]

@@ -1,4 +1,4 @@
-import {api,main,screenshot} from '../01-world/client.mjs'
+import {api,main,screenshot} from '../01-run-world/client.mjs'
 import {writeFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const dir=new URL('../sessions/oa001/',import.meta.url)

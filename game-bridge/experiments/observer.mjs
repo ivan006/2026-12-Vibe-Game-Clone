@@ -1,7 +1,7 @@
 import {mkdir,mkdtemp,writeFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
-import {main,screenshot} from '../01-world/client.mjs'
+import {main,screenshot} from '../01-run-world/client.mjs'
 import {report} from './analysis.mjs'
 
 export function plan(args){

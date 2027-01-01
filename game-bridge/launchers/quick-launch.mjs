@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { setTimeout as wait } from 'node:timers/promises'
-import { api } from '../01-world/client.mjs'
+import { api } from '../01-run-world/client.mjs'
 
 export function checkClosed() {
   const list = execFileSync('tasklist.exe', ['/FO', 'CSV', '/NH'], {encoding:'utf8'})

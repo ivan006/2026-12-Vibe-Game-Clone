@@ -4,19 +4,15 @@
 /game/dist
 /game/distddddd
 
-# Observation data stays local. Only final OBJ and material files belong in observations.
+# Legacy local capture folders
 /observation-data/
-/observations/*
-!/observations/*.obj
-!/observations/*.mtl
-
-# Scene reference screenshots are local.
-/scenes/*.png
+/observations/
+/scenes/
 
 # Local notes from archived gameplay captures
 /agents/history-local.md
-/game-bridge/05-observation/observations---
-/game-bridge/05-observation/observations
-/game-bridge/06-awareness/scenes--
-/game-bridge/06-awareness/scenes
-/game-bridge/03-information/data--
+/game-bridge/03-understand/observations---
+/game-bridge/03-understand/observations
+/game-bridge/04-situation/situations--
+/game-bridge/04-situation/situations
+/game-bridge/02-scout/raw-data--

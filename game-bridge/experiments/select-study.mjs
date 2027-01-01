@@ -1,4 +1,4 @@
-import {api,main} from '../01-world/client.mjs'
+import {api,main} from '../01-run-world/client.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,mkdtemp,writeFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'

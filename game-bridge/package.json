@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node launchers/test.mjs && node --test launchers/*.test.mjs experiments/*.test.mjs 01-world/*.test.mjs 04-understand/*.test.mjs 06-awareness/*.test.mjs 07-worldview/*.test.mjs"
+    "test": "node launchers/test.mjs && node --test launchers/*.test.mjs experiments/*.test.mjs 01-run-world/*.test.mjs 03-understand/*.test.mjs 04-situation/*.test.mjs 05-worldview/*.test.mjs"
   },
   "dependencies": {
     "pngjs": "^7.0.0"

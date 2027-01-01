@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stress} from './probe-stress.mjs'
-import {terrainPC} from '../02-hunt/terrain.mjs'
+import {terrainPC} from '../02-scout/terrain.mjs'
 
 function mock(fail){
  const log=[]

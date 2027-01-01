@@ -2,7 +2,7 @@ import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {PNG} from 'pngjs'
-import {api,main} from '../01-world/client.mjs'
+import {api,main} from '../01-run-world/client.mjs'
 import {capture,plan} from './observer.mjs'
 import {compare} from './analysis.mjs'
 

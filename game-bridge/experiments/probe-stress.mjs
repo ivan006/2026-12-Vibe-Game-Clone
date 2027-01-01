@@ -1,6 +1,6 @@
-import {api,main} from '../01-world/client.mjs'
-import {terrainPC} from '../02-hunt/terrain.mjs'
-import {modelPC} from '../02-hunt/entities.mjs'
+import {api,main} from '../01-run-world/client.mjs'
+import {terrainPC} from '../02-scout/terrain.mjs'
+import {modelPC} from '../02-scout/entities.mjs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 
@@ -9,7 +9,7 @@ export async function stress(count=100,command=main,request=api){
  const probe=k=>request('lua/gtecount',k)
  const flow=await command(['status']),initial=await command(['regs']),p=await probe('ping')
  if(flow.running!==false||!flow.debugger||flow.isDynarec||initial.left||p.hooks||p.focused!==false)
-   throw Error('Need the paused, idle scene launcher with focused probe support')
+   throw Error('Need the paused, idle situation launcher with focused probe support')
  const trial=async k=>{if(!(await request('lua/trial',k)).ok)throw Error('Trial '+k+' failed')}
  const result={requests:0,quiet:0,terrain:0,entities:0,both:0,rows:0}
  await trial('capture')

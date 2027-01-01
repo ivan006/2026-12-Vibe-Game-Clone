@@ -9,11 +9,8 @@
 /node_modules/
 /temp/
 
-# Local evidence and reference images in the seven-step layout.
-/03-information/data/
-/05-observation/observations/*
-!/05-observation/observations/*.obj
-!/05-observation/observations/*.mtl
-/06-awareness/scenes/*.png
-
-/07-worldview/worldviews/
+# Local outputs from the five stages of awareness.
+/02-scout/raw-data/
+/03-understand/observations/
+/04-situation/situations/
+/05-worldview/worldviews/
