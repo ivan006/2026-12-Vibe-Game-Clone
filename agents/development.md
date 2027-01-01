@@ -39,5 +39,7 @@ World editor opens in the right third of the screen. Simulation pauses while edi
 WASD or Play resumes the edited world and clears map overview. On launch and resume, a blocked player moves to nearby ground with a clear exit. If there is no safe spawn, paint a clear plain before playing.
 
 Ripple Basin runs independently from ripple-basin.html at the repository root or /ripple-basin.html. Use the Layer Image link in the editor. The tool stores controls separately and exports a 65 × 65 grayscale PNG. Import into Terrain with matching off. It never writes to a world slot directly.
-Land, Elevation and Depression have independent timelines. Land stays at level 1 or higher. Add only positive Elevation and negative Depression before rounding to nine levels. Only Depression can reach water. Raw wave shows both signs for individual layers. Save freezes all three and exports the combined map.
-Layer switches pause disabled layers and exclude them from Combined and export. Land off gives a flat level 2 base. Solo previews remain available.
+Water troughs claim levels 1–2 first. Level 2 banks share the same height as the lowest land. Mountain crests claim levels 7–9 on dry cells. Land fills levels 2–6. Each has an independent timeline. After smoothing, each cell stays within its assigned range. Raw wave shows both signs for individual layers. Save freezes all three and exports the combined map.
+Layer switches pause disabled layers and exclude them from Combined and export. Land off gives a flat level 4 base. Solo previews remain available.
+The combined height field receives adjustable 3 × 3 smoothing (0–10 passes, default 1) before rounding to nine levels. Solo previews remain unfiltered.
+Pixelate samples the combined terrain after blur on a centered grid from 65 x 65 (off) to 5 x 5 and expands it using nearest neighbour. Export stays 65 x 65. Solo previews are unaffected.

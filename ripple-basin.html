@@ -29,17 +29,22 @@ figure{position:sticky;top:12px}canvas{margin-top:12px}#rb-save{padding:12px}
 .toggle input{width:17px;height:17px;margin:0}
 aside .row button{max-width:82px}
 aside.off>label,aside.off>.row:not(:first-child),aside.off button{opacity:.5}
-</style>
+h2{font-size:16px;line-height:1.2}</style>
 <main id="ripple-basin"><small>TEA BUDDIES &nbsp; / &nbsp; TERRAIN LAB</small><h1>Ripple Basin</h1>
 
 <section><figure>
-<div class="row"><label>Preview<select id="rb-preview"><option>Combined</option><option>Land</option><option>Elevation</option><option>Depression</option></select></label>
+<div class="row"><label>Preview<select id="rb-preview"><option>Combined</option><option>Water</option><option>Land</option><option>Mountains</option></select></label>
 <label>View<select id="rb-view"><option>Terraces</option><option>Raw wave</option><option>Grayscale</option></select></label></div>
 <canvas width="520" height="520" aria-label="Overhead basin simulation"></canvas>
-<figcaption id="rb-result"></figcaption></figure>
+<figcaption id="rb-result"></figcaption>
+<div style="margin-top:10px;--accent:#77e2b2"><label for="rb-blur">Combined blur</label><output id="rb-amount" for="rb-blur"></output>
+<input id="rb-blur" type="range" min="0" max="10" step="0.1" value="1">
+<label for="rb-pixelate">Pixelate</label><output id="rb-resolution" for="rb-pixelate"></output>
+<input id="rb-pixelate" type="range" min="0" max="30" step="1" value="0">
+</div></figure>
 <div><div id="rb-layers"></div>
 <button id="rb-save">Save combined PNG</button>
-<p>Land stays dry. Elevation adds only crests. Depression cuts only troughs. Combined preview and export use only enabled layers. With Land off, the base is flat. Solo previews always show the selected layer.</p>
+<p>Water creates deep troughs at level 1 and banks at level 2. Land can also reach level 2. Mountain crests claim levels 7–9 on dry ground. Land fills the rest at levels 2–6. Dark areas in solo previews are outside the layer.</p>
 <p>65 × 65 grayscale · 9 elevations. Import into Terrain with colour matching off.</p>
 </div></section></main><script>
 (()=>{
@@ -70,14 +75,19 @@ function simulate({frames,width,depth,edge}){
  }
 }
 
-const key='tea.ripple.v3'
+const key='tea.ripple.v4'
 let saved={},legacy={}
 try{
  saved=JSON.parse(localStorage.getItem(key))
  if(!saved){
+  const previous=JSON.parse(localStorage.getItem('tea.ripple.v3'))
+  if(previous)saved={...previous,water:previous.depression,mountains:previous.elevation,
+   preview:({Depression:'Water',Elevation:'Mountains'})[previous.preview]||previous.preview}
+ }
+ if(!saved){
   const old=JSON.parse(localStorage.getItem('tea.ripple.v2'))||{}
-  saved={land:old.water,elevation:old.mountains,view:old.view,
-   preview:({'Water Table':'Land',Mountains:'Elevation'})[old.preview]||old.preview}
+  saved={land:old.water,mountains:old.mountains,view:old.view,
+   preview:({'Water Table':'Land'})[old.preview]||old.preview}
  }
  legacy=JSON.parse(localStorage.getItem('tea.ripple.v1'))||{}
 }catch{}
@@ -86,6 +96,11 @@ function select(el,value){
 }
 select(view,saved.view||legacy.view)
 select(preview,saved.preview)
+const blur=get('blur')
+blur.value=saved.blur??1
+const pixelate=get('pixelate')
+pixelate.value=saved.pixelate??0
+pixelate.oninput=blur.oninput=()=>{draw();persist()}
 function makeLayer(id,title,color,defaults){
  const panel=document.createElement('aside')
  panel.style.setProperty('--accent',color)
@@ -147,36 +162,79 @@ function makeLayer(id,title,color,defaults){
  simulate(layer)
  return layer
 }
-const land=makeLayer('land','Land','#77e2b2',{frame:82,width:4,depth:16,gain:35})
-const elevation=makeLayer('elevation','Elevation','#ffca76',{frame:115,width:2.4,depth:24,...legacy,gain:100})
-const depression=makeLayer('depression','Depression','#63d5fa',{frame:98,width:2.9,depth:32,gain:85})
-const layers=[land,elevation,depression]
+const water=makeLayer('water','Water · 1–2','#63d5fa',{frame:98,width:2.9,depth:32,gain:85})
+const land=makeLayer('land','Land · 2–6','#77e2b2',{frame:82,width:4,depth:16,gain:35})
+const mountains=makeLayer('mountains','Mountains · 7–9','#ffca76',{frame:115,width:2.4,depth:24,...legacy,gain:100})
+const layers=[water,land,mountains]
+const owner=new Uint8Array(L),solo=new Float64Array(L)
+const ranges=[[1,2],[2,6],[7,9]]
+function limit(height,group){
+ const [min,max]=ranges[group]
+ return Math.max(min,Math.min(max,height))
+}
+const compiled=new Float64Array(L),horizontal=new Float64Array(L)
+// One light separable blur, repeating the outermost cells at the edges.
+function soften(field,amount){
+ for(let k=0;k<L;k++){
+  const x=k%N
+  horizontal[k]=(field[x?k-1:k]+8*field[k]+field[x===N-1?k:k+1])/10
+ }
+ for(let k=0;k<L;k++){
+  const filtered=(horizontal[k<N?k:k-N]+8*horizontal[k]+horizontal[k>=L-N?k:k+N])/10
+  field[k]=amount===1?filtered:field[k]+amount*(filtered-field[k])
+ }
+}
+// Sample the centre of each coarse cell, then expand by nearest neighbour.
+ // Odd grid sizes keep the centre fixed and both sides symmetric.
+const sample=new Uint8Array(N)
+function updateGrid(){
+ const size=N-2*Number(pixelate.value)
+ get('resolution').value=size===N?'Off':size+' × '+size
+ for(let i=0;i<N;i++){
+  const cell=Math.floor((i+.5)*size/N)
+  sample[i]=Math.floor((cell+.5)*N/size)
+ }
+}
 function draw(){
- const cuts=depression.frames[+depression.frame.value],cutGain=depression.gain.value/100
- const base=land.frames[+land.frame.value],peaks=elevation.frames[+elevation.frame.value]
+ updateGrid()
  const mode=preview.selectedIndex,style=getComputedStyle(root)
- const low=land.gain.value/100,high=elevation.gain.value/100
- const level=v=>Math.max(0,Math.min(8,Math.round(2+v*55)))
+ const fields=layers.map(l=>l.frames[+l.frame.value])
+ const gains=layers.map(l=>l.gain.value/100)
+ const enabled=layers.map(l=>l.enabled.checked)
  const color=n=>style.getPropertyValue('--'+n).trim()
  const tones=['blue','green','yellow','orange'].map(color)
  const bins=[0,48,96,128,152,176,211,245,255]
  const counts=[0,0,0]
  for(let k=0;k<L;k++){
-  const x=k%N,y=Math.floor(k/N),w=base[k]*low,m=peaks[k]*high
-  // Neutral ground is level 2. Clamp land to level 1 before adding either modifier.
-  const d=cuts[k]*cutGain
-  const ground=Math.max(-1/55,w),rise=Math.max(0,m),cut=Math.min(0,d)
-  const combined=(land.enabled.checked?ground:0)+(elevation.enabled.checked?rise:0)+(depression.enabled.checked?cut:0)
-  const raw=view.selectedIndex===1
-  const v=mode===1?(raw?w:ground):mode===2?(raw?m:rise):mode===3?(raw?d:cut):combined
-  const b=level(v)
-  const n=bins[b],gray='rgb('+n+','+n+','+n+')'
-  
-  const shade=bins[level(combined)]
+  // Work in one-based heights. Choose a single owner before smoothing.
+  const trough=fields[0][k]*gains[0]*55
+  const wet=trough<=-1.5?1:trough<=-0.5?2:0
+  const ground=limit(4+fields[1][k]*gains[1]*55,1)
+  const crest=fields[2][k]*gains[2]*55
+  const peak=crest>=2.5?limit(4+crest,2):0
+  owner[k]=enabled[0]&&wet?0:enabled[2]&&peak?2:1
+  compiled[k]=owner[k]===0?wet:owner[k]===2?peak:enabled[1]?ground:4
+  solo[k]=mode===1?wet:mode===2?ground:peak
+ }
+ const strength=+blur.value
+ get('amount').value=strength?strength.toFixed(1)+'×':'Off'
+ for(let remaining=strength;remaining>0;remaining--)soften(compiled,Math.min(1,remaining))
+ for(let k=0;k<L;k++){
+  const x=k%N,y=Math.floor(k/N)
+  const source=sample[y]*N+sample[x]
+  const combined=Math.round(limit(compiled[source],owner[source]))
+  const shade=bins[combined-1]
   grey.fillStyle='rgb('+shade+','+shade+','+shade+')'
   grey.fillRect(x,y,1,1)
+  const v=mode?fields[mode-1][k]*gains[mode-1]:(combined-4)/55
+  const b=(mode?Math.round(solo[k]):combined)-1
+  if(b<0&&view.selectedIndex!==1){
+   g.fillStyle=color('background');g.fillRect(x*8,y*8,8,8);continue
+  }
+  const n=bins[b],gray='rgb('+n+','+n+','+n+')'
   const group=b===0?0:b<6?1:2
-  counts[group]++
+  if(mode===0)counts[group]++
+  else if(solo[k])counts[mode-1]++
   g.fillStyle=color('background');g.fillRect(x*8,y*8,8,8)
   if(view.selectedIndex===2)g.fillStyle=gray
   else if(view.selectedIndex===1){g.fillStyle=v<0?tones[0]:tones[3];g.globalAlpha=Math.min(1,Math.abs(v)*7)}
@@ -184,10 +242,10 @@ function draw(){
   g.fillRect(x*8,y*8,8,8);g.globalAlpha=1
  }
 
- get('result').textContent=counts.map((c,i)=>Math.round(c/L*100)+'% '+['water','lowland','ridge'][i]).join(' · ')
+ get('result').textContent=mode?Math.round(counts[mode-1]/L*100)+'% '+preview.value+' coverage':counts.map((c,i)=>Math.round(c/L*100)+'% '+['water','land','mountains'][i]).join(' · ')
 }
 function persist(){
- const state={view:view.value,preview:preview.value}
+ const state={pixelate:+pixelate.value,blur:+blur.value,view:view.value,preview:preview.value}
  for(const l of layers)state[l.id]={enabled:l.enabled.checked,frame:+l.frame.value,gain:+l.gain.value,width:+l.width.value,depth:+l.depth.value,edge:l.edge.value}
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
 }
@@ -196,7 +254,7 @@ window.addEventListener('pagehide',persist)
 get('save').onclick=()=>{
  layers.forEach(layer=>layer.stop());persist()
  const a=document.createElement('a')
- a.download='basin-land-'+land.frame.value+'-elevation-'+elevation.frame.value+'-depression-'+depression.frame.value+'.png'
+ a.download='basin-water-'+water.frame.value+'-land-'+land.frame.value+'-mountains-'+mountains.frame.value+'.png'
  a.href=png.toDataURL();a.click()
 }
 draw()
