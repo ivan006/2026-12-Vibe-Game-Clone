@@ -166,3 +166,11 @@ Across 12 saved captures, OA-024 → OA-026 → OA-027 → OA-028 (SC-007 throug
 ## Scout 01 — 2027-01-01
 
 Slot 1, controlled movement. From the fenced bend, crossed the pond, followed the path past the brown clearing and blue building, passed crates and returned to the fence. Local inputs, ticks and filtered measurements in game-bridge/03-information/data/2027-01-01_Scout-01/. Across 23 samples the union grew from 425 to 1,817 horizontal sites without conflicting heights. Consecutive samples shared at least 225 sites. The last view matched all 425 initial sites across seven heights with a changed transform. This confirms a return to the sampled region, not the same player position or complete level coverage. Redux left paused with zero projection hooks.
+
+## Scout 01 coverage replay
+
+The 49 × 41 bounding rectangle contains 128 sites measured once, 1,689 repeated sites and 192 unseen sites. No height conflicts. The lower-right gap spans 128 sites and the lower-left gap 64. Captures lack player positions. The blue outline follows the measurement footprint.
+
+## Scout 02 — 2027-01-01
+
+Cumulative replay 2027-01-01_Scout-02 retains the 23 Scout 01 samples plus ten new ones. Down past the blue building filled 128 missing sites by sample 26. Moving left filled the last 64 by sample 31. All 2,009 sites in the original bounds were measured, plus 536 beyond. The 65 × 49 expanded rectangle has 640 unseen sites and no recorded height conflicts. Stopped near the yellow building after taking damage. Redux paused, no hooks. No whole-level coverage claim.

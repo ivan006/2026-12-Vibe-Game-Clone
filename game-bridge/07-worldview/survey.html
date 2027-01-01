@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout coverage · Tea Buddies</title>
+<style>
+*{box-sizing:border-box}body{background:#0c161c;color:#eff5ee;font:15px/1.5 system-ui;margin:auto;max-width:1100px;padding:3vh 4vw}header,.bar,.key,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #334049;padding-bottom:18px}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1.5px;margin:3px 0}small,b{font:600 12px monospace;letter-spacing:1.2px;text-transform:uppercase;color:#a7c2c6}main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:4vw;margin-top:24px}canvas{display:block;width:100%;cursor:crosshair}aside{align-self:center}strong{display:block;font:600 clamp(32px,4vw,50px) system-ui;letter-spacing:-2px}.key{border-bottom:1px solid #31434a;padding:10px 0}.key span:before{content:'';display:inline-block;background:var(--c);width:11px;height:11px;border-radius:2px;margin-right:9px;outline:1px solid #53656a}.key em{font:17px monospace}p,footer{color:#b0c4cc;font-size:14px}button{border:1px solid #455960;background:#182930;color:white;border-radius:7px;font:inherit;padding:8px 15px;cursor:pointer}button:hover{background:#30505a}#play{background:#a7e5d0;color:#102a28;font-weight:bold;min-width:95px}.bar{margin:18px 0}input{flex:1;min-width:90px;accent-color:#8cdcfb}footer{border-top:1px solid #334049;padding-top:12px}#detail{color:#9fd7fc;min-height:24px;font:13px/1.5 monospace;margin-top:8px}#action{color:#bceaff;font-variant-numeric:tabular-nums}label{display:flex;gap:7px;align-items:center}label input{min-width:auto} @media(max-width:690px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}aside p,aside label{grid-column:1/-1}.bar{gap:6px}button{padding:7px 10px}}
+</style>
+<header><div><small>Tea Buddies &nbsp; / &nbsp; Worldview 07</small><h1>Exploration coverage</h1></div><b id="session"></b></header>
+<main><section><canvas id="map" aria-label="Terrain sampling grid, positive X right and positive Z up"></canvas><div id="detail">Hover over a point to inspect it.</div></section>
+<aside><div><small>Sites observed</small><strong id="total"></strong></div><div id="action"></div>
+<div class="key"><span style="--c:#59dab1">Once</span><em id="once"></em></div>
+<div class="key"><span style="--c:#f6c45e">Repeated</span><em id="repeat"></em></div>
+<div class="key"><span style="--c:#060b10">Unseen</span><em id="unknown"></em></div>
+<div class="key"><span style="--c:#ff646a">Conflicting</span><em id="bad"></em></div>
+<p>Each square represents one sampled location. Repeated readings can come from standing still. Black squares are gaps inside the survey bounds. The level may extend beyond them.</p>
+<label><input type="checkbox" id="outline" checked>Outline current sample in blue</label>
+<p>Blue follows the measured area. The player’s position was not recorded.</p></aside></main>
+<div class="bar"><button id="play">Replay</button><button id="back" aria-label="Previous capture">‹</button><input type="range" min="1" id="slider" aria-label="Capture"><button id="next" aria-label="Next capture">›</button><b id="frame"></b></div>
+<footer><span>Grid axes &nbsp; +X right &nbsp; · &nbsp; +Z up</span><span>One interval = 512 game units</span></footer>
+<script>
+const data=__DATA__,{width:w,height:h,captures:c}=data,$=id=>document.getElementById(id),map=$('map'),ctx=map.getContext('2d'),slider=$('slider'),fmt=n=>n.toLocaleString('en-US')
+map.width=w*24;map.height=h*24;slider.max=slider.value=c.length;slider.value=c.length;$('session').textContent=data.id.replace('_',' / ')
+let counts,conflicts,timer
+function draw(){
+ const n=Number(slider.value),current=c[n-1],active=new Set(current.points)
+ counts=Array(w*h).fill(0); conflicts=new Set()
+ let added=0
+ for(let i=0;i<n;i++){
+  for(const p of c[i].points){if(i===n-1&&!counts[p])added++;counts[p]++}
+  for(const p of c[i].conflicts)conflicts.add(p)
+ }
+ const totals=[0,0,0,0]
+ ctx.fillStyle='#213039';ctx.fillRect(0,0,map.width,map.height)
+ counts.forEach((v,p)=>{
+  const x=p%w*24,y=Math.floor(p/w)*24,k=conflicts.has(p)?3:Math.min(v,2)
+  totals[k]++;ctx.fillStyle=['#060b10','#59dab1','#f6c45e','#ff646a'][k];ctx.fillRect(x+2,y+2,20,20)
+ })
+ if($('outline').checked){
+ ctx.fillStyle='#64bfff'
+ for(const p of active){
+  const x=p%w*24,y=Math.floor(p/w)*24
+  if(!active.has(p-w))ctx.fillRect(x,y,24,6)
+  if(!active.has(p+w))ctx.fillRect(x,y+18,24,6)
+  if(!x||!active.has(p-1))ctx.fillRect(x,y,6,24)
+  if(x===map.width-24||!active.has(p+1))ctx.fillRect(x+18,y,6,24)
+ }}
+ ;['unknown','once','repeat','bad'].forEach((id,i)=>$(id).textContent=fmt(totals[i]))
+ $('total').textContent=fmt(w*h-totals[0]);$('frame').textContent=n+' / '+c.length
+ $('action').textContent=(current.step||'Sample').replace(':',' × ')+' · '+added+' new sites'
+ $('detail').textContent='Capture '+n+' · '+active.size+' points · tick '+current.tick
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=+slider.value===c.length?'Replay':'Play'}
+function seek(n){slider.value=n;stop();draw()}
+$('play').onclick=()=>{if(timer)return stop();if(+slider.value===c.length)slider.value=1;draw();$('play').textContent='Pause';timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(+slider.value===c.length)stop()},650)}
+$('back').onclick=()=>seek(+slider.value-1);$('next').onclick=()=>seek(+slider.value+1);slider.oninput=()=>seek(slider.value);$('outline').onchange=draw
+map.onpointermove=e=>{const r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*w/r.width),z=Math.floor((e.clientY-r.top)*h/r.height),p=z*w+x
+$('detail').textContent='Grid X '+(x+data.minX)+' · Z '+(data.maxZ-z)+' · '+counts[p]+' captures'+(conflicts.has(p)?' · heights disagree':'')}
+draw()
+</script></html>

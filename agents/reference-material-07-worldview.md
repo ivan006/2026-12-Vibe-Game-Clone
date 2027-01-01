@@ -17,3 +17,7 @@ Run `node 07-worldview/coverage.mjs` from `game-bridge/` to compare saved scenes
 Use `node 07-worldview/sites.mjs` to compare saved raw terrain samples before concluding that scenes are separate. A shared line can indicate adjacent samples. Only the face check establishes overlapping measured surface coverage.
 
 In the site report, `neighbor` gives the direction from the first sample to the second in raw X/Z coordinates. Require matching heights along a continuous line, samples on opposite sides and a complete row behind each side. Null means this test did not establish an edge. OBJ export reverses Z.
+
+## Coverage replay
+
+Run `node 07-worldview/survey.mjs 2027-01-01_Scout-01` from `game-bridge/`. The command reads numbered JSON samples in time order and refreshes the local HTML replay in `07-worldview/worldviews/`. Blue outlines the current sample. Repeats can include stationary frames. Unseen sites are counted only within the final sample bounds across the session.
