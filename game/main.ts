@@ -1,28 +1,49 @@
 import { engine, scene } from './src/render'
-import { buildLandscape } from './src/landscape'
-import { buildScenery } from './src/scenery'
+import { buildLandscape, refreshLandscape } from './src/landscape'
+import { buildScenery, refreshScenery } from './src/scenery'
 import { follow } from './src/framing'
 import { player, scaleRunner } from './src/runner'
-import { base, updatePrompt } from './src/mission'
+import { base, updatePrompt, alignMission } from './src/mission'
 import { overview } from './src/controls'
 import { simulate, velocity } from './src/movement'
 import { updateCamera } from './src/camera'
 
 buildLandscape()
-const blockers = [...buildScenery(), base.position]
+const blockers = buildScenery()
+blockers.push(base.position)
 const tick = (dt: number) => simulate(dt, blockers)
 let acc = 0
 engine.runRenderLoop(() => {
   scaleRunner(follow.scale)
   const dt = Math.min(0.1, engine.getDeltaTime() / 1000)
-  acc += dt
+  if (!document.body.classList.contains('editing')) acc += dt
   while (acc >= 1 / 60) {
     tick(1 / 60)
     acc -= 1 / 60
   }
-  updateCamera(player.position, overview, dt, velocity)
+  updateCamera(player.position, overview || document.body.classList.contains("editing"), dt, velocity)
   updatePrompt()
   scene.render()
 })
 window.onresize = () => engine.resize()
 
+
+import { applyWorld, World, index, levels } from './src/world'
+import { ground, heights, trees } from './src/terrain'
+import { refreshLand } from './src/textures'
+
+export function preview(world:World){
+  const p=player.position
+  const offset=p.y-ground(p.x,p.z)
+  const changed=world[0].some((v,k)=>heights[index(k)]!==levels[v])
+  const previous=JSON.stringify(trees)
+  applyWorld(world,true)
+  if(changed)refreshLandscape()
+  if(changed||previous!==JSON.stringify(trees)){
+    refreshScenery()
+    blockers.push(base.position)
+    p.y=ground(p.x,p.z)+offset
+    alignMission()
+  }
+  refreshLand()
+}

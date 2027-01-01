@@ -52,11 +52,13 @@ export async function pixels(src:string,layer:number,convert=false) {
 }
 export function index(k:number) {return (side-1-Math.floor(k/side))*side+k%side}
 export async function readWorld(slot:number):Promise<World>{
-  const raw=slot && localStorage.getItem(key(slot))
-  if(raw){
-    const files=JSON.parse(raw)
-    if(!Array.isArray(files)||files.length!==3||files.some(s=>typeof s!=='string'||!s.startsWith('data:image/png;base64,'))) throw Error('Invalid saved world')
-    return Promise.all(files.map((s,i)=>pixels(s,i)))
+  if(slot){
+    return Promise.all(['terrain','foliage','ground-cover'].map(async(name,i)=>{
+      const response=await fetch('./worlds/world-'+slot+'/'+name+'.png',{cache:'no-store'})
+      if(!response.ok)throw Error('Missing '+name+' in World '+slot)
+      const url=URL.createObjectURL(await response.blob())
+      try{return await pixels(url,i)}finally{URL.revokeObjectURL(url)}
+    }))
   }
   const h=await loadHeightmap(side)
   const foliage=new Uint8Array(size)
@@ -78,4 +80,66 @@ export function applyWorld([land,plants,surface]:World, custom:boolean){
     budget-=count
     trees.push([k%side/2-16,16-Math.floor(k/side)/2,v===1?0.65:1])
   })
+}
+
+export async function saveWorld(slot:number,world:World){
+  const response=await fetch('/api/worlds/'+slot,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(world.map(a=>Array.from(a)))
+  })
+  const type=response.headers.get('content-type')||''
+  if(!response.ok || !type.includes('application/json')){
+    const reason=type.includes('text/html') || response.status===404
+      ? 'The file-saving service is missing. Restart the game server with Play.cmd.'
+      : (await response.text()).slice(0,300)
+    throw Error('HTTP '+response.status+' · '+location.host+' · '+reason)
+  }
+  if(!(await response.json()).saved)throw Error('The server did not confirm the save.')
+}
+
+const draftKey=(slot:number)=>'tea.draft.v1.'+slot
+const memory=new Map<number,World>()
+export function keepDraft(slot:number,world:World){
+  memory.set(slot,world)
+  try{
+    localStorage.setItem(draftKey(slot),JSON.stringify(world.map(a=>Array.from(a))))
+    return true
+  }catch{return false}
+}
+export function forgetDraft(slot:number){
+  memory.delete(slot)
+  try{localStorage.removeItem(draftKey(slot))}catch{}
+}
+export function draft(slot:number):World|undefined{
+  if(memory.has(slot))return memory.get(slot)
+  try{
+    const raw=localStorage.getItem(draftKey(slot))
+    if(!raw)return
+    const layers=JSON.parse(raw)
+    if(Array.isArray(layers)&&layers.length===3&&layers.every((a,i)=>Array.isArray(a)&&a.length===size&&
+      a.every(v=>Number.isInteger(v)&&v>=0&&v<colors[i].length)))return layers.map(a=>Uint8Array.from(a))
+  }catch{}
+}
+
+function equal(a:World,b:World){
+  return a.every((layer,i)=>layer.every((v,k)=>v===b[i][k]))
+}
+
+// Retain legacy browser data as a backup. Never replace an edited world on startup.
+export async function migrateWorlds(){
+  for(const slot of [1,2,3]){
+    try{
+      const raw=localStorage.getItem(key(slot))
+      if(!raw||localStorage.getItem(key(slot)+'.copied'))continue
+      const files=JSON.parse(raw)
+      if(!Array.isArray(files)||files.length!==3||files.some(s=>typeof s!=='string'||!s.startsWith('data:image/png;base64,')))throw Error('Invalid browser backup')
+      const old=await Promise.all(files.map((s,i)=>pixels(s,i)))
+      const disk=await readWorld(slot)
+      if(!equal(old,disk)){
+        if(!equal(disk,await readWorld(0)))throw Error('World files have already changed.')
+        if(draft(slot)||!keepDraft(slot,old))continue
+      }
+      localStorage.setItem(key(slot)+'.copied','1')
+    }catch(error){console.warn('World '+slot+' browser backup retained.',error)}
+  }
 }

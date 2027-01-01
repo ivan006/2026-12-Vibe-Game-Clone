@@ -16,6 +16,7 @@ export function clearSightline(p: V, overview: boolean, dt: number) {
     for (const part of parts) part.visibility = value
   }
 }
+export let refreshScenery:()=>void
 export function buildScenery() {
   const blockers: V[] = []
   const bark = paint('bark', 32, (g) => {
@@ -39,11 +40,11 @@ export function buildScenery() {
       g.fill()
     }
   })
-  for (const [x, z, s] of trees) {
+  function addTree(x:number,z:number,s:number){
     const trunk = group(x, z)
     trunk.position.y = ground(x, z)
     trunk.scaling.setAll(s)
-    blockers.push(trunk.position)
+
     const foot = CreateCylinder(
       'root',
       { diameterBottom: 0.94, diameterTop: 0.45, height: 1.65, tessellation: 7 },
@@ -75,6 +76,7 @@ export function buildScenery() {
     occluders.push({root:trunk,size:s,parts:[foot,crown]})
     crown.rotation.y = rnd() * 6
   }
+  const landmarks:ReturnType<typeof group>[]=[]
   const lookout = group(-6, 6)
   lookout.position.y = ground(-6, 6)
   lookout.scaling.setAll(0.68)
@@ -95,7 +97,7 @@ export function buildScenery() {
   shape('cone', red, 0, 4, 0, 1.65, 0.72, 1.65, lookout)
   for (const x of [3.95, 6.1]) {
     const flag = group(x, 3.1)
-    flag.position.y = ground(x, 3.1)
+    landmarks.push(flag)
     disc(navy, 0, 0.99, 0, 0.09, 2, 0.09, flag)
     box(red, 0.36, 1.79, 0, 0.75, 0.46, 0.09, flag)
     box(cream, 0.26, 1.79, -0.055, 0.14, 0.46, 0.02, flag)
@@ -105,6 +107,21 @@ export function buildScenery() {
       r = 18 + rnd() * 10
     box('81ebe2', r * Math.cos(a), -1.04, r * Math.sin(a), 0.45 + rnd() * 1.3, 0.025, 0.1)
   }
-  blockers.push(lookout.position)
+  landmarks.push(lookout)
+  refreshScenery=()=>{
+    blockers.length=0
+    blockers.push(lookout.position)
+    for(const {position:p} of landmarks)p.y=ground(p.x,p.z)
+    while(occluders.length>trees.length)occluders.pop()!.root.dispose()
+    trees.forEach(([x,z,r],i)=>{
+      if(!occluders[i])addTree(x,z,r)
+      const tree=occluders[i]
+      tree.root.position.set(x,ground(x,z),z)
+      tree.size=r
+      tree.root.scaling.setAll(r)
+      blockers.push(tree.root.position)
+    })
+  }
+  refreshScenery()
   return blockers
 }

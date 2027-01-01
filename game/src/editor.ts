@@ -1,39 +1,51 @@
-import { colors, labels, names, levels, key, pixels, png, readWorld, World } from './world'
+import { draft, keepDraft, forgetDraft, colors, labels, names, levels, saveWorld, pixels, png, readWorld, World } from './world'
 import { side } from './terrain'
 
-export async function edit(slot:number){
-  document.body.innerHTML=`
+export async function edit(slot:number, close:()=>void,preview:(world:World)=>void){
+  document.body.insertAdjacentHTML('beforeend',`
   <main id="studio">
-    <nav><strong>TEA <em>BUDDIES</em> <span>/ World editor</span></strong>
+    <nav><strong>World editor</strong><button id="exit" title="Close editor (Esc)" aria-label="Close editor">×</button><div class="actions">
     <select id="slot" aria-label="World slot"></select>
-    <button id="save">Save slot</button><button id="play">Save & play</button><button id="exit">Exit</button></nav>
-    <section><article><div class="bar"><strong id="title"></strong><span id="coord">65 × 65</span></div>
+    <button id="save">Save to disk</button><button id="play">Play draft</button></div><p id="note" role="status"></p></nav>
+    <section><div id="layers"></div><article><div class="bar"><strong id="title"></strong><span id="coord">65 × 65</span></div>
       <canvas id="map" width="780" height="780" aria-label="Map painting grid"></canvas>
       <div class="bar"><button id="undo">Undo</button><button id="redo">Redo</button>
       <label><input id="grid" type="checkbox"> Grid</label><span>Right-click to sample</span></div>
     </article>
-    <aside><small>EDIT LAYER</small><div id="layers"></div>
+    <aside>
     <div id="swatches"></div>
     <label>Brush <input type="range" min="0" max="4" value="0" id="radius"> <output id="width">1 px</output></label>
     <hr><small>LAYER IMAGE</small>
     <div class="row"><button id="import">Import image</button><button id="export">Export PNG</button></div>
     <input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp">
     <label><input id="match" type="checkbox"> Resize & match nearest colours</label>
-    <p id="note" role="status"></p>
+    <button id="revert">Reload from disk</button>
     <small>LIVE RELIEF</small><canvas id="relief" width="520" height="264"></canvas>
-    <p>Gold marks crates, white marks spawn and cyan marks the beacon. Trees appear on low land only. Slots stay in this browser.</p>
+    <p>Gold marks crates, white marks spawn and cyan marks the beacon. Trees appear on low land only. Drafts stay in this browser. Save to disk writes the three project PNGs.</p>
     </aside></section>
-  </main>`
+  </main>`)
   const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
   const map=$<HTMLCanvasElement>('map'), ctx=map.getContext('2d')!
   const relief=$<HTMLCanvasElement>('relief').getContext('2d')!
   const select=$<HTMLSelectElement>('slot'), file=$<HTMLInputElement>('file')
   const note=(text:string)=>$('note').textContent=text
-  let world=await readWorld(slot), layer=0, ink=1, dirty=false, radius=0, busy=false
+  const initial=draft(slot)
+  let world=initial||await readWorld(slot), layer=0, ink=1, dirty=!!initial, radius=0, busy=false
+  let frame=0,volatile=false
+  function showWorld(){
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;preview(world)})
+  }
+  function changed(){
+    dirty=true
+    volatile=!keepDraft(slot,world)
+    note(volatile?'Draft in memory only. Browser storage unavailable.':'World '+slot+' · Draft saved locally')
+    showWorld()
+    draw()
+  }
   const undo:World[]=[], redo:World[]=[]
   function options(){
     select.replaceChildren()
-    for(let i=1;i<=3;i++) select.add(new Option('World '+i+(localStorage.getItem(key(i))?' · Saved':' · Starter'),String(i)))
+    for(let i=1;i<=3;i++) select.add(new Option('World '+i,String(i)))
     select.value=String(slot)
   }
   options()
@@ -90,7 +102,7 @@ export async function edit(slot:number){
     }
     $<HTMLButtonElement>('undo').disabled=!undo.length
     $<HTMLButtonElement>('redo').disabled=!redo.length
-    $('save').textContent=dirty?'Save slot •':'Save slot'
+    $('save').textContent=dirty?'Save to disk •':'Save to disk'
   }
   function checkpoint(){
     undo.push(world.map(a=>a.slice()))
@@ -101,7 +113,7 @@ export async function edit(slot:number){
   }
   function historyStep(from:World[],to:World[]){
     if(!from.length||busy)return
-    to.push(world);world=from.pop()!;dirty=true;note('Unsaved changes');draw()
+    to.push(world);world=from.pop()!;changed()
   }
   $('undo').onclick=()=>historyStep(undo,redo)
   $('redo').onclick=()=>historyStep(redo,undo)
@@ -124,7 +136,7 @@ export async function edit(slot:number){
       for(let i=u-radius;i<=u+radius;i++)for(let j=v-radius;j<=v+radius;j++)
         if(inside(i)&&inside(j))world[layer][j*side+i]=ink
     }
-    last=[x,y];draw()
+    last=[x,y];changed()
   }
   map.oncontextmenu=e=>e.preventDefault()
   map.onpointerdown=e=>{
@@ -135,15 +147,15 @@ export async function edit(slot:number){
   }
   map.onpointermove=stroke
   map.onlostpointercapture=()=>{last=null}
-  const leave=()=>!busy&&(!dirty||confirm('Discard unsaved changes to World '+slot+'?'))
   select.onchange=async()=>{
     const next=Number(select.value)
-    if(!leave()){select.value=String(slot);return}
+    if(busy){select.value=String(slot);return}
     busy=true
     try{
-      world=await readWorld(next);slot=next;dirty=false;undo.length=redo.length=0
+      const saved=draft(next)
+      world=saved||await readWorld(next);slot=next;dirty=!!saved;undo.length=redo.length=0
       history.replaceState(null, "", "?edit&world="+slot)
-      note('Loaded World '+slot);draw()
+      note('World '+slot+(dirty?' · Draft restored':' · Loaded from disk'));showWorld();draw()
     }catch(e){note(String(e))}finally{busy=false;options()}
   }
   $('import').onclick=()=>file.click()
@@ -154,24 +166,34 @@ export async function edit(slot:number){
     busy=true
     try{
       const data=await pixels(url,layer,$<HTMLInputElement>('match').checked)
-      checkpoint();world[layer]=data;draw();note('Imported '+names[layer]+'. Save to replace this layer in World '+slot+'.')
+      checkpoint();world[layer]=data;changed()
     }catch(e){note(String(e))}finally{busy=false;URL.revokeObjectURL(url);file.value=''}
   }
   $('export').onclick=()=>{
     const link=document.createElement('a')
     link.href=png(layer,world[layer]);link.download='world-'+slot+'-'+names[layer]+'.png';link.click()
   }
-  function save(){
+  async function save(){
     if(busy)return false
     
     try{
-      localStorage.setItem(key(slot),JSON.stringify(world.map((a,i)=>png(i,a))))
-      dirty=false;options();draw();note('World '+slot+' saved in this browser.' + (world[1].filter(Boolean).length>256?' Dense foliage is thinned to 256 trees during play.':''));return true
-    }catch(e){note('Save failed. '+String(e));return false}
+      busy=true;note('Saving World '+slot+'…')
+      await saveWorld(slot,world)
+      forgetDraft(slot);volatile=false;dirty=false;options();draw();note('World '+slot+' saved to project files.' + (world[1].filter(Boolean).length>256?' Dense foliage is thinned to 256 trees during play.':''));return true
+    }catch(e){note('Save failed. '+String(e));return false}finally{busy=false}
   }
   $('save').onclick=save
-  $('play').onclick=()=>{if(save())location.search='?world='+slot}
-  $('exit').onclick=()=>{if(leave()){dirty=false;location.search=''}}
-  window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
-  palette();draw();note('Import a 65 × 65 palette PNG or paint directly.')
+  $('play').onclick=()=>{if(!busy)close()}
+  $('exit').onclick=close
+  $('revert').onclick=async()=>{
+    if(busy || (dirty&&!confirm('Discard this draft and reload World '+slot+' from disk?')))return
+    busy=true
+    try{
+      world=await readWorld(slot)
+      forgetDraft(slot);dirty=false;volatile=false;undo.length=redo.length=0
+      showWorld();draw();note('World '+slot+' · Loaded from disk')
+    }catch(e){note(String(e))}finally{busy=false}
+  }
+  window.onbeforeunload=e=>{if(volatile){e.preventDefault();e.returnValue=true}}
+  palette();draw();showWorld();note('World '+slot+(dirty?' · Draft restored':' · Loaded from disk'))
 }

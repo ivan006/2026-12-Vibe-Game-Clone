@@ -1,4 +1,4 @@
-#editLink{position:fixed;right:18px;bottom:18px;background:#102d40;color:white;text-decoration:none;border-radius:10px;padding:9px 14px;font-size:13px}
+#editLink{position:fixed;right:60px;bottom:18px;background:#102d40;color:white;text-decoration:none;border-radius:10px;padding:9px 14px;font-size:13px}
 #studio{height:100dvh;overflow:auto;background:radial-gradient(ellipse at 30% 20%,#20485a,#0a1a2b);color:#eef7f6;font:500 14px 'Segoe UI',sans-serif}
 #studio nav,#studio .bar,#studio .row,#layers,#studio label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #studio nav{padding:12px 3vw;background:#0c2132;border-bottom:1px solid #365667}
@@ -12,9 +12,9 @@
 #studio button:disabled{opacity:.45}
 #studio #play{background:#ffda65;color:#102d40}
 #studio button[aria-pressed=true],#studio #save{background:#60dfc9;color:#0b2637}
-#studio section{display:grid;grid-template-columns:minmax(0,1fr) 337px;gap:24px;max-width:1190px;margin:auto;padding:18px 3vw}
-#studio article{align-self:start;width:min(100%,max(320px,100dvh - 190px));justify-self:center}
-#studio aside{background:#10293b;border:1px solid #36586a;border-radius:18px;padding:17px}
+#studio section{padding:10px 14px}
+#studio article{margin:auto;width:min(100%,46dvh)}
+#studio aside{padding:0 0 10px}
 #studio canvas{width:100%;height:auto;border-radius:8px}
 #studio #map{cursor:crosshair;image-rendering:pixelated;touch-action:none;box-shadow:0 8px 25px #00131f55}
 #studio .bar{min-height:44px;justify-content:space-between}
@@ -26,4 +26,36 @@
 #studio small,#studio .row{margin-bottom:9px}
 #studio #note{color:#ffdf89;min-height:34px}
 #studio #relief{background:#0b2030}
-@media(max-width:790px){#studio section{grid-template-columns:1fr}#studio nav strong{width:100%}#studio article{width:100%}}
+
+body.editing #game {width:calc(200vw / 3)}
+body.editing :is(#help,#editLink,#framing,#zone,footer){display:none}
+body.editing :is(#action,#win){left:calc(100vw / 3)}
+#studio{position:fixed;inset:0 0 0 auto;width:calc(100vw / 3);z-index:15;box-shadow:-5px 0 20px #081d303d;overscroll-behavior:contain;container-type:inline-size}
+#studio nav{position:sticky;top:0;z-index:2;padding:9px 14px;gap:5px}
+#studio nav strong{font:800 17px 'Segoe UI'}
+#studio #exit{font-size:22px;line-height:22px;padding:0 6px;background:none;border:none}
+#studio .actions,#layers{display:flex;gap:5px;flex-wrap:wrap;width:100%}
+#studio button,#studio select{font-size:12px;padding:6px 8px;min-width:0}
+#studio .actions>*,#layers button{flex:auto}
+#studio .bar{min-height:34px;font-size:12px;gap:5px}
+#studio .bar span{font-size:11px}
+#studio #swatches{grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0}
+#studio #swatches button{padding:5px;font-size:12px}
+#studio #swatches button:before{margin-right:4px;width:12px;height:12px}
+#studio #radius{min-width:0;flex:1}
+#studio #note{margin:6px 0}
+@container (max-width:350px){
+ #studio section,#studio nav{padding:7px}
+ #studio #swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #studio select{width:100%}
+ #studio .bar span:last-child{display:none}
+}
+@container (max-width:205px){
+ #studio #swatches{grid-template-columns:1fr}
+ #studio nav{position:static}
+}
+
+#studio,#studio p,#studio span,#studio strong,#studio label,#studio small,#studio output{user-select:text;-webkit-user-select:text}
+#studio button,#studio canvas{user-select:none}
+#studio #note{width:100%;min-height:0;margin:2px 0;overflow-wrap:anywhere;cursor:text}
+body.editing :is(#action,#win,header){display:none!important}

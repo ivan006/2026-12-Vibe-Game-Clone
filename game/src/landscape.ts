@@ -2,8 +2,13 @@ import { surface, disc } from './render'
 import { heights, N, side, triangles, sample, LIMIT } from './terrain'
 import { land, stone, striped, cap } from './textures'
 
+const meshes: ReturnType<typeof surface>[] = []
 export function buildLandscape() {
   disc('28bace', 0, -0.32, 0, 180, 0.2, 180)
+  refreshLandscape()
+}
+export function refreshLandscape(){
+  for(const mesh of meshes.splice(0)) mesh.dispose()
   const batches = [land, stone, striped, cap].map(material => ({
     material, v: [] as number[], u: [] as number[], i: [] as number[],
   }))
@@ -24,6 +29,6 @@ export function buildLandscape() {
     }
   }
   batches.forEach(({v,u,i,material},n) => {
-    if (i.length) surface(['meadow','cliffs','rail bluffs','caps'][n],v,u,i,material)
+    if (i.length) meshes.push(surface(['meadow','cliffs','rail bluffs','caps'][n],v,u,i,material))
   })
 }

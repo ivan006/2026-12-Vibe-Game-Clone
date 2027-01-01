@@ -78,3 +78,10 @@ export function updatePrompt() {
 
 export { interact, held, score, base }
 
+
+export function alignMission(){
+  for(const node of [base,...crates]){
+    if(node!==held) node.position.y=ground(node.position.x,node.position.z)
+  }
+  if(held)held.position.y=p.y+2.5*player.scaling.y
+}

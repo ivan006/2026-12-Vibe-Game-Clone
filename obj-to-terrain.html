@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain lab · OBJ to PNG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e27;color:#eef3ed;font:15px/1.5 "Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:4vh 4vw}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:clamp(24px,4vw,38px);letter-spacing:-1.4px;margin:4px 0 20px}small{color:#7de3c9;letter-spacing:2px;font-weight:700}
+section{align-items:start;gap:28px}aside{width:340px}article{flex:1;min-width:0}
+button,select,input{font:inherit;color:inherit;background:#223b49;border:1px solid #45616e;border-radius:8px;padding:8px;width:100%}
+button{cursor:pointer;background:#86e2be;color:#0b2b2c;font-weight:700;padding:12px}button:disabled{opacity:.4;cursor:auto}
+label{display:block;margin:12px 0;font-weight:600}select,input{display:block;margin-top:4px;font-weight:400}
+#drop{border:1px dashed #72cfba;padding:18px;border-radius:12px;text-align:center;cursor:pointer;background:#19303b;margin-top:0;overflow-wrap:anywhere}
+#drop:hover,.over #drop{background:#27554e}canvas{width:100%;display:block;image-rendering:pixelated;background:#182e38}
+figure{margin:0;background:#192f3b;padding:12px;border-radius:14px}figcaption{padding:10px 0 0;font:13px monospace}
+p{color:#b7cbd1;margin:10px 0;font-size:14px}#status{color:#ffda83;overflow-wrap:anywhere}#legend{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:14px 0}
+#legend label{margin:0;background:#1c3440;border-radius:6px;padding:5px;font-size:12px}i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.row>*{flex:1}#legend input{padding:4px;font-size:13px}input[type=checkbox]{display:inline;width:auto} [hidden]{display:none!important}
+@media(max-width:740px){section{display:block}aside{width:auto}article{margin-top:20px}}
+</style>
+<main>
+<small>TERRAIN LAB &nbsp; / &nbsp; OFFLINE</small>
+<h1>OBJ to terrain PNG</h1>
+<section><aside>
+<label id="drop" for="file" tabindex="0">Drop an OBJ here or browse</label><input hidden type="file" id="file" accept=".obj">
+<label>Map bounds<select id="bounds"><option value="fit">Fit square to model</option><option value="grid">Centre grid on world origin</option><option value="stretch">Stretch to fill</option></select></label>
+<label id="spacingRow" hidden>OBJ units per pixel<input id="spacing" type="number" min="0.000001" step="any" value="1"></label>
+<label>Elevation mapping<select id="mode"><option value="rank">Match distinct heights in order</option><option value="direct">Nearest game height</option><option value="linear">Scale range to all nine levels</option><option value="custom">Custom source heights</option></select></label>
+<label>Uncovered pixels<select id="fill"></select></label>
+<div class="row"><label><input type="checkbox" id="flip"> Flip vertically</label><label><input type="checkbox" id="mirror"> Mirror X</label></div>
+<button id="save" disabled>Download terrain PNG</button>
+<p id="status" role="status">Choose an original Y-up mesh or point grid. Files stay on your computer.</p>
+<p>Each vertex maps to X and Z, with positive Z at the top. Faces fill between samples. The highest surface wins where geometry overlaps.</p>
+</aside>
+<article><figure><canvas width="65" height="65" id="map"></canvas><figcaption class="row"><span>65 × 65 · PNG</span><span id="coord">Hover to inspect</span></figcaption></figure>
+<div id="legend"></div><p id="info">Nine opaque colours compatible with the terrain layer. Import the PNG with colour matching off.</p>
+</article></section></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const palette=['2088cc','287040','50ae46','a4df56','ffda42','ff922b','965738','aaaabb','ffffff']
+const names=['Water','Plain','Rise','Bank','Hill','Plateau','Rock','Ridge','Peak']
+const levels=[-0.65,0,0.2,0.4,0.6,0.8,1.8,2.4,3]
+const canvas=$('map'),ctx=canvas.getContext('2d',{alpha:false})
+let model,filename,grid,indices,revision=0
+names.forEach((n,i)=>{
+ $('fill').add(new Option(n,i))
+ const label=document.createElement('label')
+ label.innerHTML='<i style="background:#'+palette[i]+'"></i>'+n+' · '+levels[i]+'<input hidden type="number" step="any" id="y'+i+'" value="'+levels[i]+'">'
+ $('legend').append(label)
+})
+function parse(text){
+ const vertices=[],faces=[],heights=new Set()
+ let left=Infinity,right=-Infinity,near=Infinity,far=-Infinity
+ for(const [line,raw] of text.split(/\r?\n/).entries()){
+   const [op,...args]=raw.split('#')[0].trim().split(/\s+/)
+   if(op==='v'){
+     const [x,y,z]=args.map(Number)
+     if(![x,y,z].every(Number.isFinite))throw Error('Invalid vertex on line '+(line+1))
+     vertices.push([x,y,z]);heights.add(y)
+     left=Math.min(left,x);right=Math.max(right,x);near=Math.min(near,z);far=Math.max(far,z)
+   }else if(op==='f'){
+     const ids=args.map(s=>Number(s.split('/')[0])).map(n=>n<0?vertices.length+n:n-1)
+     if(ids.length<3||ids.some(n=>!Number.isInteger(n)||n<0||n>=vertices.length))throw Error('Invalid face on line '+(line+1))
+     for(let i=1;i+1<ids.length;i++)faces.push([ids[0],ids[i],ids[i+1]])
+   }
+ }
+ if(!vertices.length)throw Error('No OBJ vertices found.')
+ return {vertices,faces,ys:[...heights].sort((a,b)=>a-b),left,right,near,far}
+}
+function raster(m){
+ const mode=$('bounds').value, fixed=mode==='grid', step=$('spacing').valueAsNumber
+ if(fixed&&!(step>0))throw Error('Enter a positive grid spacing.')
+ const w=m.right-m.left,h=m.far-m.near,span=Math.max(w,h)||1
+ const sx=fixed?step:(mode==='stretch'&&w?w:span)/64,sz=fixed?step:(mode==='stretch'&&h?h:span)/64
+ const cx=fixed?0:(m.left+m.right)/2,cz=fixed?0:(m.near+m.far)/2
+ const pts=m.vertices.map(([x,y,z])=>[32+($('mirror').checked?-1:1)*(x-cx)/sx,32+($('flip').checked?1:-1)*(z-cz)/sz,y])
+ const out=new Float64Array(4225).fill(-Infinity)
+ function put(x,z,y){
+   if(x>=0&&z>=0&&x<65&&z<65)out[z*65+x]=Math.max(out[z*65+x],y)
+ }
+ for(const [x,z,y] of pts)put(Math.round(x),Math.round(z),y)
+ for(const face of m.faces){
+   const [[x,z,a],[u,v,b],[p,q,c]]=face.map(i=>pts[i])
+   const det=(u-x)*(q-z)-(v-z)*(p-x)
+   if(Math.abs(det)<1e-10)continue
+   for(let j=Math.max(0,Math.floor(Math.min(z,v,q)));j<=Math.min(64,Math.ceil(Math.max(z,v,q)));j++)
+    for(let i=Math.max(0,Math.floor(Math.min(x,u,p)));i<=Math.min(64,Math.ceil(Math.max(x,u,p)));i++){
+      const s=((i-x)*(q-z)-(j-z)*(p-x))/det,t=((j-z)*(u-x)-(i-x)*(v-z))/det
+      if(s>=-1e-7&&t>=-1e-7&&s+t<=1.0000001)put(i,j,a+s*(b-a)+t*(c-a))
+    }
+ }
+ return out
+}
+function nearest(y,list){
+ let best=0
+ for(let i=1;i<list.length;i++)if(Math.abs(list[i]-y)<Math.abs(list[best]-y))best=i
+ return best
+}
+function render(){
+ $('save').disabled=true
+ $('spacingRow').hidden=$('bounds').value!=='grid'
+ const mode=$('mode').value
+ for(let i=0;i<9;i++)$('y'+i).hidden=mode!=='custom'
+ if(!model)return
+ try{
+  const {ys,vertices,faces}=model,lo=ys[0],hi=ys.at(-1)
+  const custom=levels.map((v,i)=>$('y'+i).valueAsNumber)
+  if(mode==='custom'&&custom.some((v,i)=>!Number.isFinite(v)||(i&&v<=custom[i-1])))throw Error('Enter nine increasing source heights below the preview.')
+  const ranked=mode==='rank'&&ys.length===9
+  const linear=mode==='linear'||(mode==='rank'&&!ranked&&ys.length>1)
+  grid=raster(model)
+  const count=grid.filter(Number.isFinite).length
+  if(!count)throw Error('No samples in bounds. Adjust the grid spacing.')
+  indices=Uint8Array.from(grid,y=>{
+    if(!Number.isFinite(y))return Number($('fill').value)
+    if(ranked)return nearest(y,ys)
+    if(linear&&hi>lo)return Math.min(8,Math.max(0,Math.round(8*(y-lo)/(hi-lo))))
+    return nearest(y,mode==='custom'?custom:levels)
+  })
+  indices.forEach((v,k)=>{ctx.fillStyle='#'+palette[v];ctx.fillRect(k%65,Math.floor(k/65),1,1)})
+  $('status').textContent=vertices.length+' vertices · '+faces.length+' triangles · '+ys.length+' elevations. '+(4225-count)+' uncovered pixels filled with '+names[Number($('fill').value)].toLowerCase()+'.'
+  $('info').textContent='Source Y '+lo+' to '+hi+'. '+(ranked?'Nine distinct heights mapped in ascending order.':linear&&hi>lo?'Range scaled from water to peak.':mode==='custom'?'Nearest custom source height.':'Nearest game height.')+' Import into Terrain with colour matching off.'
+  $('save').disabled=false
+ }catch(e){$('status').textContent=e.message}
+}
+async function openFile(file){
+ if(!file)return
+ const rev=++revision
+ model=null;grid=null;ctx.clearRect(0,0,65,65);$('save').disabled=true
+ try{
+   const text=await file.text()
+   if(rev!==revision)return
+   model=parse(text);filename=file.name.replace(/\.obj$/i,'')
+   $('drop').textContent=file.name+' · Change file'
+   const ys=model.ys
+   $('mode').value=ys.length===9?'rank':ys.every(y=>y>=levels[0]&&y<=3)?'direct':'linear'
+   levels.forEach((v,i)=>$('y'+i).value=ys.length===9?ys[i]:ys.length>1?ys[0]+i*(ys.at(-1)-ys[0])/8:v)
+   render()
+ }catch(e){$('status').textContent=e.message}
+}
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
+$('drop').onkeydown=e=>{if(e.key==='Enter')$('file').click()}
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('over')}
+document.ondragleave=()=>document.body.classList.remove('over')
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');openFile(e.dataTransfer.files[0])}
+document.oninput=e=>{if(e.target!==$('file'))render()}
+canvas.onpointermove=e=>{
+ if(!grid||$('save').disabled)return
+ const r=canvas.getBoundingClientRect(),x=Math.floor(65*(e.clientX-r.left)/r.width),z=Math.floor(65*(e.clientY-r.top)/r.height),k=z*65+x
+ $('coord').textContent=x+', '+z+' · '+(Number.isFinite(grid[k])?+grid[k].toFixed(3):'gap')+' → '+names[indices[k]]
+}
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.download=filename+'-terrain.png';a.href=canvas.toDataURL('image/png');a.click()
+}
+</script></html>
+

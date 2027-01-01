@@ -14,6 +14,11 @@ const tiers = [
 ]
 const pond = [-1, 10, 2, 2.5, 1]
 
+let redraw:()=>void
+export function refreshLand(){
+  redraw()
+  ;(land.diffuseTexture as import('@babylonjs/core/Materials/Textures/dynamicTexture').DynamicTexture).update(true)
+}
 const land = paint('meadow tiles', 1024, (g) => {
   const px = (x: number) => 512 + 32 * x,
     pz = (z: number) => 512 - 32 * z
@@ -136,18 +141,6 @@ const land = paint('meadow tiles', 1024, (g) => {
       }
     }
   }
-  cover.forEach((v,k)=>{
-    if(!v)return
-    g.fillStyle = v===2 ? amber : v===4 ? slate : colors[2][v]
-    g.fillRect(k%65*16-8,Math.floor(k/65)*16-8,16,16)
-  })
-  for (const [x, z, r] of trees) {
-    const shadow = g.createRadialGradient(px(x), pz(z), 0, px(x), pz(z), r * 36)
-    shadow.addColorStop(0, '#073c22a8')
-    shadow.addColorStop(1, '#073c2200')
-    g.fillStyle = shadow
-    g.fillRect(px(x) - 60, pz(z) - 60, 120, 120)
-  }
   for (let j = 0; j < 90; j++) {
     const x = px(rnd() * 24 - 12),
       z = pz(rnd() * 24 - 12)
@@ -155,6 +148,23 @@ const land = paint('meadow tiles', 1024, (g) => {
     g.fillRect(x, z, 3, 4)
     g.fillRect(x + 4, z - 2, 2, 5)
   }
+  const meadow=g.getImageData(0,0,1024,1024)
+  redraw=()=>{
+    g.putImageData(meadow,0,0)
+    cover.forEach((v,k)=>{
+      if(!v)return
+      g.fillStyle = v===2 ? amber : v===4 ? slate : colors[2][v]
+      g.fillRect(k%65*16-8,Math.floor(k/65)*16-8,16,16)
+    })
+    for (const [x, z, r] of trees) {
+      const shadow = g.createRadialGradient(px(x), pz(z), 0, px(x), pz(z), r * 36)
+      shadow.addColorStop(0, '#073c22a8')
+      shadow.addColorStop(1, '#073c2200')
+      g.fillStyle = shadow
+      g.fillRect(px(x) - 60, pz(z) - 60, 120, 120)
+    }
+  }
+  redraw()
 })
 // Single UV strip per side. Rock, grass fringe and rail motif share one bitmap.
 function rockPaint(rail: boolean) {

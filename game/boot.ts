@@ -1,18 +1,60 @@
-import { applyWorld, readWorld } from './src/world'
+import { applyWorld, readWorld, migrateWorlds, draft } from './src/world'
 
 async function start(){
   const query = new URLSearchParams(location.search)
   const slot = [1,2,3].find(i=>String(i)===query.get('world')) || 0
-  if(query.has('edit')){
-    const {edit} = await import('./src/editor')
-    return edit(slot||1)
-  }
   const link = document.createElement('a')
   link.id='editLink'
   link.href='?edit&world='+(slot||1)
   link.textContent=slot?'Edit World '+slot:'World editor'
   document.body.append(link)
-  applyWorld(await readWorld(slot),!!slot)
-  await import('./main')
+  await migrateWorlds()
+  const active=slot && query.has('draft') ? draft(slot) : undefined
+  applyWorld(active || await readWorld(slot),!!slot)
+  const {preview}=await import('./main')
+  const gameURL = new URL(location.href)
+  gameURL.searchParams.delete('edit')
+  let editing = false
+  function close(){
+    document.getElementById('studio')?.setAttribute('hidden','')
+    document.body.classList.remove('editing')
+    const selected=document.querySelector<HTMLSelectElement>('#slot')?.value
+    if(selected){
+      gameURL.searchParams.set('world',selected)
+      gameURL.searchParams.set('draft','1')
+      link.textContent='Edit World '+selected
+      link.href='?edit&world='+selected
+    }
+    history.replaceState(null,'',gameURL)
+    editing=false
+    window.dispatchEvent(new Event('resize'))
+    link.focus()
+  }
+  async function open(){
+    if(editing)return
+    editing=true
+    window.dispatchEvent(new Event('blur'))
+    document.body.classList.add('editing')
+    window.dispatchEvent(new Event('resize'))
+    try {
+      const panel=document.getElementById('studio')
+      if(panel) panel.hidden=false
+      else await (await import('./src/editor')).edit(slot||1,close,preview)
+      const current=document.querySelector<HTMLSelectElement>('#slot')!
+      history.replaceState(null,'','?edit&world='+current.value)
+      document.getElementById('exit')?.focus({preventScroll:true})
+    } catch(error){
+      document.getElementById('studio')?.remove()
+      close()
+      alert(String(error))
+    }
+  }
+  link.onclick=e=>{e.preventDefault();void open()}
+  window.addEventListener('keydown',e=>{
+    if(!editing)return
+    e.stopImmediatePropagation()
+    if(e.key==='Escape')close()
+  },true)
+  if(query.has('edit'))await open()
 }
 start().catch(e=>{document.body.innerText='Unable to open world. '+String(e)})
