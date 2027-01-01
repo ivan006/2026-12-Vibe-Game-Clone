@@ -87,6 +87,10 @@
         <label for="highColor">High</label>
         <input id="highColor" type="color" value="#f59e0b" />
       </div>
+      <div class="row">
+        <label for="wireframeToggle">Wireframe</label>
+        <input id="wireframeToggle" type="checkbox" />
+      </div>
       <div id="status">Select an .obj file to display.</div>
     </div>
 
@@ -107,6 +111,8 @@
       );
       camera.attachControl(canvas, true);
       camera.wheelDeltaPercentage = 0.01;
+      camera.minZ = 0.01;
+      camera.maxZ = 100000;
 
       const hemi = new BABYLON.HemisphericLight(
         "hemi",
@@ -114,7 +120,7 @@
         scene,
       );
       hemi.intensity = 1.2;
-      hemi.groundColor = new BABYLON.Color3(0.55, 0.55, 0.6); // Brightens undersides & shadowed areas
+      hemi.groundColor = new BABYLON.Color3(0.55, 0.55, 0.6);
 
       const sun = new BABYLON.DirectionalLight(
         "sun",
@@ -136,8 +142,7 @@
       heightMat.diffuseTexture = rampTex;
       heightMat.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
       heightMat.backFaceCulling = false;
-      heightMat.twoSidedLighting = true; // Lights both sides regardless of normal direction
-      heightMat.wireframe = true;
+      heightMat.twoSidedLighting = true;
 
       function updateRampTexture() {
         const ctx = rampTex.getContext();
@@ -196,7 +201,7 @@
             }
 
             for (let j = 1; j < faceIdx.length - 1; j++) {
-              indices.push(faceIdx[0], faceIdx[j], faceIdx[j + 1]);
+              indices.push(faceIdx[0], faceIdx[j + 1], faceIdx[j]);
             }
           }
         }
@@ -273,11 +278,10 @@
         const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1);
         camera.setTarget(center);
         camera.radius = extent * 1.8;
-        camera.lowerRadiusLimit = extent * 0.1;
-        camera.upperRadiusLimit = extent * 20;
-
         camera.minZ = Math.max(0.01, extent * 0.001);
         camera.maxZ = extent * 20;
+        camera.lowerRadiusLimit = extent * 0.1;
+        camera.upperRadiusLimit = extent * 20;
 
         statusEl.textContent = `${fileName}: ${vertCount.toLocaleString()} verts, ${triCount.toLocaleString()} tris (H: ${minY.toFixed(2)} to ${maxY.toFixed(2)})`;
       }
@@ -295,6 +299,12 @@
       document.getElementById("upAxis").addEventListener("change", () => {
         if (lastText) buildMeshFromObj(lastText, lastName);
       });
+
+      document
+        .getElementById("wireframeToggle")
+        .addEventListener("change", (e) => {
+          heightMat.wireframe = e.target.checked;
+        });
 
       for (const id of ["lowColor", "midColor", "highColor"]) {
         document
