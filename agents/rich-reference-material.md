@@ -24,19 +24,19 @@ Compare screenshots before and after short inputs. Check scale, framing, routes 
 
 **Rotate the gameplay camera with Select (Backspace).** Start (Enter) pauses the game. If Redux itself is paused, keyboard input needs emulation running. From the paused bridge, use `node redux.mjs press SELECT 6` followed by `node redux.mjs step 54` to allow time for the view to settle. These commands advance gameplay and leave Redux paused. Release between taps. Run `node select-study.mjs --cycle` to repeat the test and restore the starting snapshot.
 
-| Keyboard | PS1 | Default gameplay action |
-|---|---|---|
-| Arrows | D-pad | Move or steer |
-| Z | Square | Attack or pick up and throw a crate |
-| S | Triangle | Switch controlled buddy |
-| D | Circle | Walk, open a crate, enter or exit a vehicle, unload a crate |
-| X | Cross | Jump, drive forward or keep a plane aloft |
-| Q | L1 | Assign buddies while using binoculars |
-| A | L2 | Give building orders |
-| R | R1 | Strafe. With direction input, turn a tank turret or roll a plane |
-| F | R2 | Use binoculars for squad commands |
-| Backspace | Select | Rotate the camera |
-| Enter | Start | Pause menu |
+| Keyboard  | PS1      | Default gameplay action                                          |
+| --------- | -------- | ---------------------------------------------------------------- |
+| Arrows    | D-pad    | Move or steer                                                    |
+| Z         | Square   | Attack or pick up and throw a crate                              |
+| S         | Triangle | Switch controlled buddy                                          |
+| D         | Circle   | Walk, open a crate, enter or exit a vehicle, unload a crate      |
+| X         | Cross    | Jump, drive forward or keep a plane aloft                        |
+| Q         | L1       | Assign buddies while using binoculars                            |
+| A         | L2       | Give building orders                                             |
+| R         | R1       | Strafe. With direction input, turn a tank turret or roll a plane |
+| F         | R2       | Use binoculars for squad commands                                |
+| Backspace | Select   | Rotate the camera                                                |
+| Enter     | Start    | Pause menu                                                       |
 
 Source — [JDStuart, Team Buddies guide, Controls](https://gamefaqs.gamespot.com/ps/374591-team-buddies/faqs/14291). Keys reflect Ivan’s Redux pad mapping. W and T are mapped to L3 and R3, with no gameplay action verified.
 
@@ -105,7 +105,6 @@ Step and press accept 1–600 VSyncs and leave Redux paused. A VSync can repeat 
 
 Keep local settings, captures, emulator binaries, BIOS, game images and saves out of Git.
 
-
 ## Passive diagnostics first
 
 Run `node trace.mjs 120` while Redux is running. The Lua probe records up to 600 consecutive VSync samples with no screenshots, controller changes or pauses. The JSON in sessions/ includes PC, 34 register values, guest FPS when supported and last-frame GPU write statistics when available. Passive traces leave GPU logging unchanged. Missing stats are null. Sampling at VSync can repeatedly catch the same interrupt routine. Neither a repeated PC nor zero guest FPS proves a hang.
@@ -121,8 +120,6 @@ Run `npm.cmd test` offline.
 ## Local files
 
 Run commands from the repository’s `game-bridge` folder. Offline test fixtures go to `temp/`. Screenshots, traces and observation reports go to `sessions/`. Both folders are ignored by Git. Keep any sessions you want to analyse later. The launcher still deploys its Lua runtime copy next to the external emulator.
-
-
 
 ## GPU diagnostics
 
@@ -171,13 +168,13 @@ Redux HTTP defaults to 127.0.0.1:8080. Override the port with `REDUX_PORT`. Time
 
 ## Five-stage observation workflow
 
-| Stage | Responsibility | Where |
-|---|---|---|
-| 1. Runtime variables | Redux exposes GTE registers, RAM and GPU packet words. | [Projection probe](projection-probe.lua) and HTTP |
-| 2. Observation type map | Select relevant signals for [terrain](../observation-type-maps/terrain.mjs), [projection](../observation-type-maps/projection.mjs) or [motion](../observation-type-maps/motion.mjs). | [Collector](../observation-type-maps/collect.mjs) |
-| 3. Observation data | Keep selected raw values and their type for offline reuse. Keep legacy captures, trial scripts and screenshots local too. | Git-ignored `observation-data/<id>/` |
-| 4. Observation interpretation map | Decode measured positions, test patterns and generate marker geometry. | [Interpreter](../observation-interpretation-maps/observe.mjs) |
-| 5. Observation | A timestamped OBJ with coloured cubes at measured centres. | `observations/`. A scene combines several observation OBJs. |
+| Stage                             | Responsibility                                                                                                                                                                       | Where                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| 1. Runtime variables              | Redux exposes GTE registers, RAM and GPU packet words.                                                                                                                               | [Projection probe](projection-probe.lua) and HTTP             |
+| 2. Observation type map           | Select relevant signals for [terrain](../observation-type-maps/terrain.mjs), [projection](../observation-type-maps/projection.mjs) or [motion](../observation-type-maps/motion.mjs). | [Collector](../observation-type-maps/collect.mjs)             |
+| 3. Observation data               | Keep selected raw values and their type for offline reuse. Keep legacy captures, trial scripts and screenshots local too.                                                            | Git-ignored `observation-data/<id>/`                          |
+| 4. Observation interpretation map | Decode measured positions, test patterns and generate marker geometry.                                                                                                               | [Interpreter](../observation-interpretation-maps/observe.mjs) |
+| 5. Observation                    | A timestamped OBJ with coloured cubes at measured centres.                                                                                                                           | `observations/`. A scene combines several observation OBJs.   |
 
 An observation is the final OBJ. Raw data belongs in stage 3. Keep guesses out of geometry. Keep original game assets separate. Ivan handles staging and commits.
 
