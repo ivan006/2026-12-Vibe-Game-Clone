@@ -1,98 +1,82 @@
-// Each triangle has one grade, shared by the renderer and movement.
-const LIMIT = 0.68,
-  N = 64,
-  side = N + 1
-const clamp = (v: number) => Math.max(0, Math.min(1, v))
-// Distances to straight sides and clipped corners, in world units.
-// Each tier is a level cap surrounded by a uniform-width shallow apron.
-const tiers = [
-  // center x,z, half-width/depth of top, corner cut, apron width, rise
-  [-5.75, 5.75, 3.25, 2.75, 1.25, 1.5, 0.48],
-  [-6, 6, 1.6, 1.25, 0.64, 1, 0.32],
-  [5.55, 5.9, 3.15, 3.15, 1.6, 2, 0.79],
-  [5.2, 5.3, 1.55, 1.1, 0.7, 1.15, 0.41],
-  [-7, -4, 3, 1.75, 1, 1.5, 0.48],
-  [6, -5, 2.75, 1.75, 1, 1.5, 0.45],
-  [0, -9.75, 2, 1, 0.65, 1, 0.32],
+// Bellwater Reach. Stamp a plan in X/Z, then lift each site by its level.
+export const N = 64, side = N + 1, LIMIT = 0.68
+const levels = [-0.65, 0, 0.2, 0.4, 0.6, 0.8, 1.8, 2.4, 3]
+const plan = new Uint8Array(side * side)
+// Centre, half extents, clipped corner, number of half-cell steps up.
+export const tiers = [
+  [-6, 6, 2, 1.5, 1, 4], // lighthouse headland
+  [4, 8, 2, 1.5, 1, 3], // high orchard
+  [8, 0, 3.5, 1.5, 1, 2],
+  [-6, -1, 2, 2, 1, 2],
+  [-3, -9, 4, 1, 1, 3],
+  [8, -8, 1.5, 2, 1, 2],
 ]
-function edge(x: number, z: number, t: number[]) {
-  const a = Math.abs(x - t[0]),
-    b = Math.abs(z - t[1])
-  return Math.max(a - t[2], b - t[3], (a + b - t[2] - t[3] + t[4]) * Math.SQRT1_2)
-}
-// Flat-topped octagons. The last value selects the painted lower border.
-const crags = [
-  [-11.6, 4.9, 1.55, 2.45, 1.1, 1.45, 2.45, 1],
-  [-9.7, 8.5, 1.45, 1.4, 0.85, 1.35, 2.12, 0],
-  [-5.9, 11.8, 2.3, 1.45, 1, 1.5, 2.72, 0],
-  [-3.35, 11.25, 1.05, 1.1, 0.65, 1.1, 1.68, 0],
-  [5.9, 12.05, 1.95, 1.3, 0.84, 1.45, 2.15, 1],
-  [10.9, 7.25, 1.55, 2.25, 1, 1.3, 2.8, 0],
-  [11.7, 3.5, 1.25, 1.25, 0.85, 1.1, 1.88, 0],
-  [11.4, -3.9, 1.45, 1.65, 0.9, 1.15, 2.05, 1],
-  [-11.85, -3.5, 1.25, 1.95, 0.9, 1.35, 2.45, 0],
-  [-7.2, -9.75, 1.65, 1.3, 0.85, 1.2, 1.8, 0],
-  [6.2, -10.65, 2.1, 1.15, 0.8, 1.35, 2.2, 0],
+const ridges = [
+  [-11, 6, 1, 4, 1, 7], [-9, 10, 2, 1, 1, 8],
+  [-4, 12, 2, 1, 1, 6], [7, 11, 3, 1, 1, 7],
+  [10, 8, 1, 2, 1, 8], [12, 5, 1, 1, 1, 6],
+  [-11, -5, 1, 3, 1, 7], [-9, -8, 1.5, 1, 1, 6],
+  [2, -12, 3, 1, 1, 6], [5, -11, 1, 1, 1, 7],
+  [6, 4.5, 1.5, 0.5, 0.5, 6],
 ]
-function coast(x: number, z: number) {
-  return Math.max(Math.abs(x), Math.abs(z), (Math.abs(x) + Math.abs(z) - 5.2) * 0.7071)
+export const pond = [-1, 10, 2, 2.5, 1]
+function distance(x: number, z: number, [cx, cz, w, d, cut]: number[]) {
+  const dx = Math.abs(x - cx) - w, dz = Math.abs(z - cz) - d
+  return Math.max(dx, dz, (dx + dz + cut) / 2)
 }
-const pond = [1.12, 11.86, 2.46, 1.56, 0.9]
-function hill(x: number, z: number) {
-  const r = coast(x, z)
-  let y = 0
-  for (const t of tiers) y += t[6] * clamp(1 - edge(x, z, t) / t[5])
-  return y * (1 - clamp((r - 14.5) / 1.15)) - 1.5 * clamp((r - 14.65) / 0.9)
-}
-const heights = Array.from({ length: side * side }, (_, k) =>
-  hill((k % side) / 2 - 16, Math.floor(k / side) / 2 - 16),
-)
-function sample(x: number, z: number) {
-  const X = x * 2 + 32,
-    Z = z * 2 + 32,
-    i = Math.min(63, Math.floor(X)),
-    j = Math.min(63, Math.floor(Z)),
-    k = j * side + i
-  const u = X - i,
-    v = Z - j,
-    a = heights[k],
-    b = heights[k + 1],
-    c = heights[k + side],
-    d = heights[k + side + 1]
-  const lo = u + v <= 1,
-    gx = 2 * (lo ? b - a : d - c),
-    gz = 2 * (lo ? c - a : d - b)
-  return {
-    h: lo ? a + (u * gx + v * gz) / 2 : d + ((u - 1) * gx + (v - 1) * gz) / 2,
-    gx,
-    gz,
-    grade: Math.hypot(gx, gz),
+const island = [0, 0, 14.5, 14, 6]
+const inlet = [14, -5, 4.5, 2, 1.5]
+for (let k = 0; k < plan.length; k++) {
+  const x = (k % side) / 2 - 16, z = Math.floor(k / side) / 2 - 16
+  if (distance(x,z,island) > 0 || distance(x,z,inlet) <= 0 || distance(x,z,pond) <= 0) continue
+  let level = 1
+  for (const t of tiers) {
+    const steps = Math.ceil(2 * Math.max(0, distance(x,z,t)))
+    level = Math.max(level, 1 + t[5] - steps)
   }
+  for (const r of ridges) {
+    const gap = distance(x,z,r)
+    if (gap <= 0.5) level = Math.max(level, gap <= 0 ? r[5] : 5)
+  }
+  plan[k] = level
 }
-function ground(x: number, z: number) {
+export const heights = Array.from(plan, level => levels[level])
+// Prefer the flatter diagonal to keep both directions of cut corners crisp.
+function forward(k: number) {
+  return Math.abs(heights[k] - heights[k+side+1]) < Math.abs(heights[k+1] - heights[k+side])
+}
+export function triangles(k: number) {
+  const b = k+1, c = k+side, d = c+1
+  return forward(k) ? [[k,b,d],[k,d,c]] : [[k,b,c],[b,d,c]]
+}
+export function sample(x: number, z: number) {
+  const X = Math.max(0, Math.min(N, x*2+32)), Z = Math.max(0, Math.min(N, z*2+32))
+  const i = Math.min(N-1, Math.floor(X)), j = Math.min(N-1, Math.floor(Z))
+  const k = j*side+i, u = X-i, v = Z-j
+  const a = heights[k], b = heights[k+1], c = heights[k+side], d = heights[k+side+1]
+  const flip = forward(k)
+  const left = flip ? u <= v : u+v <= 1
+  const gx = 2 * ((flip ? !left : left) ? b-a : d-c)
+  const gz = 2 * (left ? c-a : d-b)
+  const h = flip || left ? a + (u*gx + v*gz)/2 : d + ((u-1)*gx + (v-1)*gz)/2
+  return { h, gx, gz, grade: Math.hypot(gx,gz) }
+}
+export function ground(x: number, z: number) {
   return sample(x, z).h
 }
 const rim = Array.from({ length: 12 }, (_, i) => [
   0.32 * Math.cos((i * Math.PI) / 6),
   0.32 * Math.sin((i * Math.PI) / 6),
 ])
-function passable(x: number, z: number) {
-  if (crags.some((t) => edge(x, z, t) < t[5] + 0.3)) return false
-  if (coast(x, z) > 14.1 || sample(x, z).grade > LIMIT) return false
-  return rim.every(([a, b]) => sample(x + a, z + b).grade <= LIMIT)
+function safe(x: number, z: number) {
+  const s = sample(x,z)
+  return s.h >= 0 && s.h <= 0.801 && s.grade <= LIMIT
 }
-const trees = [
-  [-7.8, 4.8, 0.98],
-  [-3.1, 7.5, 0.84],
-  [-1.8, 8.05, 0.94],
-  [0.25, 9.15, 0.83],
-  [2.82, 5.35, 1.02],
-  [8.45, 1.7, 1.08],
-  [-8.95, -0.55, 0.93],
-  [-6.1, -4.8, 0.86],
-  [7.3, -4.7, 1.12],
-  [-9, -6, 0.87],
-  [9, -7, 0.78],
+export function passable(x: number, z: number) {
+  return safe(x,z) && rim.every(([a,b]) => safe(x+a,z+b))
+}
+export const trees = [
+  [-8,5,0.92], [-4,7,0.84], [-3.5,5,0.8], [0.5,6.5,0.76],
+  [6,8,1.02], [8,2,1.08], [-9,-0.5,0.93], [-6,-2.5,0.86],
+  [7,-7,1.12], [-5,-9,0.87], [9,-9,0.78], [11,0,0.86],
 ]
-
-export { ground, passable, trees, tiers, crags, pond, heights, N, side, sample, LIMIT }

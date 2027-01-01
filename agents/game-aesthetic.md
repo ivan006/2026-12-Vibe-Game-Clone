@@ -12,7 +12,7 @@ One capsule body with a painted face, detached gloves and boots. Keep the shadow
 
 ## Walkable hills
 
-Shallow slopes around flat plateaus. Use straight edges, 45° corner cuts and smaller tiers on top.
+Bellwater Reach stamps terraces and ridges into a 65 × 65 plan with nine elevation levels. Use the same diagonal selection for rendering and movement. Keep walkable rises to 0.2 per half-unit step. Shallow slopes around flat plateaus. Use straight edges, 45° corner cuts and smaller tiers on top.
 
 ## Mountains
 
@@ -32,7 +32,7 @@ Short tapered trunks and broad, faceted crowns. Leave sightlines open.
 
 ## Water
 
-Use a flat patterned lagoon and turquoise sea with sparse highlights.
+Bellwater Reach uses one turquoise water plane beneath the inlet, pond and coast. Keep all three below the walking surface.
 
 ## Crates
 

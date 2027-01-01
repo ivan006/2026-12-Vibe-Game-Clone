@@ -56,7 +56,7 @@ function showMode() {
     ? paused
       ? 'PAUSED · P to resume'
       : 'DEMO · P to pause / WASD to take over'
-    : 'SUNREACH COVE'
+    : 'BELLWATER REACH'
 }
 showMode()
 export function pollControls() {
