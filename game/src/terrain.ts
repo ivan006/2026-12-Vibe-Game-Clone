@@ -32,7 +32,7 @@ function safe(x: number, z: number) {
   return s.h >= 0 && s.h <= 0.801 && s.grade <= LIMIT
 }
 export function passable(x: number, z: number) {
-  return safe(x,z) && rim.every(([a,b]) => safe(x+a,z+b))
+  return Math.abs(x)<=15.68 && Math.abs(z)<=15.68 && safe(x,z) && rim.every(([a,b]) => safe(x+a,z+b))
 }
 export const trees = [
   [-8,5,0.92], [-4,7,0.84], [-3.5,5,0.8], [0.5,6.5,0.76],

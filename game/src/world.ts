@@ -51,8 +51,17 @@ export async function pixels(src:string,layer:number,convert=false) {
   return result
 }
 export function index(k:number) {return (side-1-Math.floor(k/side))*side+k%side}
+let original: number[] | undefined
+export function originalTerrain(){
+  return original?.every((h,i)=>h===heights[i]) ?? false
+}
 export async function readWorld(slot:number):Promise<World>{
   if(slot){
+    // A standalone slot still works if the starter PNG is unavailable.
+    if(!original){
+      try{original=await pixels("./heightmap.png",0).then(a=>Array.from(a,(_,i)=>levels[a[index(i)]]))}
+      catch{ /* Use terrain-derived ground cover. */ }
+    }
     return Promise.all(['terrain','foliage','ground-cover'].map(async(name,i)=>{
       const response=await fetch('./worlds/world-'+slot+'/'+name+'.png',{cache:'no-store'})
       if(!response.ok)throw Error('Missing '+name+' in World '+slot)
@@ -60,7 +69,7 @@ export async function readWorld(slot:number):Promise<World>{
       try{return await pixels(url,i)}finally{URL.revokeObjectURL(url)}
     }))
   }
-  const h=await loadHeightmap(side)
+  const h=original ??= await loadHeightmap(side)
   const foliage=new Uint8Array(size)
   for(const [x,z,r] of trees) foliage[Math.round(32-2*z)*side+Math.round(32+2*x)]=r<0.9?1:2
   return [Uint8Array.from(h,(_,i)=>levels.indexOf(h[index(i)])),foliage,new Uint8Array(size)]

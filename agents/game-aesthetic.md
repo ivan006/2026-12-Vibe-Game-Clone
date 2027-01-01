@@ -52,7 +52,7 @@ Small red and cream route markers.
 
 ## Camera
 
-The camera uses runner scale 0.57, height 7.8, distance 10.8, target height 0.82, look-ahead 0, tracking 1 and vertical FOV 0.76 radians. Velocity adds a small directional lead. F opens tuning.
+The camera uses runner scale 0.36, height 4.6, distance 5.1, target height 0.22, look-ahead 0, tracking 1 and vertical FOV 0.76 radians. Velocity adds a small directional lead. F opens tuning.
 
 ## HUD
 
@@ -75,3 +75,4 @@ Edit game/public/heightmap.png at 65 × 65 with a hard one-pixel pencil. Use opa
 | #ffffff | 3 |
 
 Keep the edge blue and preserve walkable ground at spawn (32,38), beacon (32,26) and crates (22,32), (42,32), (38,16). Paving, sand, props and mission coordinates remain separate. Run the delivery check after changing routes.
+The original height grid uses Bellwater Reach artwork. Other grids use elevation tints and cobbled low banks derived from terrain triangles. Painted ground cover overrides the meadow. Grass fringes belong to connected summit edges. Preserve height samples and collision when changing materials.

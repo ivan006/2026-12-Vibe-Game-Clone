@@ -58,3 +58,31 @@ export function simulate(dt: number, blockers: V[]) {
   animateRunner(time, Math.hypot(p.x-lastX,p.z-lastZ), !!held, altitude > 0, landing)
   updateMission(time)
 }
+
+// A new heightmap can strand the old position inside solid terrain.
+export function recoverPosition(blockers: V[]){
+  const clear=(x:number,z:number)=>passable(x,z)&&blockers.every(b=>
+    Math.hypot(x-b.x,z-b.z)>=(b===base.position?1.18:1)-1e-6)
+  function exits(x:number,z:number){
+    let count=0
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      let step=1
+      while(step<=8&&clear(x+dx*step/8,z+dz*step/8))step++
+      if(step>8)count++
+    }
+    return count
+  }
+  if(clear(p.x,p.z)&&exits(p.x,p.z))return true
+  let best=Infinity, bx=0, bz=0
+  for(let z=-15.5;z<=15.5;z+=0.5)for(let x=-15.5;x<=15.5;x+=0.5){
+    const distance=Math.hypot(x-p.x,z-p.z)
+    if(distance>=best||!clear(x,z))continue
+    const ways=exits(x,z)
+    const score=distance+(ways<2?50:0)
+    if(ways&&score<best){best=score;bx=x;bz=z}
+  }
+  if(!Number.isFinite(best))return false
+  velocity.x=velocity.z=altitude=vy=0
+  p.set(bx,ground(bx,bz),bz)
+  return true
+}

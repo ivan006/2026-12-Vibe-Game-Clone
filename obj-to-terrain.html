@@ -26,10 +26,10 @@ p{color:#b7cbd1;margin:10px 0;font-size:14px}#status{color:#ffda83;overflow-wrap
 <label id="spacingRow" hidden>OBJ units per pixel<input id="spacing" type="number" min="0.000001" step="any" value="1"></label>
 <label>Elevation mapping<select id="mode"><option value="rank">Match distinct heights in order</option><option value="direct">Nearest game height</option><option value="linear">Scale range to all nine levels</option><option value="custom">Custom source heights</option></select></label>
 <label>Uncovered pixels<select id="fill"></select></label>
-<div class="row"><label><input type="checkbox" id="flip"> Flip vertically</label><label><input type="checkbox" id="mirror"> Mirror X</label></div>
+<div class="row"><label><input type="checkbox" id="flip"> Flip vertically</label><label><input type="checkbox" id="mirror" checked> Mirror X (match viewer)</label></div>
 <button id="save" disabled>Download terrain PNG</button>
 <p id="status" role="status">Choose an original Y-up mesh or point grid. Files stay on your computer.</p>
-<p>Each vertex maps to X and Z, with positive Z at the top. Faces fill between samples. The highest surface wins where geometry overlaps.</p>
+<p>Mirror X matches the existing OBJ viewer. Uncheck it to keep the original X coordinates. Positive Z is at the top. Faces fill between samples. The highest surface wins where geometry overlaps.</p>
 </aside>
 <article><figure><canvas width="65" height="65" id="map"></canvas><figcaption class="row"><span>65 × 65 · PNG</span><span id="coord">Hover to inspect</span></figcaption></figure>
 <div id="legend"></div><p id="info">Nine opaque colours compatible with the terrain layer. Import the PNG with colour matching off.</p>
@@ -154,4 +154,3 @@ $('save').onclick=()=>{
  a.download=filename+'-terrain.png';a.href=canvas.toDataURL('image/png');a.click()
 }
 </script></html>
-

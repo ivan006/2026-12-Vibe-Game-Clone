@@ -6,7 +6,7 @@ export async function edit(slot:number, close:()=>void,preview:(world:World)=>vo
   <main id="studio">
     <nav><strong>World editor</strong><button id="exit" title="Close editor (Esc)" aria-label="Close editor">×</button><div class="actions">
     <select id="slot" aria-label="World slot"></select>
-    <button id="save">Save to disk</button><button id="play">Play draft</button></div><p id="note" role="status"></p></nav>
+    <button id="save">Save to disk</button><button id="play">Play · WASD</button></div><p id="note" role="status"></p></nav>
     <section><div id="layers"></div><article><div class="bar"><strong id="title"></strong><span id="coord">65 × 65</span></div>
       <canvas id="map" width="780" height="780" aria-label="Map painting grid"></canvas>
       <div class="bar"><button id="undo">Undo</button><button id="redo">Redo</button>
@@ -35,6 +35,9 @@ export async function edit(slot:number, close:()=>void,preview:(world:World)=>vo
   function showWorld(){
     if(!frame)frame=requestAnimationFrame(()=>{frame=0;preview(world)})
   }
+  $('studio').addEventListener('flush-preview',()=>{
+    if(frame){cancelAnimationFrame(frame);frame=0;preview(world)}
+  })
   function changed(){
     dirty=true
     volatile=!keepDraft(slot,world)

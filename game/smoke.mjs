@@ -30,7 +30,7 @@ try {
   const sliders = p.locator('#sliders input')
   await sliders.first().fill('0.75')
   await p.locator('#defaults').click()
-  if (await sliders.first().inputValue() !== '0.57') throw Error('Camera reset failed')
+  if (await sliders.first().inputValue() !== '0.36') throw Error('Camera reset failed')
   await p.keyboard.press('f')
   await p.waitForTimeout(650)
   await p.screenshot({path:'preview.png'})

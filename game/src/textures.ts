@@ -1,8 +1,8 @@
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Color3 as C } from '@babylonjs/core/Maths/math.color'
 import { paint, rnd } from './render'
-import { cover, colors } from './world'
-import { trees } from './terrain'
+import { cover, colors, originalTerrain } from './world'
+import { trees, heights, side, N, triangles } from './terrain'
 // Decorative paving and sand for Bellwater Reach.
 const tiers = [
   [-6, 6, 2, 1.5, 1, 4], // lighthouse headland
@@ -53,6 +53,7 @@ const land = paint('meadow tiles', 1024, (g) => {
   )
   g.fillStyle = green
   g.fillRect(0, 0, 1024, 1024)
+  const grass=g.getImageData(0,0,1024,1024)
   function outline(t: number[], d: number) {
     const [x, z, w, h, c] = t,
       a = w + d,
@@ -149,8 +150,37 @@ const land = paint('meadow tiles', 1024, (g) => {
     g.fillRect(x + 4, z - 2, 2, 5)
   }
   const meadow=g.getImageData(0,0,1024,1024)
+  // Derive banks from the same triangles the player walks on. Cache this
+  // background so foliage and paint strokes don't rebuild the terrain.
+  let last:number[]=[]
+  let background=meadow
+  function paintBanks(){
+    g.putImageData(grass,0,0)
+    const bands=['#2f941e55','#88cf3744','#a3d63f55','#b5da4055','#cfe04f66']
+    const paths=Array.from({length:6},()=>new Path2D())
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+      for(const face of triangles(j*side+i)){
+        const ys=face.map(n=>heights[n])
+        const lo=Math.min(...ys),hi=Math.max(...ys)
+        if(hi>0.8||lo<0)continue
+        const path=paths[hi===lo?Math.round(hi*5):5]
+        face.forEach((n,k)=>{
+          const x=(n%side)*16,y=(N-Math.floor(n/side))*16
+          if(k===0)path.moveTo(x,y)
+          else path.lineTo(x,y)
+        })
+        path.closePath()
+      }
+    }
+    paths.forEach((path,i)=>{g.fillStyle=i===5?slate:bands[i];g.fill(path)})
+    return g.getImageData(0,0,1024,1024)
+  }
   redraw=()=>{
-    g.putImageData(meadow,0,0)
+    if(!last.length || heights.some((v,i)=>v!==last[i])){
+      last=heights.slice()
+      background=originalTerrain()?meadow:paintBanks()
+    }
+    g.putImageData(background,0,0)
     cover.forEach((v,k)=>{
       if(!v)return
       g.fillStyle = v===2 ? amber : v===4 ? slate : colors[2][v]
@@ -224,6 +254,7 @@ function rockPaint(rail: boolean) {
     }
   })
   m.diffuseTexture!.wrapU = Texture.WRAP_ADDRESSMODE
+  m.diffuseTexture!.wrapV = Texture.CLAMP_ADDRESSMODE
   m.emissiveColor = new C(0.14, 0.11, 0.09)
   return m
 }

@@ -4,13 +4,19 @@ import { buildScenery, refreshScenery } from './src/scenery'
 import { follow } from './src/framing'
 import { player, scaleRunner } from './src/runner'
 import { base, updatePrompt, alignMission } from './src/mission'
-import { overview } from './src/controls'
-import { simulate, velocity } from './src/movement'
+import { overview, resumePlay } from './src/controls'
+import { simulate, velocity, recoverPosition } from './src/movement'
 import { updateCamera } from './src/camera'
 
 buildLandscape()
 const blockers = buildScenery()
 blockers.push(base.position)
+let playable=recoverPosition(blockers)
+export function resume(){
+  resumePlay()
+  playable=recoverPosition(blockers)
+  return playable
+}
 const tick = (dt: number) => simulate(dt, blockers)
 let acc = 0
 engine.runRenderLoop(() => {
@@ -22,7 +28,8 @@ engine.runRenderLoop(() => {
     acc -= 1 / 60
   }
   updateCamera(player.position, overview || document.body.classList.contains("editing"), dt, velocity)
-  updatePrompt()
+  if(playable)updatePrompt()
+  else document.getElementById('action')!.textContent='No open ground. Paint a wider plain in the editor.'
   scene.render()
 })
 window.onresize = () => engine.resize()
@@ -46,4 +53,5 @@ export function preview(world:World){
     alignMission()
   }
   refreshLand()
+  if(!document.body.classList.contains("editing"))resume()
 }

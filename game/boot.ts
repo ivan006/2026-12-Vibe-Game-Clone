@@ -11,11 +11,19 @@ async function start(){
   await migrateWorlds()
   const active=slot && query.has('draft') ? draft(slot) : undefined
   applyWorld(active || await readWorld(slot),!!slot)
-  const {preview}=await import('./main')
+  const {preview,resume}=await import('./main')
   const gameURL = new URL(location.href)
   gameURL.searchParams.delete('edit')
   let editing = false
   function close(){
+    const panel=document.getElementById('studio')
+    if(panel){
+      panel.dispatchEvent(new Event('flush-preview'))
+      if(!resume()){
+        document.getElementById('note')!.textContent='No room to move. Paint a clear patch of Plain at least 7 × 7 pixels wide.'
+        return
+      }
+    }
     document.getElementById('studio')?.setAttribute('hidden','')
     document.body.classList.remove('editing')
     const selected=document.querySelector<HTMLSelectElement>('#slot')?.value
@@ -52,6 +60,10 @@ async function start(){
   link.onclick=e=>{e.preventDefault();void open()}
   window.addEventListener('keydown',e=>{
     if(!editing)return
+    if(/^Key[WASD]$/.test(e.code)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&document.getElementById('studio')){
+      close()
+      if(!editing)return
+    }
     e.stopImmediatePropagation()
     if(e.key==='Escape')close()
   },true)

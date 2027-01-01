@@ -13,6 +13,16 @@ export function takeJump() {
   return jump
 }
 let overview = false
+export function resumePlay(){
+  if(overview){
+    overview=false
+    document.body.classList.remove('overview')
+    for(const id of ['action','win','zone'])el(id).style.visibility=''
+  }
+  keys.clear()
+  watching=paused=jumpRequested=false
+  showMode()
+}
 window.onkeydown = (e) => {
   if (e.code === 'KeyM' && !e.repeat) {
     overview = !overview

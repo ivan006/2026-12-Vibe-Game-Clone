@@ -1,4 +1,4 @@
-const closer = { height: 7.8, distance: 10.8, targetHeight: .82, lookAhead: 0, tracking: 1, scale: .57 }
+const closer = { height: 4.6, distance: 5.1, targetHeight: .22, lookAhead: 0, tracking: 1, scale: .36 }
 export const follow = { ...closer }
 const panel = document.createElement('aside')
 panel.id = 'framing'
@@ -12,7 +12,7 @@ function sliders(){
  const host=panel.querySelector('#sliders')!
  host.replaceChildren()
  for(const [name,key,min,max,step] of [
- ['Runner size','scale',.45,1.15,.01],['Height','height',5,14,.1],['Distance','distance',8,20,.1],['Look ahead','lookAhead',-2,4,.1]
+ ['Runner size','scale',.2,1.15,.01],['Height','height',3,14,.1],['Distance','distance',3,20,.1],['Look ahead','lookAhead',-2,4,.1]
  ] as const){
   const label=document.createElement('label')
   const output=document.createElement('output')
