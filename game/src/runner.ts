@@ -1,55 +1,12 @@
+import { drawArt } from './art'
 import { Color3 as C } from '@babylonjs/core/Maths/math.color'
 import { group, disc, paint, surface, ball, navy, cream } from './render'
-import { ground } from './terrain'
+import { ground, WATER_LEVEL } from './terrain'
 const player = group(0, -3),
   body = group(0, 0)
 body.parent = player
 const shadow = disc('679a49', 0, 0.055, -3, 1.48, 0.022, 1)
-const suit = paint('Comet flight suit', 128, (g) => {
-  g.fillStyle = '#ff9822'
-  g.fillRect(0, 0, 128, 128)
-  g.fillStyle = '#ffd043'
-  g.fillRect(0, 0, 128, 32)
-  g.fillStyle = '#ffedac'
-  g.fillRect(0, 28, 128, 3)
-  g.fillStyle = '#d54125'
-  g.fillRect(0, 83, 128, 45)
-  g.fillStyle = '#183046'
-  g.fillRect(0, 92, 128, 9)
-  g.fillStyle = '#fff1bd'
-  g.fillRect(59, 91, 10, 10)
-  g.fillStyle = '#172235'
-  g.fillRect(62, 94, 4, 4)
-  // All facial features are painted on the same continuous shell.
-  for (const side of [-1, 1]) {
-    g.save()
-    g.translate(64 + side * 7, 52)
-    g.rotate(side * 0.18)
-    g.fillStyle = '#331d2d'
-    g.fillRect(-6, -10, 12, 22)
-    g.fillStyle = '#fff8d9'
-    g.fillRect(-5, -8, 10, 18)
-    g.fillStyle = '#172235'
-    g.fillRect(-2 - side * 2, -4, 5, 12)
-    g.fillStyle = 'white'
-    g.fillRect(-1 - side * 2, -4, 2, 4)
-    g.fillStyle = '#331d2d'
-    g.fillRect(-7, -13, 14, 5)
-    g.restore()
-  }
-  g.fillStyle = '#3a202a'
-  g.fillRect(57, 69, 13, 4)
-  g.fillRect(68, 66, 4, 5)
-  g.fillStyle = 'white'
-  g.fillRect(59, 69, 6, 2)
-  for (const x of [0, 128]) {
-    g.fillStyle = '#173745'
-    g.fillRect(x - 9, 42, 18, 25)
-    g.fillStyle = '#68f2db'
-    g.fillRect(x - 6, 47, 12, 4)
-    g.fillRect(x - 4, 55, 8, 4)
-  }
-})
+const suit=paint('Comet flight suit',128,g=>drawArt(g,'runner'))
 suit.emissiveColor = new C(0.23, 0.23, 0.23)
 suit.diffuseColor = new C(0.89, 0.89, 0.89)
 const shell: number[] = [],
@@ -84,9 +41,9 @@ let phase = 0
 export function animateRunner(time: number, distance: number, carrying: boolean, airborne: boolean, landing: number) {
   const p = player.position,
     floor = ground(p.x, p.z)
-  shadow.position.set(p.x, floor + 0.064, p.z)
-  shadow.rotation.x = Math.atan(ground(p.x, p.z - 0.5) - ground(p.x, p.z + 0.5))
-  shadow.rotation.z = Math.atan(ground(p.x + 0.5, p.z) - ground(p.x - 0.5, p.z))
+  shadow.position.set(p.x, Math.max(WATER_LEVEL,floor) + 0.014, p.z)
+  // The level disc may intersect the uphill side of a slope.
+  shadow.rotation.set(0,0,0)
   if (!airborne) phase += distance * 2.35
   const stride = airborne ? 0.65 : Math.sin(phase) * Math.min(1, distance * 15)
   body.scaling.y = 1 - landing * 0.12
@@ -101,6 +58,6 @@ export function animateRunner(time: number, distance: number, carrying: boolean,
 export { player, body }
 
 export function scaleRunner(scale:number){
-  player.scaling.setAll(scale)
-  shadow.scaling.set(1.48*scale,.022,scale)
+  player.scaling.set(scale*.85,scale,scale*.85)
+  shadow.scaling.set(1.26*scale,.012,.85*scale)
 }

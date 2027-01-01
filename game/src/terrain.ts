@@ -26,16 +26,22 @@ export function sample(x: number, z: number) {
 export function ground(x: number, z: number) {
   return sample(x, z).h
 }
-const rim = Array.from({ length: 12 }, (_, i) => [
-  0.32 * Math.cos((i * Math.PI) / 6),
-  0.32 * Math.sin((i * Math.PI) / 6),
-])
-function safe(x: number, z: number) {
-  const s = sample(x,z)
-  return s.h >= 0 && s.h <= 0.801 && s.grade <= LIMIT
+export const WATER_LEVEL = -0.22
+export const PLAYER_RADIUS = 0.20
+export const EDGE = N/4 - PLAYER_RADIUS
+export function passable(x:number,z:number){
+  return Math.abs(x)<=EDGE && Math.abs(z)<=EDGE
 }
-export function passable(x: number, z: number) {
-  return Math.abs(x)<=15.68 && Math.abs(z)<=15.68 && safe(x,z) && rim.every(([a,b]) => safe(x+a,z+b))
+// Wading keeps the runner's head and hands clear of the surface.
+export function footHeight(x:number,z:number){
+  return Math.max(ground(x,z), WATER_LEVEL-0.21)
+}
+export function travelFactor(x:number,z:number,ux:number,uz:number){
+  const h=footHeight(x,z)
+  // Sample along the direction of travel so traversing a contour stays fast.
+  const grade=Math.max(0,(footHeight(x+ux*0.08,z+uz*0.08)-h)/0.08)
+  const depth=Math.max(0,Math.min(1,(WATER_LEVEL-h)/0.21))
+  return (1-0.47*depth)/Math.hypot(1,grade)
 }
 export const trees = [
   [-8,5,0.92], [-4,7,0.84], [-3.5,5,0.8], [0.5,6.5,0.76],

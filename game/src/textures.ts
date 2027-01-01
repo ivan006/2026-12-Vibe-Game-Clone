@@ -1,3 +1,4 @@
+import { drawArt } from './art'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Color3 as C } from '@babylonjs/core/Maths/math.color'
 import { paint, rnd } from './render'
@@ -22,37 +23,16 @@ export function refreshLand(){
 const land = paint('meadow tiles', 1024, (g) => {
   const px = (x: number) => 512 + 32 * x,
     pz = (z: number) => 512 - 32 * z
-  function cobbles(base: string, colors: string[]) {
-    const c = document.createElement('canvas')
-    c.width = c.height = 64
-    const q = c.getContext('2d')!
-    q.fillStyle = base
-    q.fillRect(0, 0, 64, 64)
-    for (let j = 0; j < 5; j++)
-      for (let i = -1; i < 5; i++) {
-        const x = 16 * i + 8 * (j % 2),
-          y = j * 13
-        const tint = q.createRadialGradient(x + 5, y + 3, 1, x + 8, y + 6, 9)
-        tint.addColorStop(0, colors[0])
-        tint.addColorStop(0.57, colors[1])
-        tint.addColorStop(1, colors[2])
-        q.fillStyle = tint
-        q.beginPath()
-        q.ellipse(x + 8, y + 6, 7.6, 6.1, (rnd() - 0.5) * 0.55, 0, Math.PI * 2)
-        q.fill()
-      }
+  function cobbles(name:'path-amber'|'path-slate') {
+    const c=document.createElement('canvas')
+    c.width=c.height=64
+    drawArt(c.getContext('2d')!,name)
     const pattern = g.createPattern(c, 'repeat')!
     pattern.setTransform(new DOMMatrix().scale(0.68))
     return pattern
   }
-  const amber = cobbles('#764630', ['#ffe0a2', '#db985c', '#8e533e'])
-  const slate = cobbles('#61405d', ['#ffe5d2', '#c89091', '#7a5465'])
-  const green = g.createLinearGradient(0, 0, 0, 1024)
-  ;['#429720', '#77c623', '#4baa24', '#85c933', '#439822'].forEach((c, i) =>
-    green.addColorStop(i / 4, c),
-  )
-  g.fillStyle = green
-  g.fillRect(0, 0, 1024, 1024)
+  const amber=cobbles('path-amber'), slate=cobbles('path-slate')
+  drawArt(g,'grass')
   const grass=g.getImageData(0,0,1024,1024)
   function outline(t: number[], d: number) {
     const [x, z, w, h, c] = t,
@@ -198,61 +178,7 @@ const land = paint('meadow tiles', 1024, (g) => {
 })
 // Single UV strip per side. Rock, grass fringe and rail motif share one bitmap.
 function rockPaint(rail: boolean) {
-  const m = paint(rail ? 'chalk border' : 'rose granite', 128, (g) => {
-    for (let x = 0; x < 128; x++)
-      for (let y = 0; y < 128; y++) {
-        const u =
-          x + Math.sin((x * Math.PI) / 16 + y * 0.04) * 3 + Math.sin((x * Math.PI) / 32) * y * 0.068
-        const shade =
-          0.51 +
-          0.24 * Math.cos((u * Math.PI) / 16) +
-          0.12 * Math.sin((u * Math.PI) / 8) +
-          0.07 * Math.sin((u * Math.PI) / 4) +
-          rnd() * 0.035
-        g.fillStyle =
-          'rgb(' +
-          Math.floor(77 + 173 * shade) +
-          ',' +
-          Math.floor(36 + 158 * shade) +
-          ',' +
-          Math.floor(50 + 135 * shade) +
-          ')'
-        g.fillRect(x, y, 1, 1)
-      }
-    if (rail) {
-      for (const y of [88, 104]) {
-        g.fillStyle = '#62372e'
-        g.fillRect(0, y, 128, 13)
-        g.fillStyle = '#ffe4c8'
-        g.fillRect(0, y + 2, 128, 8)
-        g.fillStyle = '#fff9e9'
-        g.fillRect(0, y + 2, 128, 2)
-      }
-      for (const x of [16, 80]) {
-        g.fillStyle = '#69412d'
-        g.fillRect(x, 80, 12, 48)
-        g.fillStyle = '#fff3d8'
-        g.fillRect(x + 2, 81, 7, 47)
-        g.fillStyle = '#bc826e'
-        g.fillRect(x + 7, 81, 3, 47)
-      }
-    }
-    for (let i = 0; i < 128; i++) {
-      const y =
-        22 +
-        5 * Math.sin((i * Math.PI) / 16) +
-        3 * Math.cos((i * Math.PI) / 8) +
-        1.6 * Math.sin((i * Math.PI) / 4)
-      g.fillStyle = '#225a19'
-      g.fillRect(i, 0, 1, y + 4)
-      g.fillStyle = '#52af13'
-      g.fillRect(i, 0, 1, y + 2)
-      g.fillStyle = '#a3da27'
-      g.fillRect(i, 0, 1, y - 3)
-      g.fillStyle = '#61af22'
-      g.fillRect(i, 126 - Math.sin(i * 0.54) * 2, 1, 6)
-    }
-  })
+  const m=paint(rail?'chalk border':'rose granite',128,g=>drawArt(g,rail?'cliff-rail':'cliff'))
   m.diffuseTexture!.wrapU = Texture.WRAP_ADDRESSMODE
   m.diffuseTexture!.wrapV = Texture.CLAMP_ADDRESSMODE
   m.emissiveColor = new C(0.14, 0.11, 0.09)
@@ -260,9 +186,6 @@ function rockPaint(rail: boolean) {
 }
 const stone = rockPaint(false),
   striped = rockPaint(true)
-const cap = paint('sunlit grass', 128, (g) => {
-  g.fillStyle = '#a2dc23'
-  g.fillRect(0, 0, 128, 128)
-})
+const cap=paint('sunlit grass',128,g=>drawArt(g,'summit'))
 
 export { land, stone, striped, cap }

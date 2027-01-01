@@ -58,7 +58,7 @@ let watching = location.search.includes('watch'),
   paused = false,
   frame = 0
 const tour =
-  '150 27W 45A 70 1E 100 63D 20W 70 1E 105 14S 45D 60 1E 90 63A 20W 65 1E 90 15D 59W 12D 80 1E 80 17A 64S 80 1E'.split(
+  '150 43W 72A 70 1E 100 96D 30W 70 1E 105 22S 72D 60 1E 90 96A 30W 65 1E 90 24D 95W 19D 80 1E 80 26A 97S 80 1E'.split(
     ' ',
   )
 function showMode() {

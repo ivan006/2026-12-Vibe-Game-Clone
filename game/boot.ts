@@ -1,3 +1,4 @@
+import { loadArt } from './src/art'
 import { applyWorld, readWorld, migrateWorlds, draft } from './src/world'
 
 async function start(){
@@ -8,7 +9,7 @@ async function start(){
   link.href='?edit&world='+(slot||1)
   link.textContent=slot?'Edit World '+slot:'World editor'
   document.body.append(link)
-  await migrateWorlds()
+  await Promise.all([loadArt(),migrateWorlds()])
   const active=slot && query.has('draft') ? draft(slot) : undefined
   applyWorld(active || await readWorld(slot),!!slot)
   const {preview,resume}=await import('./main')

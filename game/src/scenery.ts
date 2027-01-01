@@ -1,3 +1,4 @@
+import { drawArt } from './art'
 import { Vector3 as V } from '@babylonjs/core/Maths/math.vector'
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
 import { scene, group, box, disc, navy, red, cream, rnd, paint, surface, shape } from './render'
@@ -19,27 +20,8 @@ export function clearSightline(p: V, overview: boolean, dt: number) {
 export let refreshScenery:()=>void
 export function buildScenery() {
   const blockers: V[] = []
-  const bark = paint('bark', 32, (g) => {
-    for (let i = 0; i < 32; i++) {
-      g.fillStyle = ['#995325', '#a1622d', '#85441f', '#bc7734'][Math.floor(rnd() * 4)]
-      g.fillRect(i, 0, 1, 32)
-    }
-  })
-  const foliage = paint('crown', 64, (g) => {
-    const fade = g.createLinearGradient(0, 0, 0, 64)
-    fade.addColorStop(0, '#8fe82a')
-    fade.addColorStop(0.4, '#39bd25')
-    fade.addColorStop(0.7, '#198c31')
-    fade.addColorStop(1, '#074a2c')
-    g.fillStyle = fade
-    g.fillRect(0, 0, 64, 64)
-    for (let i = -1; i < 9; i++) {
-      g.fillStyle = '#6dd925'
-      g.beginPath()
-      g.ellipse(i * 8, 21, 5, 7, 0, 0, 7)
-      g.fill()
-    }
-  })
+  const bark=paint('bark',32,g=>drawArt(g,'bark'))
+  const foliage=paint('crown',64,g=>drawArt(g,'leaves'))
   function addTree(x:number,z:number,s:number){
     const trunk = group(x, z)
     trunk.position.y = ground(x, z)

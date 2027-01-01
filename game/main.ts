@@ -36,12 +36,12 @@ window.onresize = () => engine.resize()
 
 
 import { applyWorld, World, index, levels } from './src/world'
-import { ground, heights, trees } from './src/terrain'
+import { footHeight, heights, trees } from './src/terrain'
 import { refreshLand } from './src/textures'
 
 export function preview(world:World){
   const p=player.position
-  const offset=p.y-ground(p.x,p.z)
+  const offset=p.y-footHeight(p.x,p.z)
   const changed=world[0].some((v,k)=>heights[index(k)]!==levels[v])
   const previous=JSON.stringify(trees)
   applyWorld(world,true)
@@ -49,7 +49,7 @@ export function preview(world:World){
   if(changed||previous!==JSON.stringify(trees)){
     refreshScenery()
     blockers.push(base.position)
-    p.y=ground(p.x,p.z)+offset
+    p.y=footHeight(p.x,p.z)+offset
     alignMission()
   }
   refreshLand()

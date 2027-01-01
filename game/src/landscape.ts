@@ -1,10 +1,10 @@
 import { surface, disc } from './render'
-import { heights, N, side, triangles, sample, LIMIT } from './terrain'
+import { heights, N, side, triangles, sample, LIMIT, WATER_LEVEL } from './terrain'
 import { land, stone, striped, cap } from './textures'
 
 const meshes: ReturnType<typeof surface>[] = []
 export function buildLandscape() {
-  disc('28bace', 0, -0.32, 0, 180, 0.2, 180)
+  disc('28bace', 0, WATER_LEVEL-0.1, 0, 180, 0.2, 180)
   refreshLandscape()
 }
 export function refreshLandscape(){

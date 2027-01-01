@@ -8,7 +8,7 @@ Define footprints in terrain, build meshes in landscape, paint surfaces in textu
 
 ## Player character
 
-One capsule body with a painted face, detached gloves and boots. Keep the shadow and carried crate aligned at both scales.
+One capsule body with a painted face, detached gloves and boots. Keep the shadow level even on slopes. Horizontal body scale is 85% of vertical scale. Collision radius is 0.20.
 
 ## Walkable hills
 
@@ -16,7 +16,7 @@ Bellwater Reach reads its elevations from game/public/heightmap.png. Use the sam
 
 ## Mountains
 
-Same shape, taller and steeper. Block climbing. Group peaks around passes and sheltered openings. Paint rock streaks, grass fringes and rail motifs directly onto faces.
+Same shape, taller and steeper. Allow climbing. Uphill speed decreases with the grade in the direction of travel. Group peaks around passes and sheltered openings. Paint rock streaks, grass fringes and rail motifs directly onto faces.
 
 ## Grass and foliage
 
@@ -32,7 +32,7 @@ Short tapered trunks and broad, faceted crowns. Leave sightlines open.
 
 ## Water
 
-Bellwater Reach uses one turquoise water plane beneath the inlet, pond and coast. Keep all three below the walking surface.
+Bellwater Reach uses one turquoise water plane beneath the inlet, pond and coast. The runner wades at up to 0.21 units below the waterline, slowing to 53% speed. The map edge alone limits horizontal travel across open water.
 
 ## Crates
 
@@ -52,7 +52,7 @@ Small red and cream route markers.
 
 ## Camera
 
-The camera uses runner scale 0.36, height 7.6, distance 6.2, target height 0.22, look-ahead 0, tracking 1 and vertical FOV 0.54 radians (0.76 in overview). Velocity adds a small directional lead. F opens tuning.
+The camera uses runner scale 0.36, height 7.6, distance 6.2, target height 0.22, look-ahead 0, tracking 1 and vertical FOV 0.54 radians (0.76 in overview). Velocity adds a small directional lead. F opens tuning. Maintain the follow angle when scenery blocks the player.
 
 ## HUD
 
@@ -74,7 +74,18 @@ Edit game/public/heightmap.png at 65 × 65 with a hard one-pixel pencil. Use opa
 | #aaaabb | 2.4 |
 | #ffffff | 3 |
 
-Keep the edge blue and preserve walkable ground at spawn (32,38), beacon (32,26) and crates (22,32), (42,32), (38,16). Paving, sand, props and mission coordinates remain separate. Run the delivery check after changing routes.
+Blue means water, including at the edge. Preserve accessible ground at spawn (32,38), beacon (32,26) and crates (22,32), (42,32), (38,16). Paving, sand, props and mission coordinates remain separate. Run the delivery check after changing routes.
 The original height grid uses Bellwater Reach artwork. Other grids use elevation tints and cobbled low banks derived from terrain triangles. Painted ground cover overrides the meadow. Keep every summit vertex at its source elevation. Use flat shading per face and solid summit grass without radial highlights. Triangles wholly in that band form the grassy summit. Mixed triangles meet it at a continuous grass fringe. Preserve height samples and collision when changing materials.
 
 For cells with all four heights above 1, prefer the diagonal with the greater sum of endpoint elevations. Ties and other cells retain the flatter split.
+
+## Editable textures
+
+Edit the PNG files under game/public/textures and refresh the game. Keep the filenames and use the original dimensions for pixel art. Changes affect every world. The saved world layer images remain separate.
+
+- runner.png (128 × 128) wraps around the character, with the face in the centre.
+- bark.png (32 × 32) and leaves.png (64 × 64) wrap around trunks and crowns.
+- cliff.png and cliff-rail.png (128 × 128) tile sideways. The upper band supplies the grassy fringe.
+- summit.png (128 × 128) covers mountain tops.
+- path-amber.png and path-slate.png (64 × 64) repeat across paths and banks.
+- grass.png (1024 × 1024) is the meadow base below painted ground cover and procedural details.

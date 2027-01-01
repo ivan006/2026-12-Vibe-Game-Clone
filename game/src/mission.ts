@@ -1,9 +1,10 @@
 import { TransformNode as Node } from '@babylonjs/core/Meshes/transformNode'
 import { group, disc, navy, cream, gold, ball, box, teal, mat, el } from './render'
-import { ground } from './terrain'
+import { ground, WATER_LEVEL } from './terrain'
+const support=(x:number,z:number)=>Math.max(WATER_LEVEL,ground(x,z))
 import { player } from './runner'
 const base = group(0, 3)
-base.position.y = ground(0, 3)
+base.position.y = support(0, 3)
 for (const [w, y, c] of [
   [4.5, 0.04, '719d42'],
   [4, 0.13, navy],
@@ -26,7 +27,7 @@ const homes = [
 ]
 const crates = homes.map(([x, z]) => {
   const a = group(x, z)
-  a.position.y = ground(x, z)
+  a.position.y = support(x, z)
   box('bc6124', 0, 0.63, 0, 1.16, 1.15, 1.16, a)
   for (const s of [-1, 1]) {
     box(gold, 0, 0.64 + s * 0.48, 0, 1.3, 0.2, 1.3, a)
@@ -55,7 +56,7 @@ function interact() {
         beam.setEnabled(true)
         el('win').style.display = 'block'
       }
-    } else held.position.set(p.x, ground(p.x, p.z), p.z)
+    } else held.position.set(p.x, support(p.x, p.z), p.z)
     held = null
   } else held = near() || null
 }
@@ -81,7 +82,7 @@ export { interact, held, score, base }
 
 export function alignMission(){
   for(const node of [base,...crates]){
-    if(node!==held) node.position.y=ground(node.position.x,node.position.z)
+    if(node!==held) node.position.y=support(node.position.x,node.position.z)
   }
   if(held)held.position.y=p.y+2.5*player.scaling.y
 }

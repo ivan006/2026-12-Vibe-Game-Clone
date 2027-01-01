@@ -1,5 +1,5 @@
 import { Vector3 as V } from '@babylonjs/core/Maths/math.vector'
-import { ground, passable } from './terrain'
+import { footHeight, passable, travelFactor, PLAYER_RADIUS, EDGE } from './terrain'
 import { body, player, animateRunner } from './runner'
 import { held, base, updateMission } from './mission'
 import { down, takeJump, pollControls } from './controls'
@@ -10,13 +10,12 @@ let altitude = 0,
 export const velocity = { x: 0, z: 0 }
 let landing = 0
 function traverse(dx: number, dz: number) {
-  if (passable(p.x + dx, p.z + dz)) {
-    p.x += dx
-    p.z += dz
-    return
-  }
-  if (dx && passable(p.x + dx, p.z)) p.x += dx
-  if (dz && passable(p.x, p.z + dz)) p.z += dz
+  p.x=Math.max(-EDGE,Math.min(EDGE,p.x+dx))
+  p.z=Math.max(-EDGE,Math.min(EDGE,p.z+dz))
+}
+function separation(b:V,blockers:V[]){
+  // Scenery registers the lighthouse first, followed by tree trunks.
+  return PLAYER_RADIUS + (b===base.position ? 0.7 : b===blockers[0] ? 0.53 : 0.39)
 }
 export function simulate(dt: number, blockers: V[]) {
   if (!pollControls()) return
@@ -25,8 +24,8 @@ export function simulate(dt: number, blockers: V[]) {
   const x = down('D', 'Right') - down('A', 'Left'),
     z = down('W', 'Up') - down('S', 'Down'),
     len = Math.hypot(x, z)
-  const top = held ? 4.7 : 6.6
-  const speed = len ? top / len : 0
+  const top = held ? 3.1 : 4.2
+  const speed = len ? top * travelFactor(p.x,p.z,x/len,z/len) / len : 0
   const response = 1 - Math.exp(-dt * (len ? 18 : 20))
   velocity.x += (x * speed - velocity.x) * response
   velocity.z += (z * speed - velocity.z) * response
@@ -43,7 +42,7 @@ export function simulate(dt: number, blockers: V[]) {
     const dx = p.x - b.x,
       dz = p.z - b.z,
       d = Math.hypot(dx, dz),
-      r = b === base.position ? 1.18 : 1
+      r = separation(b,blockers)
     if (d < r && d > 0) {
       traverse(dx * (r / d - 1), dz * (r / d - 1))
     }
@@ -53,16 +52,16 @@ export function simulate(dt: number, blockers: V[]) {
   landing = Math.max(0, landing - dt * 6)
   if (!altitude && vy < -2) landing = 1
   if (!altitude) vy = 0
-  const floor = ground(p.x, p.z)
+  const floor = footHeight(p.x, p.z)
   p.y = floor + altitude
   animateRunner(time, Math.hypot(p.x-lastX,p.z-lastZ), !!held, altitude > 0, landing)
   updateMission(time)
 }
 
-// A new heightmap can strand the old position inside solid terrain.
+// Editing props can leave the player inside a blocker.
 export function recoverPosition(blockers: V[]){
   const clear=(x:number,z:number)=>passable(x,z)&&blockers.every(b=>
-    Math.hypot(x-b.x,z-b.z)>=(b===base.position?1.18:1)-1e-6)
+    Math.hypot(x-b.x,z-b.z)>=separation(b,blockers)-1e-6)
   function exits(x:number,z:number){
     let count=0
     for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -83,6 +82,6 @@ export function recoverPosition(blockers: V[]){
   }
   if(!Number.isFinite(best))return false
   velocity.x=velocity.z=altitude=vy=0
-  p.set(bx,ground(bx,bz),bz)
+  p.set(bx,footHeight(bx,bz),bz)
   return true
 }
