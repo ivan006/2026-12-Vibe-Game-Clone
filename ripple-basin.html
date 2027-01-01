@@ -15,27 +15,35 @@ output{float:right;color:#91e4ce;font-variant-numeric:tabular-nums}
 #rb-save{background:#ffdc74;color:#122b3a}#rb-run{margin-bottom:18px;color:#81f0d6}
 p{font-size:13px;color:#bdd4df;margin:12px 0 0}
 @media(max-width:700px){section{grid-template-columns:1fr;gap:12px}main{padding:18px 4vw}figure{padding:10px}h1{margin-bottom:10px}}
+
+main{max-width:1150px;padding:3vh 3vw}section{grid-template-columns:1fr minmax(330px,39%);gap:18px}
+aside{padding:12px 16px;margin-bottom:12px;border-top:3px solid var(--accent)}
+h2{font-size:18px;margin:0;color:var(--accent)}label{margin:0;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row>*{flex:1;min-width:0}
+button,select{padding:6px 9px;font-size:14px}h2+button{max-width:90px;color:var(--accent)}
+input{margin:6px 0;accent-color:var(--accent)}output{color:var(--accent)}
+figure{position:sticky;top:12px}canvas{margin-top:12px}#rb-save{padding:12px}
+@media(max-width:700px){section{grid-template-columns:1fr}figure{position:static}canvas{max-width:42vh;margin:10px auto 0}}
 </style>
 <main id="ripple-basin"><small>TEA BUDDIES &nbsp; / &nbsp; TERRAIN LAB</small><h1>Ripple Basin</h1>
-<section><figure><canvas width="520" height="520" aria-label="Overhead basin simulation"></canvas>
-<figcaption id="rb-result" aria-live="polite"></figcaption></figure>
-<aside><label>Freeze frame <output></output><input id="rb-frame" type="range" min="0" max="220" value="115"></label>
-<button id="rb-run">Replay</button>
-<label>Boundary<select id="rb-edge"><option>Reflective</option><option>Absorbing</option></select></label>
-<label>View<select id="rb-view"><option>Terraces</option><option>Raw wave</option><option>Grayscale</option></select></label>
-<label>Impact width <output></output><input id="rb-width" type="range" min="1.3" max="5" step="0.1" value="2.4"></label>
-<label>Uneven depth <output></output><input id="rb-depth" type="range" min="0" max="35" value="24"></label>
-<button id="rb-save">Save grayscale PNG</button>
-<p>65 × 65 pixels · 9 elevations. In the world editor, choose Terrain → Import image. Leave colour matching off.</p>
-</aside></section></main><script>
+
+<section><figure>
+<div class="row"><label>Preview<select id="rb-preview"><option>Combined</option><option>Land</option><option>Elevation</option><option>Depression</option></select></label>
+<label>View<select id="rb-view"><option>Terraces</option><option>Raw wave</option><option>Grayscale</option></select></label></div>
+<canvas width="520" height="520" aria-label="Overhead basin simulation"></canvas>
+<figcaption id="rb-result"></figcaption></figure>
+<div><div id="rb-layers"></div>
+<button id="rb-save">Save combined PNG</button>
+<p>Land stays dry. Elevation adds only crests. Depression cuts only troughs. Save combines all three frames.</p>
+<p>65 × 65 grayscale · 9 elevations. Import into Terrain with colour matching off.</p>
+</div></section></main><script>
 (()=>{
 const root=document.getElementById('ripple-basin'),get=id=>root.querySelector('#rb-'+id)
-const frame=get('frame'),width=get('width'),depth=get('depth'),edge=get('edge'),view=get('view'),run=get('run')
-const g=root.querySelector('canvas').getContext('2d'),N=65,L=N*N,frames=[],png=document.createElement('canvas')
+const view=get('view'),preview=get('preview')
+const g=root.querySelector('canvas').getContext('2d'),N=65,L=N*N,png=document.createElement('canvas')
 png.width=png.height=N
 const grey=png.getContext('2d')
-let timer
-function simulate(){
+function simulate({frames,width,depth,edge}){
  const u=new Float32Array(L),v=u.slice(),speed=u.slice(),loss=u.slice()
  frames.length=0
  for(let k=0;k<L;k++){
@@ -56,16 +64,101 @@ function simulate(){
   for(let k=0;k<L;k++)u[k]+=v[k]
  }
 }
+
+const key='tea.ripple.v3'
+let saved={},legacy={}
+try{
+ saved=JSON.parse(localStorage.getItem(key))
+ if(!saved){
+  const old=JSON.parse(localStorage.getItem('tea.ripple.v2'))||{}
+  saved={land:old.water,elevation:old.mountains,view:old.view,
+   preview:({'Water Table':'Land',Mountains:'Elevation'})[old.preview]||old.preview}
+ }
+ legacy=JSON.parse(localStorage.getItem('tea.ripple.v1'))||{}
+}catch{}
+function select(el,value){
+ if([...el.options].some(o=>o.value===value))el.value=value
+}
+select(view,saved.view||legacy.view)
+select(preview,saved.preview)
+function makeLayer(id,title,color,defaults){
+ const panel=document.createElement('aside')
+ panel.style.setProperty('--accent',color)
+ get('layers').append(panel)
+ const state=saved[id]||{}
+ function slider(name,label,min,max,step=1){
+  return '<label>'+label+' <output></output><input type="range" id="rb-'+id+'-'+name+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>'
+ }
+ panel.innerHTML='<div class="row"><h2>'+title+'</h2><button>Play</button></div>'+
+ slider('frame','Frame',0,220)+
+ '<div class="row">'+slider('gain','Strength',0,200)+slider('width','Impact width',1.3,5,.1)+'</div>'+
+ '<div class="row">'+slider('depth','Uneven depth',0,35)+'<label>Boundary<select><option>Reflective</option><option>Absorbing</option></select></label></div>'
+ const layer={id,frames:[],button:panel.querySelector('button'),edge:panel.querySelector('select')}
+ select(layer.edge,state.edge||defaults.edge)
+ for(const name of ['frame','gain','width','depth']){
+  const el=layer[name]=get(id+'-'+name)
+  el.value=state[name]??defaults[name]
+  const out=el.previousElementSibling
+  el.refresh=()=>out.value=el.value+(name==='frame'?' / 220':name==='width'?'':'%')
+  el.refresh()
+ }
+ layer.stop=()=>{
+  clearInterval(layer.timer)
+  layer.timer=null
+  layer.button.textContent=+layer.frame.value===220?'Replay':'Play'
+ }
+ layer.stop()
+ for(const el of panel.querySelectorAll('input,select'))el.oninput=()=>{
+  el.refresh?.()
+  if(el===layer.frame)layer.stop()
+  else if(el!==layer.gain)simulate(layer)
+  draw();persist()
+ }
+ layer.button.onclick=()=>{
+  if(layer.timer)layer.stop()
+  else{
+   if(+layer.frame.value===220)layer.frame.value=0
+   layer.button.textContent='Freeze'
+   layer.timer=setInterval(()=>{
+    layer.frame.value=+layer.frame.value+1
+    layer.frame.refresh()
+    if(+layer.frame.value===220){layer.stop();persist()}
+    draw()
+   },45)
+  }
+  layer.frame.refresh();draw();persist()
+ }
+ simulate(layer)
+ return layer
+}
+const land=makeLayer('land','Land','#77e2b2',{frame:82,width:4,depth:16,gain:35})
+const elevation=makeLayer('elevation','Elevation','#ffca76',{frame:115,width:2.4,depth:24,...legacy,gain:100})
+const depression=makeLayer('depression','Depression','#63d5fa',{frame:98,width:2.9,depth:32,gain:85})
+const layers=[land,elevation,depression]
 function draw(){
- const f=frames[+frame.value],style=getComputedStyle(root)
+ const cuts=depression.frames[+depression.frame.value],cutGain=depression.gain.value/100
+ const base=land.frames[+land.frame.value],peaks=elevation.frames[+elevation.frame.value]
+ const mode=preview.selectedIndex,style=getComputedStyle(root)
+ const low=land.gain.value/100,high=elevation.gain.value/100
+ const level=v=>Math.max(0,Math.min(8,Math.round(2+v*55)))
  const color=n=>style.getPropertyValue('--'+n).trim()
  const tones=['blue','green','yellow','orange'].map(color)
  const bins=[0,48,96,128,152,176,211,245,255]
  const counts=[0,0,0]
  for(let k=0;k<L;k++){
-  const x=k%N,y=Math.floor(k/N),v=f[k],b=Math.max(0,Math.min(8,Math.round(2+v*55)))
+  const x=k%N,y=Math.floor(k/N),w=base[k]*low,m=peaks[k]*high
+  // Neutral ground is level 2. Clamp land to level 1 before adding either modifier.
+  const d=cuts[k]*cutGain
+  const ground=Math.max(-1/55,w),rise=Math.max(0,m),cut=Math.min(0,d)
+  const combined=ground+rise+cut
+  const raw=view.selectedIndex===1
+  const v=mode===1?(raw?w:ground):mode===2?(raw?m:rise):mode===3?(raw?d:cut):combined
+  const b=level(v)
   const n=bins[b],gray='rgb('+n+','+n+','+n+')'
-  grey.fillStyle=gray;grey.fillRect(x,y,1,1)
+  
+  const shade=bins[level(combined)]
+  grey.fillStyle='rgb('+shade+','+shade+','+shade+')'
+  grey.fillRect(x,y,1,1)
   const group=b===0?0:b<6?1:2
   counts[group]++
   g.fillStyle=color('background');g.fillRect(x*8,y*8,8,8)
@@ -74,30 +167,22 @@ function draw(){
   else g.fillStyle=['#329db7','#417a50','#68a85e','#91c66b','#b2d86c','#e1d36d','#c28d5d','#936353','#f9e9c8'][b]
   g.fillRect(x*8,y*8,8,8);g.globalAlpha=1
  }
- for(const el of [frame,width,depth])el.parentNode.querySelector('output').value=el.value+(el===depth?'%':el===width?' cells':' / 220')
- if(!timer)get('result').textContent=counts.map((c,i)=>Math.round(c/L*100)+'% '+['water','lowland','ridge'][i]).join(' · ')
+
+ get('result').textContent=counts.map((c,i)=>Math.round(c/L*100)+'% '+['water','lowland','ridge'][i]).join(' · ')
 }
 function persist(){
- const modelContent={frame:+frame.value,width:+width.value,depth:+depth.value,edge:edge.value,view:view.value}
- try{localStorage.setItem('tea.ripple.v1',JSON.stringify(modelContent))}catch{}
+ const state={view:view.value,preview:preview.value}
+ for(const l of layers)state[l.id]={frame:+l.frame.value,gain:+l.gain.value,width:+l.width.value,depth:+l.depth.value,edge:l.edge.value}
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{}
 }
-function stop(){clearInterval(timer);timer=null;run.textContent='Replay'}
-function restore(state){
- stop()
- const obj=state?.modelContent||{}
- for(const k of ['frame','width','depth','edge','view'])if(obj[k]!=null)get(k).value=obj[k]
- simulate();draw()
+view.oninput=preview.oninput=()=>{draw();persist()}
+window.addEventListener('pagehide',persist)
+get('save').onclick=()=>{
+ layers.forEach(layer=>layer.stop());persist()
+ const a=document.createElement('a')
+ a.download='basin-land-'+land.frame.value+'-elevation-'+elevation.frame.value+'-depression-'+depression.frame.value+'.png'
+ a.href=png.toDataURL();a.click()
 }
-for(const el of [width,depth,edge,frame,view])el.oninput=()=>{stop();if(el!==view&&el!==frame)simulate();draw();persist()}
-run.onclick=()=>{
- if(timer){stop();draw();persist();return}
- frame.value=0;run.textContent='Freeze';get('result').textContent=''
- timer=setInterval(()=>{frame.value=+frame.value+1;if(+frame.value>=220){stop();persist()}draw()},45)
-}
-get('save').onclick=()=>{stop();draw();persist();const a=document.createElement('a');a.download='basin-'+frame.value+'.png';a.href=png.toDataURL();a.click()}
-let saved={}
-try{saved=JSON.parse(localStorage.getItem('tea.ripple.v1'))||{}}catch{}
-restore({modelContent:saved})
+draw()
 })()
-</script>
-</html>
+</script></html>
