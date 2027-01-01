@@ -37,3 +37,5 @@ Open World editor from the game or use ?edit&world=1. Each slot uses game/public
 
 World editor opens in the right third of the screen. Simulation pauses while editing. Paint, import and undo update the 3D overview and a browser draft per slot. Play draft, Close or Escape resumes the current session with those edits. Reload from disk discards a draft. Drafts are local to the current browser and address.
 WASD or Play resumes the edited world and clears map overview. On launch and resume, a blocked player moves to nearby ground with a clear exit. If there is no safe spawn, paint a clear plain before playing.
+
+Ripple Basin runs independently from ripple-basin.html at the repository root or /ripple-basin.html. Use the Layer Image link in the editor. The tool stores controls separately and exports a 65 × 65 grayscale PNG. Import into Terrain with matching off. It never writes to a world slot directly.

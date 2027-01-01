@@ -16,6 +16,7 @@ export async function edit(slot:number, close:()=>void,preview:(world:World)=>vo
     <div id="swatches"></div>
     <label>Brush <input type="range" min="0" max="4" value="0" id="radius"> <output id="width">1 px</output></label>
     <hr><small>LAYER IMAGE</small>
+    <a href="./ripple-basin.html" target="_blank" rel="noopener" style="display:inline-block;color:#81f0d6;margin-bottom:10px">Open Ripple Basin ↗</a>
     <div class="row"><button id="import">Import image</button><button id="export">Export PNG</button></div>
     <input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp">
     <label><input id="match" type="checkbox"> Resize & match nearest colours</label>
