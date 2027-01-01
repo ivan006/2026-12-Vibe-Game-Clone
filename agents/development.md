@@ -40,3 +40,4 @@ WASD or Play resumes the edited world and clears map overview. On launch and res
 
 Ripple Basin runs independently from ripple-basin.html at the repository root or /ripple-basin.html. Use the Layer Image link in the editor. The tool stores controls separately and exports a 65 × 65 grayscale PNG. Import into Terrain with matching off. It never writes to a world slot directly.
 Land, Elevation and Depression have independent timelines. Land stays at level 1 or higher. Add only positive Elevation and negative Depression before rounding to nine levels. Only Depression can reach water. Raw wave shows both signs for individual layers. Save freezes all three and exports the combined map.
+Layer switches pause disabled layers and exclude them from Combined and export. Land off gives a flat level 2 base. Solo previews remain available.

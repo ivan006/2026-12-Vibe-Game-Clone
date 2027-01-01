@@ -24,6 +24,11 @@ button,select{padding:6px 9px;font-size:14px}h2+button{max-width:90px;color:var(
 input{margin:6px 0;accent-color:var(--accent)}output{color:var(--accent)}
 figure{position:sticky;top:12px}canvas{margin-top:12px}#rb-save{padding:12px}
 @media(max-width:700px){section{grid-template-columns:1fr}figure{position:static}canvas{max-width:42vh;margin:10px auto 0}}
+
+.row .toggle{flex:0 0 64px;display:flex;align-items:center;gap:6px;color:var(--accent);cursor:pointer}
+.toggle input{width:17px;height:17px;margin:0}
+aside .row button{max-width:82px}
+aside.off>label,aside.off>.row:not(:first-child),aside.off button{opacity:.5}
 </style>
 <main id="ripple-basin"><small>TEA BUDDIES &nbsp; / &nbsp; TERRAIN LAB</small><h1>Ripple Basin</h1>
 
@@ -34,7 +39,7 @@ figure{position:sticky;top:12px}canvas{margin-top:12px}#rb-save{padding:12px}
 <figcaption id="rb-result"></figcaption></figure>
 <div><div id="rb-layers"></div>
 <button id="rb-save">Save combined PNG</button>
-<p>Land stays dry. Elevation adds only crests. Depression cuts only troughs. Save combines all three frames.</p>
+<p>Land stays dry. Elevation adds only crests. Depression cuts only troughs. Combined preview and export use only enabled layers. With Land off, the base is flat. Solo previews always show the selected layer.</p>
 <p>65 × 65 grayscale · 9 elevations. Import into Terrain with colour matching off.</p>
 </div></section></main><script>
 (()=>{
@@ -89,11 +94,21 @@ function makeLayer(id,title,color,defaults){
  function slider(name,label,min,max,step=1){
   return '<label>'+label+' <output></output><input type="range" id="rb-'+id+'-'+name+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>'
  }
- panel.innerHTML='<div class="row"><h2>'+title+'</h2><button>Play</button></div>'+
+ panel.innerHTML='<div class="row"><h2>'+title+'</h2><label class="toggle"><input type="checkbox" role="switch" aria-label="Enable '+title+'"><span></span></label><button>Play</button></div>'+
  slider('frame','Frame',0,220)+
  '<div class="row">'+slider('gain','Strength',0,200)+slider('width','Impact width',1.3,5,.1)+'</div>'+
  '<div class="row">'+slider('depth','Uneven depth',0,35)+'<label>Boundary<select><option>Reflective</option><option>Absorbing</option></select></label></div>'
  const layer={id,frames:[],button:panel.querySelector('button'),edge:panel.querySelector('select')}
+ layer.enabled=panel.querySelector('[role=switch]')
+ layer.enabled.checked=state.enabled!==false
+ function syncEnabled(){
+  const on=layer.enabled.checked
+  if(!on)layer.stop()
+  panel.classList.toggle('off',!on)
+  panel.querySelector('.toggle span').textContent=on?'On':'Off'
+  for(const control of panel.querySelectorAll('button,input[type=range],select'))control.disabled=!on
+ }
+ layer.enabled.onchange=()=>{syncEnabled();draw();persist()}
  select(layer.edge,state.edge||defaults.edge)
  for(const name of ['frame','gain','width','depth']){
   const el=layer[name]=get(id+'-'+name)
@@ -108,7 +123,8 @@ function makeLayer(id,title,color,defaults){
   layer.button.textContent=+layer.frame.value===220?'Replay':'Play'
  }
  layer.stop()
- for(const el of panel.querySelectorAll('input,select'))el.oninput=()=>{
+ syncEnabled()
+ for(const el of panel.querySelectorAll('input[type=range],select'))el.oninput=()=>{
   el.refresh?.()
   if(el===layer.frame)layer.stop()
   else if(el!==layer.gain)simulate(layer)
@@ -150,7 +166,7 @@ function draw(){
   // Neutral ground is level 2. Clamp land to level 1 before adding either modifier.
   const d=cuts[k]*cutGain
   const ground=Math.max(-1/55,w),rise=Math.max(0,m),cut=Math.min(0,d)
-  const combined=ground+rise+cut
+  const combined=(land.enabled.checked?ground:0)+(elevation.enabled.checked?rise:0)+(depression.enabled.checked?cut:0)
   const raw=view.selectedIndex===1
   const v=mode===1?(raw?w:ground):mode===2?(raw?m:rise):mode===3?(raw?d:cut):combined
   const b=level(v)
@@ -172,7 +188,7 @@ function draw(){
 }
 function persist(){
  const state={view:view.value,preview:preview.value}
- for(const l of layers)state[l.id]={frame:+l.frame.value,gain:+l.gain.value,width:+l.width.value,depth:+l.depth.value,edge:l.edge.value}
+ for(const l of layers)state[l.id]={enabled:l.enabled.checked,frame:+l.frame.value,gain:+l.gain.value,width:+l.width.value,depth:+l.depth.value,edge:l.edge.value}
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
 }
 view.oninput=preview.oninput=()=>{draw();persist()}
