@@ -13,3 +13,11 @@ See [experiment history](history.md) for the motion, projection, terrain and dia
 ## Geometry lab
 
 Run node experiments/gte-study.mjs on its own. Open lab.html in the printed session folder, then press Play. Both GTE commands use the same isolated runtime, so run them sequentially. The new study uses 14 edge cases and 192 cube samples. It compares naive division and a separate fixed-point prediction against Redux pixels, depth and MAC0 with DQA=1. It records flags without predicting them. See https://psx-spx.consoledev.net/geometrytransformationenginegte/ for reciprocal arithmetic. The four terrain views are illustrative WebGL shaders. The cube points come from the isolated experiment. No game assets are needed.
+
+## Controlled buddy
+
+Use [compareTrials](../game-bridge/04-understand/player.mjs) with entity samples from idle, Left and Right at equal times from one baseline. Check projected bounds against the screen. Group colours follow enumeration order. A unique opposing X response suggests control for that camera angle. Missing matches are inconclusive. The centroid is an estimate.
+
+Use followGroup with a previously identified group and the next frame’s clusters. Prefer a unique full match. Otherwise require a unique majority of at least three distinct parts. Median shared-part displacement estimates movement without shifting the anchor when parts disappear. Treat null as missing evidence. Similar characters can share part shapes, so verify against input and screen position.
+
+For crowded views use locateSequence(seed, parts(data)) before proximity clustering. Supply the ordered parts of a previously verified buddy. It requires a unique connected, complete sequence and returns an estimated centre. Recheck control after changing buddies or equipment. A missing or ambiguous sequence returns null.

@@ -136,3 +136,7 @@ For a new authorized experiment, start paused. Take [snapshotRAM](../game-bridge
 Run node experiments/gte.mjs from the bridge. It uses the Windows emulator path in local.json and an isolated headless interpreter with debugger enabled. No disc, live session or numbered saves are used. Run one experiment at a time. Never load gte-fixture.lua in a game session. It replaces the isolated machine state with a tiny test program. The private runtime is under temp/gte-runtime and results are under sessions/gte-*.
 
 The three execution breakpoints sample before RTPS, between RTPS and RTPT, and after RTPT. CP2C.r holds packed rotation coefficients (12 fractional bits), translation, 16.16 offsets and H. CP2D.r holds signed vertex pairs and the screen FIFO. Read slot 14 after RTPS and slots 12 through 14 after RTPT. The depth FIFO ends at slot 19.
+
+### Focused projection checks
+
+With the scene launcher paused in the tested US level, run `node experiments/probe-stress.mjs 100` from `game-bridge/`. This advances one refresh per request inside a temporary trial and checks restoration. Quiet requests count separately. The focused probe checks two instructions, attaches four before/after hooks once using `arm`, records between `begin` and `end`, then removes hooks with `release` in cleanup. Scene capture uses this when supported. Older probes retain the full scan. If the instruction check fails, verify the game build and level.

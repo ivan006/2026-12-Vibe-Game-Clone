@@ -39,7 +39,7 @@ test('reserve IDs in local data even without a final scene',t=>{
  assert.equal(nextId(root,'SC'),'SC-037')
  assert.throws(()=>nextId(root,'SC','SC-036'))
 })
-test('mock Redux produces paired scene files from one frame and records the screenshot offset',t=>{
+for(const focused of [true,false])test('paired scene and screenshot timing, focused='+focused,t=>{
  const root=fixture(t),base=fileURLToPath(new URL('../',import.meta.url))
  for(const dir of ['launchers','01-world','02-hunt','03-information','04-understand','05-observation','06-awareness']){
    mkdirSync(join(root,dir))
@@ -58,6 +58,11 @@ test('mock Redux produces paired scene files from one frame and records the scre
  if(path==='lua/probe'){
  if(body?.startsWith('NONE '))tick+=Number(body.split(' ')[1])
  return Response.json({tick,pc:42,left:0,gpr:Array(34).fill(0)})}
+ if(path==='lua/gtecount' && ${focused}){
+   if(body==='ping'||body==='release')return Response.json({hooks:0,focused:false})
+   if(!['arm','begin','end'].includes(body))throw Error(body)
+   return Response.json({hooks:4,focused:true,generation:1,points,errors:0,active:body==='begin'})
+ }
  if(path==='lua/gtecount')return Response.json({hooks:body==='start'?2:0,points,errors:0})
  if(path==='lua/trial'){restored=body==='finish';return Response.json({ok:true})}
  if(path==='cpu/ram/raw'){

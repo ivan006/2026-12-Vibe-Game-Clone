@@ -137,12 +137,13 @@ export async function sampleTrial(opts,io) {
 const stepKey=async(key,n)=>(await command(['press',key,String(n)])).tick
 const probe=action=>api('lua/gtecount',action)
 
-async function captureOnce(delay) {
+async function captureOnce(delay,focused) {
   const beforeRAM=await snapshotRAM()
-  const startRes=await probe('start')
+  const startRes=await probe(focused?'begin':'start')
   if (!startRes.hooks)throw Error('No projection hooks. Check debugger mode.')
   const tick=await stepKey('NONE',1)
-  const capture=await probe('stop')
+  const capture=await probe(focused?'end':'stop')
+  if(focused && (capture.active || capture.hooks!==4 || capture.generation!==startRes.generation))throw Error('Unexpected projection sample')
   const afterRAM=await snapshotRAM()
   if(capture.errors)throw Error('Projection probe errors: '+capture.errors)
   const screenTick=delay?await stepKey('NONE',delay):tick
@@ -178,11 +179,21 @@ async function main() {
   const flow=await command(['status'])
   if(flow.running!==false||!flow.debugger||flow.isDynarec)throw Error('Use Start-Redux-Scene-Probe.cmd and pause Redux first.')
   const initial=await command(['regs'])
-  if(initial.left || (await probe('ping')).hooks)throw Error('Bridge already busy')
+  const status=await probe('ping')
+  const focused=status.focused===false
+  let armed=false
+  if(initial.left || status.hooks)throw Error('Bridge already busy')
   const {best,executed,attempts}=await sampleTrial(opts,{
     trial:action=>api('lua/trial',action),
     step:stepKey,
-    frame:()=>captureOnce(opts.screenDelay),
+    async frame(){
+      if(focused&&!armed){
+        const ready=await probe('arm')
+        if(!ready.focused||ready.hooks!==4)throw Error('Focused probe not ready')
+        armed=true
+      }
+      return captureOnce(opts.screenDelay,focused)
+    },
     async cleanup(){
       try{await command(['stop'])}finally{
         if((await probe('release')).hooks!==0)throw Error('Projection hooks still active')

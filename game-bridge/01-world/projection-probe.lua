@@ -3,13 +3,21 @@ local ffi=require('ffi')
 local bit=require('bit')
 local mem=ffi.cast('uint32_t*',P.getMemPtr())
 local hooks,stats,seen,ref,active={},nil,{},nil,false
+-- Known projection sites for the tested US build. Validate before attaching.
+local targets={0xAF6D8/4,0xB0360/4}
+local focused,generation=false,0
+local function validTargets()
+ for _,i in ipairs(targets) do if mem[i]~=0x4a280030 then return false end end
+ return true
+end
 local function clear()
+ focused=false
  active=false
  for _,h in ipairs(hooks) do h:remove() end
  hooks={}
 end
 local markers={}
-local function collect()
+local function collect(narrow)
  markers={}
  clear()
  seen={}
@@ -26,7 +34,7 @@ local function collect()
    local d,c=r.CP2D.r,r.CP2C.r
    pending=nil
    if bit.band(word,0x80000)==0 then a.skipped=a.skipped+1;return end
-   local t={cycle=tonumber(r.cycle),rows={}}
+   local t={generation=generation,cycle=tonumber(r.cycle),rows={}}
    local controls={}
    for j=0,7 do controls[#controls+1]=bit.tobit(c[j]) end
    for j=24,26 do controls[#controls+1]=bit.tobit(c[j]) end
@@ -40,6 +48,7 @@ local function collect()
   local function after()
    if not active or not pending then return end
    local t=pending;pending=nil
+   if t.generation~=generation then return end
    local dt=tonumber(r.cycle)-t.cycle
    if dt<0 or dt>100 then a.skipped=a.skipped+1;return end
    for k,row in ipairs(t.rows) do
@@ -56,6 +65,12 @@ local function collect()
   hooks[#hooks+1]=P.addBreakpoint(pc,'Exec',4,'Projection count',safe(before))
   hooks[#hooks+1]=P.addBreakpoint(pc+4,'Exec',4,'Depth check',safe(after))
  end
+ if narrow then
+  for _,i in ipairs(targets) do attach(i,tonumber(mem[i])) end
+  focused=true
+  a.sites=#targets
+  return
+ end
  for i=0,524286 do
   local w=mem[i]
   local op=bit.band(w,0xfe00003f)
@@ -68,12 +83,29 @@ local function collect()
 end
 P.WebServer.Handlers.gtecount=function(req)
  local action=req.body
- if action=='start' then collect()
+ if action=='arm' then
+  if #hooks>0 then return '{"error":"Projection probe busy"}' end
+  if not validTargets() then return '{"error":"Expected projection sites are absent"}' end
+  if not pcall(collect,true) then clear();return '{"error":"Could not attach projection hooks"}' end
+ elseif action=='begin' then
+  if not focused or active or #hooks~=4 then return '{"error":"Focused probe not ready"}' end
+  if not validTargets() then return '{"error":"Projection sites changed"}' end
+  generation=generation+1
+  markers={}
+  for k in pairs(stats) do if k~='sites' then stats[k]=0 end end
+  active=true
+ elseif action=='end' then
+  if not focused or not active then return '{"error":"No active sample"}' end
+  active=false
+ elseif action=='start' then collect(false)
  elseif action=='baseline' then clear();ref=seen
  elseif action=='stop' then clear()
  elseif action=='release' then markers={}; clear();seen={};ref=nil end
  local out={}
- if action=='stop' then out[1]='"points":['..table.concat(markers,',')..']' end
+ if action=='stop' or action=='end' then out[1]='"points":['..table.concat(markers,',')..']' end
+ out[#out+1]='"focused":'..tostring(focused)
+ out[#out+1]='"active":'..tostring(active)
+ out[#out+1]='"generation":'..generation
  for k,v in pairs(stats or {}) do out[#out+1]='"'..k..'":'..tostring(v) end
  out[#out+1]='"hooks":'..#hooks
  return '{'..table.concat(out,',')..'}'

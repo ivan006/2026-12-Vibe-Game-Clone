@@ -174,3 +174,19 @@ The 49 × 41 bounding rectangle contains 128 sites measured once, 1,689 repeated
 ## Scout 02 — 2027-01-01
 
 Cumulative replay 2027-01-01_Scout-02 retains the 23 Scout 01 samples plus ten new ones. Down past the blue building filled 128 missing sites by sample 26. Moving left filled the last 64 by sample 31. All 2,009 sites in the original bounds were measured, plus 536 beyond. The 65 × 49 expanded rectangle has 640 unseen sites and no recorded height conflicts. Stopped near the yellow building after taking damage. Redux paused, no hooks. No whole-level coverage claim.
+
+## Buddy control — 2027-01-01
+
+Local trial 03-information/data/2027-01-01T07-48-21-380Z_Buddy-control/ used the same paused baseline for six runs. With and without Triangle 6 plus 60 released ticks, compare 24 ticks of idle, Left and Right. Original view inconclusive. After switching, one nine-part group matched uniquely in all three trials and projected over the blue buddy. Its mean X shifted −992 and +1053 relative to idle. Groups 7, 7, 5 respectively. Same shape set in OA-028 group 4. Colour reflects group order only. Restoration verified by CPU registers, pause and zero hooks.
+
+## Partial buddy tracking — 2027-01-01
+
+OA-009 camera turn retained five of nine parts. The median shared-part shift was 0.34 horizontal units. The earlier switched-buddy trials gave X shifts of −1022 and +982 using this estimator. The original full-centroid measurements above use a different method. Live Buddy-turn recovered all nine after movement but missed intermediate frames. Two runs ended with HTTP 500 starting the projection probe. Both restored paused CPU state and released all hooks. Combined movement and turn still needs a complete live trial.
+
+## Focused probe stress test — 2027-01-01
+
+Old full scan returned HTTP 500 at start. After a fresh Quick Slot 1 launch, 100 focused requests completed with 39,000 rows. 51 had terrain, 79 had entity samples, 49 had both and 19 were quiet. Four subsequent idle/turn and Right comparisons completed. Paused register state restored and hooks released. Restarting Redux also changed conditions, so the original fault remains unproven. Grouping nearby entities still limits tracking.
+
+## Buddy beside bench — 2027-01-01
+
+Local 03-information/data/2027-01-01T07-59-49-906Z_Buddy-neighbors/ used six restored runs. Triangle 6, release 84, Select or idle 6, release 54, then Left, idle or Right for 18. The nine-part sequence from Buddy-control switch-NONE group 7 matched once per view, including two 19-part proximity groups. All six projected bounds covered the controlled figure near the pond. Both idle estimates rounded to X 4036, Z 14610 despite rotation. One neighbouring figure shared eight part signatures. The estimator identifies a previously calibrated appearance, not control ownership after another switch. Starting registers and pause restored, no hooks.
