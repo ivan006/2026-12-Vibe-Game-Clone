@@ -4,7 +4,7 @@
 
 Interpret the raw data and record what the evidence supports as **observations**.
 
-An **observation interpretation map** explains how to read the selected values. For terrain, match packed screen coordinates to projected grid points before deciding which points connect. The [interpreter](../game-bridge/03-understand/observe.mjs) applies the map.
+An **observation interpretation map** explains how to read the selected values. For terrain, match packed screen coordinates to projected grid points before deciding which points connect. The [interpreter](../reference%20material%20collection%20process/03-understand/observe.mjs) applies the map.
 
 **Hand off** the rule, the test that supports it and a case where it fails. If the PC changes, group rows by PC and try terrain(rows, pc) on each. Reject incomplete or contradictory grids. Record the game build, situation, input and counterexamples with future findings. Preserve old IDs. Update the relevant map and test when a new observation changes the interpretation.
 
@@ -18,7 +18,7 @@ Run node experiments/gte-study.mjs on its own. Open lab.html in the printed sess
 
 ## Controlled buddy
 
-Use [compareTrials](../game-bridge/03-understand/player.mjs) with entity samples from idle, Left and Right at equal times from one baseline. Check projected bounds against the screen. Group colours follow enumeration order. A unique opposing X response suggests control for that camera angle. Missing matches are inconclusive. The centroid is an estimate.
+Use [compareTrials](../reference%20material%20collection%20process/03-understand/player.mjs) with entity samples from idle, Left and Right at equal times from one baseline. Check projected bounds against the screen. Group colours follow enumeration order. A unique opposing X response suggests control for that camera angle. Missing matches are inconclusive. The centroid is an estimate.
 
 Use followGroup with a previously identified group and the next frame’s clusters. Prefer a unique full match. Otherwise require a unique majority of at least three distinct parts. Median shared-part displacement estimates movement without shifting the anchor when parts disappear. Treat null as missing evidence. Similar characters can share part shapes, so verify against input and screen position.
 
@@ -32,7 +32,7 @@ An **observation** is what we understood from one witnessing, saved as a timesta
 
 ## Offline example
 
-From `game-bridge/` with Node 22, use an unused timestamp. This example needs the local OA-006 capture. Both commands refuse to overwrite existing files.
+From `reference material collection process/` with Node 22, use an unused timestamp. This example needs the local OA-006 capture. Both commands refuse to overwrite existing files.
 
 ```powershell
 $id = (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss') + '_Terrain'
@@ -46,11 +46,11 @@ The default export shows marker cubes. Use --surface for a partial diagnostic me
 
 ## Export a terrain surface
 
-From `game-bridge/`, run the following with an unused timestamp and a local terrain capture containing selected packets or the legacy OA-007 matched rows.
+From `reference material collection process/`, run the following with an unused timestamp and a local terrain capture containing selected packets or the legacy OA-007 matched rows.
 
 ```powershell
 $id = (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss') + '_Terrain-surface'
 node 03-understand/observe.mjs 02-scout/raw-data/2026-12-31_18-30-28_OA-007_Diagonals/match0.json $id --surface
 ```
 
-The [surface map](../game-bridge/03-understand/surface.mjs) preserves planar quads and complete triangle pairs, shares measured vertices and leaves unsupported cells open. Groups indicate height range per face. Packet matches establish prepared geometry only. No collision, texture or walkability claims.
+The [surface map](../reference%20material%20collection%20process/03-understand/surface.mjs) preserves planar quads and complete triangle pairs, shares measured vertices and leaves unsupported cells open. Groups indicate height range per face. Packet matches establish prepared geometry only. No collision, texture or walkability claims.

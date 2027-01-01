@@ -8,7 +8,7 @@ Run the game. Its runtime variables describe what is available to inspect at thi
 
 **Hand off** the game build, level, save slot, camera view and whether Redux is paused. Battle Hill was last reported in slot 1. Verify before loading.
 
-Run commands from `game-bridge/` unless stated otherwise. [Controls](#emulator-keyboard-controls) · [Launch modes](#launch-modes) · [Capture a situation](reference-material-04-situation.md#capture-a-situation)
+Run commands from `reference material collection process/` unless stated otherwise. [Controls](#emulator-keyboard-controls) · [Launch modes](#launch-modes) · [Capture a situation](reference-material-04-situation.md#capture-a-situation)
 
 **Check first.** Run `node launchers/redux.mjs status`. If HTTP fails, look for an existing window. Ivan closes Redux. Never launch a second instance. Preserve saves and report when paused. Stop immediately when asked to wait.
 
@@ -16,7 +16,7 @@ Run commands from `game-bridge/` unless stated otherwise. [Controls](#emulator-k
 
 ## Basic screenshots
 
-Run `node launchers/redux.mjs screen` to save a PNG in ignored `game-bridge/sessions/`. Native HTTP is enough. Compare screenshots before and after short inputs. Check scale, framing, routes and which details are painted. Verify the disc and slot before loading. Record the input and time between shots. A still image alone cannot establish whether a slope is walkable.
+Run `node launchers/redux.mjs screen` to save a PNG in ignored `reference material collection process/sessions/`. Native HTTP is enough. Compare screenshots before and after short inputs. Check scale, framing, routes and which details are painted. Verify the disc and slot before loading. Record the input and time between shots. A still image alone cannot establish whether a slope is walkable.
 
 ### Emulator keyboard controls
 
@@ -42,7 +42,7 @@ Source — [JDStuart, Team Buddies guide, Controls](https://gamefaqs.gamespot.co
 
 Relative to `%USERPROFILE%` on this PC.
 
-- Bridge — `game-bridge/` in this repository. See this guide and ignored `local.json`.
+- Bridge — `reference material collection process/` in this repository. See this guide and ignored `local.json`.
 - Emulator — `Documents\Codex\2026-12-30\referenced-chatgpt-conversation-this-is-an\work\redux\pcsx-redux.exe`
 - Archive — `Downloads\pcsx-redux-nightly-36290.20261230.17-x64.zip`
 - BIOS — `Downloads\bios\scph5501.bin`
@@ -65,7 +65,7 @@ Use the bridge when you need to know what changed between pictures. Redux HTTP d
 
 ### Bridge setup
 
-Local PCSX-Redux diagnostics using its HTTP server and a Lua handler. Node 22. Run `npm.cmd ci` for image analysis and tests. The launcher and CPU trace need no packages. Run commands in `game-bridge/`.
+Local PCSX-Redux diagnostics using its HTTP server and a Lua handler. Node 22. Run `npm.cmd ci` for image analysis and tests. The launcher and CPU trace need no packages. Run commands in `reference material collection process/`.
 
 ### Windows setup
 
@@ -111,7 +111,7 @@ Run `npm.cmd test` offline.
 
 ### Local files
 
-Run commands from the repository’s `game-bridge` folder. Offline test fixtures go to `temp/`. Screenshots, traces and observation reports go to `sessions/`. Both folders are ignored by Git. Keep any sessions you want to analyse later. The launcher still deploys its Lua runtime copy next to the external emulator.
+Run commands from the repository’s `reference material collection process` folder. Offline test fixtures go to `temp/`. Screenshots, traces and observation reports go to `sessions/`. Both folders are ignored by Git. Keep any sessions you want to analyse later. The launcher still deploys its Lua runtime copy next to the external emulator.
 
 ### GPU diagnostics
 
@@ -127,11 +127,11 @@ From paused Redux, run `node experiments/select-study.mjs` for idle, repeated ta
 
 ### Runtime bindings
 
-The [Lua probe](../game-bridge/01-run-world/projection-probe.lua) is an optional extension to the bridge probe for debugger plus interpreter sessions. It scans the first 2 MiB for RTPS/RTPT, hooks up to 512 sites and samples only shifted operations. Use the existing emulator management instructions before launching. The base probe alone lacks this handler.
+The [Lua probe](../reference%20material%20collection%20process/01-run-world/projection-probe.lua) is an optional extension to the bridge probe for debugger plus interpreter sessions. It scans the first 2 MiB for RTPS/RTPT, hooks up to 512 sites and samples only shifted operations. Use the existing emulator management instructions before launching. The base probe alone lacks this handler.
 
 Each row contains PC, signed input X/Y/Z from CP2D 0–5, packed CP2C 0–7 (rotation and translation), CP2C 24–26 (offsets and H), resulting depth and packed screen XY. The post-instruction hook reads CP2D 17–19 and 12–14. A transform can include object motion.
 
-For a new authorized experiment, start paused. Take [snapshotRAM](../game-bridge/01-run-world/runtime.mjs) before stepping, POST start to lua/gtecount, step one VSync, POST stop and take the second snapshot. Always POST release in finally. Pass the stop result and both snapshots to interpretFrame. Keep snapshots in memory. A quiet frame can yield no changed coordinates. The packet check covers only changed 0x34 and 0x3C packets with matching lengths. It does not prove GPU execution.
+For a new authorized experiment, start paused. Take [snapshotRAM](../reference%20material%20collection%20process/01-run-world/runtime.mjs) before stepping, POST start to lua/gtecount, step one VSync, POST stop and take the second snapshot. Always POST release in finally. Pass the stop result and both snapshots to interpretFrame. Keep snapshots in memory. A quiet frame can yield no changed coordinates. The packet check covers only changed 0x34 and 0x3C packets with matching lengths. It does not prove GPU execution.
 
 ### GTE geometry experiment
 
@@ -141,4 +141,4 @@ The three execution breakpoints sample before RTPS, between RTPS and RTPT, and a
 
 ### Focused projection checks
 
-With the situation launcher paused in the tested US level, run `node experiments/probe-stress.mjs 100` from `game-bridge/`. This advances one refresh per request inside a temporary trial and checks restoration. Quiet requests count separately. The focused probe checks two instructions, attaches four before/after hooks once using `arm`, records between `begin` and `end`, then removes hooks with `release` in cleanup. Situation capture uses this when supported. Older probes retain the full scan. If the instruction check fails, verify the game build and level.
+With the situation launcher paused in the tested US level, run `node experiments/probe-stress.mjs 100` from `reference material collection process/`. This advances one refresh per request inside a temporary trial and checks restoration. Quiet requests count separately. The focused probe checks two instructions, attaches four before/after hooks once using `arm`, records between `begin` and `end`, then removes hooks with `release` in cleanup. Situation capture uses this when supported. Older probes retain the full scan. If the instruction check fails, verify the game build and level.

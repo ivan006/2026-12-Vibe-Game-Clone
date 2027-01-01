@@ -1,7 +1,7 @@
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { mkdir } from 'node:fs/promises'
-await mkdir('../game-bridge/sessions/oa001',{recursive:true})
+await mkdir('../reference material collection process/sessions/oa001',{recursive:true})
 const s=await createServer({server:{host:'127.0.0.1',port:4197},plugins:[{name:'route',enforce:'pre',transform(code,id){
  if(id.endsWith('/main.ts'))return code.split('let acc =')[0]+ `
  scaleRunner(follow.scale)
@@ -23,7 +23,7 @@ try{
  for(const frame of [150,1150,1170,1190,1230,1280,1330,1450,1900]){
  result=await page.evaluate(n=>window.advance(n),frame-last)
  console.log(frame,result)
- await page.screenshot({path:'../game-bridge/sessions/oa001/demo-'+frame+'.png'})
+ await page.screenshot({path:'../reference material collection process/sessions/oa001/demo-'+frame+'.png'})
  last=frame
  }
  if(result[2]!=='3/3')throw Error('Demo incomplete')

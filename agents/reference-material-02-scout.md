@@ -6,13 +6,13 @@ Search the available signals for what matters to a question. Keep the selected v
 
 An **observation type map** tells us which runtime variables to look at for a question. To study the shape of a hill, select terrain points, including those outside the current view. To study movement, compare positions after input with positions during idle.
 
-**Hand off** the question, selected variables and why each matters. See the [collector](../game-bridge/02-scout/collect.mjs) and maps for [terrain](../game-bridge/02-scout/terrain.mjs), [projection](../game-bridge/02-scout/projection.mjs), [motion](../game-bridge/02-scout/motion.mjs), [entities](../game-bridge/02-scout/entities.mjs) and [packets](../game-bridge/02-scout/entity-packets.mjs).
+**Hand off** the question, selected variables and why each matters. See the [collector](../reference%20material%20collection%20process/02-scout/collect.mjs) and maps for [terrain](../reference%20material%20collection%20process/02-scout/terrain.mjs), [projection](../reference%20material%20collection%20process/02-scout/projection.mjs), [motion](../reference%20material%20collection%20process/02-scout/motion.mjs), [entities](../reference%20material%20collection%20process/02-scout/entities.mjs) and [packets](../reference%20material%20collection%20process/02-scout/entity-packets.mjs).
 
 ## Keep the relevant raw data
 
 Keep the selected values and their capture context together. Keep it local in Git-ignored `02-scout/raw-data/<id>/`. Keep screenshots, trial scripts and legacy captures local too.
 
-**Hand off** the capture ID, inputs, timing, local data path and any missing samples. Offline bridge tests use ignored `game-bridge/temp/`.
+**Hand off** the capture ID, inputs, timing, local data path and any missing samples. Offline bridge tests use ignored `reference material collection process/temp/`.
 
 For a live frame, call `collect('terrain', [frame], before, after)` with the stop response and RAM snapshots. Persist only its returned JSON in the raw data folder.
 
