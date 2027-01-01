@@ -107,22 +107,21 @@
       );
       camera.attachControl(canvas, true);
       camera.wheelDeltaPercentage = 0.01;
-      camera.minZ = 0.01;
-      camera.maxZ = 100000;
 
       const hemi = new BABYLON.HemisphericLight(
         "hemi",
         new BABYLON.Vector3(0, 1, 0),
         scene,
       );
-      hemi.intensity = 0.85;
+      hemi.intensity = 1.2;
+      hemi.groundColor = new BABYLON.Color3(0.55, 0.55, 0.6); // Brightens undersides & shadowed areas
 
       const sun = new BABYLON.DirectionalLight(
         "sun",
         new BABYLON.Vector3(-0.6, -1, -0.5),
         scene,
       );
-      sun.intensity = 0.85;
+      sun.intensity = 1.0;
 
       const rampTex = new BABYLON.DynamicTexture(
         "heightRamp",
@@ -137,6 +136,8 @@
       heightMat.diffuseTexture = rampTex;
       heightMat.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
       heightMat.backFaceCulling = false;
+      heightMat.twoSidedLighting = true; // Lights both sides regardless of normal direction
+      heightMat.wireframe = true;
 
       function updateRampTexture() {
         const ctx = rampTex.getContext();
@@ -274,6 +275,9 @@
         camera.radius = extent * 1.8;
         camera.lowerRadiusLimit = extent * 0.1;
         camera.upperRadiusLimit = extent * 20;
+
+        camera.minZ = Math.max(0.01, extent * 0.001);
+        camera.maxZ = extent * 20;
 
         statusEl.textContent = `${fileName}: ${vertCount.toLocaleString()} verts, ${triCount.toLocaleString()} tris (H: ${minY.toFixed(2)} to ${maxY.toFixed(2)})`;
       }
