@@ -2,10 +2,6 @@
 
 [The 7 steps of awareness](reference-material.md) · Step 1 of 7
 
-Helping an AI see beyond screenshots is a labor of love. It helps us understand what it means to see in the first place. I call this framework **The 7 steps of awareness**. — Ivan
-
-When you learn something at any step, leave the next AI enough to follow your reasoning. Keep repeatable instructions here and dated findings in [history.md](../game-bridge/history.md). Separate measurements, guesses and Ivan’s judgement.
-
 **Runtime variables** are the values in the running game. A screenshot shows one visible result of those values. Team Buddies is the reference for the browser project. Distinguish measured behaviour from visual estimates.
 
 **Hand off** the game build, level, save slot, camera view and whether Redux is paused. Battle Hill was last reported in slot 1. Verify before loading.
