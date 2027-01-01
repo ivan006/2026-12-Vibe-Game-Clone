@@ -12,22 +12,22 @@ import { inflateSync, deflateSync, crc32 } from "node:zlib";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const map = {
-  "2088cc": "00a2e8",
-  287040: "22b14c",
-  "50ae46": "b5e61d",
-  a4df56: "efe4b0",
-  ffda42: "fff200",
-  ff922b: "ff7f27",
-  965738: "b97a57",
-  aaaabb: "c3c3c3",
-  ffffff: "ffffff",
-  "101e30": "000000",
-  "85d452": "b5e61d",
-  "20834b": "22b14c",
-  e5bf78: "efe4b0",
-  be8260: "b97a57",
-  "77bf40": "b5e61d",
-  a69bb8: "7092be",
+  "00a2e8": "000000",
+  "22b14c": "303030",
+  b5e61d: "606060",
+  efe4b0: "808080",
+  fff200: "989898",
+  ff7f27: "B0B0B0",
+  b97a57: "D3D3D3",
+  c3c3c3: "F5F5F5",
+  ffffff: "FFFFFF",
+  "000000": "000000",
+  b5e61d: "b5e61d",
+  "22b14c": "22b14c",
+  efe4b0: "efe4b0",
+  b97a57: "b97a57",
+  b5e61d: "b5e61d",
+  "7092be": "7092be",
 };
 const chunk = (name, data) => {
   const b = Buffer.alloc(data.length + 12);

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terrain Palette</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #14171c;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        padding: 2rem;
+      }
+      .palette-grid {
+        /*display: flex;*/
+        /*flex-wrap: wrap;*/
+        gap: 0.75rem;
+        max-width: 760px;
+      }
+      .swatch {
+        padding: 0.75rem 1.1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        /*user-select: all;*/
+      }
+    </style>
+  </head>
+  <body>
+    <div id="palette" class="palette-grid"></div>
+
+    <script>
+      const palette = [
+        "00a2e8",
+        "22b14c",
+        "b5e61d",
+        "efe4b0",
+        "fff200",
+        "ff7f27",
+        "b97a57",
+        "c3c3c3",
+        "ffffff",
+      ];
+
+      // const palette = [
+      //         "00a2e8", #000000
+      //         "22b14c",#303030
+      //         "b5e61d", #606060
+      //         "efe4b0",#808080
+      //         "fff200",#989898
+      //         "ff7f27",#B0B0B0
+      //         "b97a57",#C0C0C0< cut me
+      //         "c3c3c3", #D3D3D3
+      //         "ffffff", #F5F5F5
+      //       ];#FFFFFF
+      const names = [
+        "Water",
+        "Plain",
+        "Rise",
+        "Bank",
+        "Hill",
+        "Plateau",
+        "Rock",
+        "Ridge",
+        "Peak",
+      ];
+
+      const container = document.getElementById("palette");
+
+      function getContrastText(hex) {
+        const r = parseInt(hex.slice(0, 2), 16) / 255;
+        const g = parseInt(hex.slice(2, 4), 16) / 255;
+        const b = parseInt(hex.slice(4, 6), 16) / 255;
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return luminance > 0.55 ? "#111827" : "#ffffff";
+      }
+
+      names.forEach((name, i) => {
+        const hex = palette[i];
+        const chip = document.createElement("div");
+        chip.className = "swatch";
+        chip.style.backgroundColor = `#${hex}`;
+        chip.style.color = getContrastText(hex);
+        chip.textContent = `${name} #${hex}`;
+        container.appendChild(chip);
+      });
+    </script>
+  </body>
+</html>
