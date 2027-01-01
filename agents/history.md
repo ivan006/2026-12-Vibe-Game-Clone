@@ -150,3 +150,19 @@ Keep the original decision above. Use Inspiration Engineering only where it reso
 - Represent the visible relationships in an observation OBJ. Label inferred depth, unseen sides and alternate designs separately. Compare the current opening against an original variation in the Observation Sandbox.
 - Apply the useful change in Tea Buddies with camera, controls and character scale held fixed. Check sight lines, traversal, all deliveries and restart. Leave preference open for Ivan.
 - Stop when the new view and play test answer the question. Keep camera timing a separate experiment.
+
+## Worldview coverage check — 2027-01-01
+
+Across 11 saved scene OBJs, both SC-002 variants and SC-003 reuse the SC-001 terrain source. SC-004 adds no sites. SC-005 shares 20 sites and 11 complete faces with SC-001, with 102 additional sites and no conflicting heights. SC-006 lacks a surface. SC-007 through SC-010 have no common sites with earlier captures. The closest measured SC-009 and SC-010 sites are 512 units apart, one observed grid interval. Try an intermediate capture and require shared faces on both sides before linking them. No player route or common origin inferred.
+
+## Terrain points across views — 2027-01-01
+
+The raw site check found a common 425-point rectangle across the OA-009 camera turn and 153 matching points across OA-021 and OA-022. OA-024, OA-026, OA-027 and OA-028 form a chain of three 17-point lines with 3, 2 and 2 distinct heights respectively. All five comparisons changed transforms without height disagreements. This supports consistent coordinates in these trials. The face-only coverage report misses these lines. Keep lines separate from face evidence.
+
+## Boundary check — 2027-01-01
+
+Across 12 saved captures, OA-024 → OA-026 → OA-027 → OA-028 (SC-007 through SC-010) passed three boundary checks in +Z, +X and −Z order in raw coordinates. Each 17-point line has a measured row one grid interval away on each side. Five comparisons involving short three-point lines failed the boundary check. This establishes sample adjacency only. The player path, mesh connectivity and a link from SC-010 to SC-007 remain unverified.
+
+## Scout 01 — 2027-01-01
+
+Slot 1, controlled movement. From the fenced bend, crossed the pond, followed the path past the brown clearing and blue building, passed crates and returned to the fence. Local inputs, ticks and filtered measurements in game-bridge/03-information/data/2027-01-01_Scout-01/. Across 23 samples the union grew from 425 to 1,817 horizontal sites without conflicting heights. Consecutive samples shared at least 225 sites. The last view matched all 425 initial sites across seven heights with a changed transform. This confirms a return to the sampled region, not the same player position or complete level coverage. Redux left paused with zero projection hooks.

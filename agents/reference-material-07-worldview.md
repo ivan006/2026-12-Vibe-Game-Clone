@@ -2,8 +2,18 @@
 
 [The 7 steps of awareness](reference-material.md) · Step 7 of 7
 
-A **worldview** is what we understand about the whole world across multiple scenes. This is a proposed step. No export format has been chosen.
+A **worldview** is what we understand about the whole world across multiple scenes. The first [terrain tool](../game-bridge/07-worldview/terrain.mjs) combines two named OBJ surfaces in a shared coordinate system.
+
+From `game-bridge/`, run `node 07-worldview/terrain.mjs --demo` for an original test hill, or `node 07-worldview/terrain.mjs A.obj TerrainA B.obj TerrainB` with your own files and exact OBJ object names. Outputs stay local under `07-worldview/worldviews/`. Blue marks the first view, gold the overlap and green the second. Boundary vertices are split for colour.
+
+The tool requires one exact shared face, rejects conflicting heights and leaves missing faces open. It assumes matching axes, scale and triangulation. It cannot infer camera alignment or resolve alternate subdivisions. A repeated view adds no coverage.
 
 For example, if two views show the same hill, check that several fixed points line up before treating it as one place. Keep moving characters tied to their capture times. Leave unseen ground unknown.
 
+Run `node 07-worldview/coverage.mjs` from `game-bridge/` to compare saved scenes offline. It checks named terrain surfaces in filename order. New sites are relative to one earlier match. For disjoint samples, gap is the shortest horizontal distance to an earlier measured site in OBJ units. A small gap alone cannot establish alignment.
+
 **Hand off** the scene IDs, shared landmarks, areas still unseen and any contradictions. Keep repeatable commands and safeguards here. Append experiment IDs, input conditions, measurements, limitations and open questions to [history.md](history.md). Preserve earlier findings when a later trial changes the conclusion.
+
+Use `node 07-worldview/sites.mjs` to compare saved raw terrain samples before concluding that scenes are separate. A shared line can indicate adjacent samples. Only the face check establishes overlapping measured surface coverage.
+
+In the site report, `neighbor` gives the direction from the first sample to the second in raw X/Z coordinates. Require matching heights along a continuous line, samples on opposite sides and a complete row behind each side. Null means this test did not establish an edge. OBJ export reverses Z.
