@@ -50,20 +50,21 @@ export function interpret(data) {
   throw Error('Unknown observation type')
 }
 
-// Marker cubes only. No links between samples, including across missing cells.
+// Marker pyramids only. The first vertex of each is the tip: the measured point. No links between samples, including across missing cells.
 export function toOBJ(data) {
   const {groups,half,stats}=interpret(data)
   const out=['# '+data.type+' | measured centres X,-Y,-Z | '+JSON.stringify(stats),'s off']
-  const faces=[[1,4,3,2],[5,6,7,8],[1,2,6,5],[4,8,7,3],[1,5,8,4],[2,3,7,6]]
+  const faces=[[2,3,4,5],[1,3,2],[1,4,3],[1,5,4],[1,2,5]]
   let base=0
   for(const {name,color,points} of groups.values()) {
     out.push('g '+name)
     const rgb=color.match(/../g).map(h=>(parseInt(h,16)/255).toFixed(6)).join(' ')
     for(const [x,y,z] of points) {
-      for(const dz of [-half,half]) for(const [dx,dy] of [[-half,-half],[half,-half],[half,half],[-half,half]])
-        out.push(['v',x+dx,-y+dy,-z+dz,rgb].join(' '))
+      out.push(['v',x,-y,-z,rgb].join(' '))
+      for(const [dx,dz] of [[-half,-half],[half,-half],[half,half],[-half,half]])
+        out.push(['v',x+dx,-y-2*half,-z+dz,rgb].join(' '))
       for(const face of faces) out.push('f '+face.map(i=>base+i).join(' '))
-      base+=8
+      base+=5
     }
   }
   if(!base) throw Error('No measured points to export')

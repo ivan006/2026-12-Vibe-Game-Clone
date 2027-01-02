@@ -12,8 +12,11 @@ test('curate raw values, round trip through JSON, interpret only measured centre
   assert.equal(data.extra,undefined)
   assert.equal(interpret(data).stats.grid.match,false)
   const obj=toOBJ(JSON.parse(JSON.stringify(data)))
-  assert.equal(obj.match(/^v /gm).length,24)
-  assert.equal(obj.match(/^f /gm).length,18)
+  assert.equal(obj.match(/^v /gm).length,15)
+  assert.equal(obj.match(/^f /gm).length,15)
+  // The first vertex of each pyramid is its tip, on the measured point.
+  const tips=obj.split('\n').filter(l=>l.startsWith('v ')).filter((_,i)=>i%5===0).map(l=>l.split(' ').slice(1,4).map(Number))
+  assert.deepEqual(tips,data.rows.map(([,x,y,z])=>[x,0-y,0-z]))
   assert.match(obj,/g H256/)
 })
 test('stage 3 stores selected screen words, not RAM or interpreted coordinates',()=>{

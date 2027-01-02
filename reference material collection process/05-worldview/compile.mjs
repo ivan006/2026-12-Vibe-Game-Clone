@@ -5,23 +5,35 @@ import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-// Each entity marker is a cube: 6 faces in a row. Match cubes by rounded centre.
+// A marker is a set of connected faces. A pyramid (5 vertices) marks its tip,
+// an older cube (8 vertices) marks its centre.
 export function markers({obj}){
-  const vertices=[],cubes=new Map()
-  let entity=false,faces=[]
+  const vertices=[],faces=[],parent=new Map()
+  const root=i=>{while(parent.get(i)!==i) i=parent.get(i);return i}
+  let entity=false
   for(const line of obj.split(/\r?\n/)){
     const [op,...args]=line.trim().split(/\s+/)
     if(op==='v') vertices.push(args.slice(0,3).map(Number))
     if(op==='o') entity=/Entities$/.test(args[0])
     if(op!=='f'||!entity) continue
-    faces.push(args.map(n=>vertices[Number(n)-1]))
-    if(faces.length<6) continue
-    const corners=[...new Map(faces.flat().map(p=>[p.join(),p])).values()]
-    const centre=[0,1,2].map(i=>Math.round(corners.reduce((t,p)=>t+p[i],0)/corners.length))
-    cubes.set(centre.join(),faces)
-    faces=[]
+    const ids=args.map(n=>Number(n)-1)
+    for(const i of ids) if(!parent.has(i)) parent.set(i,i)
+    for(const i of ids) parent.set(root(i),root(ids[0]))
+    faces.push(ids)
   }
-  return cubes
+  const shapes=new Map()
+  for(const ids of faces){
+    const key=root(ids[0])
+    if(!shapes.has(key)) shapes.set(key,[])
+    shapes.get(key).push(ids)
+  }
+  const found=new Map()
+  for(const shape of shapes.values()){
+    const ids=[...new Set(shape.flat())].sort((a,b)=>a-b)
+    const point=ids.length===5?vertices[ids[0]]:[0,1,2].map(i=>ids.reduce((t,n)=>t+vertices[n][i],0)/ids.length)
+    found.set(point.map(Math.round).join(),shape.map(face=>face.map(n=>vertices[n])))
+  }
+  return found
 }
 
 export function compile(files){
