@@ -70,4 +70,10 @@ async function start(){
   },true)
   if(query.has('edit'))await open()
 }
-start().catch(e=>{document.body.innerText='Unable to open world. '+String(e)})
+start().catch(e=>{
+  const message=document.createElement('pre')
+  message.setAttribute('role','alert')
+  message.style.cssText='margin:0;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:100vh;cursor:text'
+  message.textContent='Unable to open world. '+String(e)
+  document.body.replaceChildren(message)
+})

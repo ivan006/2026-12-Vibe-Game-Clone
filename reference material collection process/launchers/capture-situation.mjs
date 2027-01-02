@@ -1,3 +1,5 @@
+import {selectEntityPackets} from '../02-scout/entity-packets.mjs'
+import {entitySurfaces} from '../03-understand/entity-surfaces.mjs'
 import {existsSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs'
 import {resolve, dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -161,8 +163,9 @@ async function captureOnce(delay,focused) {
   if (terrainData.rows.length) {
     try {
       entData = collect('entities', [capture])
+      entData.packets = selectEntityPackets(entData,beforeRAM,afterRAM)
       const ps = parts(entData)
-      entSummary = {parts: ps.length, clusters: clusters(ps).length, rows: entData.rows.length}
+      entSummary = {parts: ps.length, clusters: clusters(ps).length, rows: entData.rows.length, packets: entData.packets.length}
     } catch (e) {
       entSummary = {error: e.message}
     }
@@ -238,6 +241,7 @@ async function main() {
   execFileSync(process.execPath, observeArgs, {cwd: ROOT, stdio: 'inherit'})
 
   const situationSources = [terrainObjName]
+  const surfaceFiles=[]
   if (best.entSummary?.parts) {
     const entObjId = `${ts}_${oaId}_Entities`
     execFileSync(process.execPath, [
@@ -246,6 +250,17 @@ async function main() {
       entObjId,
     ], {cwd: ROOT, stdio: 'inherit'})
     situationSources.push(`${entObjId}.obj`)
+  }
+
+  if(best.entSummary?.parts){
+    const {obj,report}=entitySurfaces(best.entData)
+    const prefix=resolve(ROOT,'03-understand/observations',ts+'_'+oaId+'_Entity-surfaces')
+    writeFileSync(prefix+'.json',JSON.stringify(report,null,2),{flag:'wx'})
+    surfaceFiles.push(prefix+'.json')
+    if(report.faces){
+      writeFileSync(prefix+'.obj',obj,{flag:'wx'})
+      surfaceFiles.push(prefix+'.obj')
+    }
   }
 
   let situationObjPath = null
@@ -271,6 +286,7 @@ async function main() {
     grid: best.grid,
     diagonals: best.diag,
     entities: best.entSummary,
+    surfaceFiles,
     observations: situationSources.map(n => `${ROOT}/03-understand/observations/${n}`),
     situationObj: situationObjPath,
     situationPng: situationPngPath,

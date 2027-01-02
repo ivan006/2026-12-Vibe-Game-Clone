@@ -51,7 +51,7 @@ for(const focused of [true,false])test('paired situation and screenshot timing, 
  let tick=0,ram=0,restored=false
  const row=(pc,x,y)=>[pc,x,y,0,4096,0,4096,0,4096,0,0,1024,0,0,256,1024,((y/4)<<16)|(x/4)]
  const points=[[0,0],[512,0],[0,512],[512,512]].map(([x,z])=>{const r=row(0x800af6d8,x,0);r[3]=z;r[15]+=z;r[16]=x+z*100;return r})
- points.push(row(0x800b0360,32,0))
+ for(const [x,y] of [[32,0],[64,0],[32,32],[64,32]])points.push(row(0x800b0360,x,y))
  globalThis.fetch=async(url,{body}={})=>{
  const path=url.split('/api/v1/')[1]
  if(path==='execution-flow')return Response.json({running:false,debugger:true,isDynarec:false})
@@ -67,7 +67,9 @@ for(const focused of [true,false])test('paired situation and screenshot timing, 
  if(path==='lua/trial'){restored=body==='finish';return Response.json({ok:true})}
  if(path==='cpu/ram/raw'){
  const words=new Int32Array(524288)
- if(ram++){words[0]=12<<24;words[1]=60<<24;for(let i=0;i<4;i++)words[2+3*i]=points[i][16]}
+ if(ram++){words[0]=12<<24;words[1]=60<<24;for(let i=0;i<4;i++)words[2+3*i]=points[i][16]
+ words[16]=12<<24;words[17]=60<<24
+ for(let i=0;i<4;i++){words[18+3*i]=points[i+4][16];words[19+3*i]=((i+2)<<16)+10+i}}
  return new Response(words.buffer)}
  if(path==='screen/still')return new Response(Buffer.from('89504e470d0a1a0a','hex'))
  throw Error(path)}
@@ -81,4 +83,12 @@ for(const focused of [true,false])test('paired situation and screenshot timing, 
  assert.equal(meta.screenTick-meta.tick,3)
  assert.equal(meta.diagonals.planarQuads,1)
  assert.deepEqual(meta.inputs,[])
+ const obs=join(root,'03-understand/observations')
+ const get=ext=>readFileSync(join(obs,readdirSync(obs).find(n=>n.endsWith('_Entity-surfaces.'+ext))),'utf8')
+ const report=JSON.parse(get('json'))
+ assert.equal(report.faces,2)
+ assert.deepEqual(report.packets[0].uv,[10,11,12,13])
+ assert.equal(report.packets[0].page,3)
+ assert.equal(report.packets[0].clut,2)
+ assert.match(get('obj'),/f 1\/1 2\/2 3\/3\nf 3\/3 2\/2 4\/4/)
 })
