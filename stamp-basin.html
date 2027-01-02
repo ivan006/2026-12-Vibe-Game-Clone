@@ -48,10 +48,10 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <p id="hint"></p><nav style="margin-top:8px"><button id="remove">Delete group</button></nav></article>
 <article><div class="line"><h2>Layout</h2><label for="seed" style="margin-left:auto">Seed</label><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
 <div class="line" style="margin-top:10px"><label for="sym">Map symmetry</label><select id="sym"><option value="1">None</option><option value="2">Half turn</option><option value="4">Four-way</option></select></div>
-<div class="line" style="margin-top:9px"><label for="density">Terrain density</label><select id="density"><option value="64">Sparse</option><option value="100" selected>Medium</option><option value="136">Dense</option></select></div>
+<div class="line" style="margin-top:9px"><label for="density">Terrain density</label><select id="density"><option value="0" selected>Set 3 mix</option><option value="64">Sparse</option><option value="100">Medium</option><option value="136">Dense</option></select></div>
 <label for="attraction">Mountain attraction <output id="odds"></output></label>
 <input id="attraction" type="range" min="0" max="100" step="5" value="60" aria-describedby="odds">
-<p style="margin:0">Attract extends a range. Repel starts a ridge across a valley.</p>
+<p style="margin:0">Stamp proportions follow Set 3 at every density. Attract links peaks with thin ridges. Repel leaves room for low mounds between ranges. Mounds stay at least two cells apart.</p>
 <nav style="margin-top:10px"><button id="shuffle">Random map</button><button id="generate">Use seed</button></nav>
 <nav style="margin-top:6px"><button id="defaultMap">Default map</button><button id="reset">Clear</button></nav>
 <button hidden id="draft">Resume set draft</button> <button hidden id="previous">Open previous autosave</button><label>Base level <output id="baseV"></output><input id="base" type="range" min="1" max="9"></label>
@@ -66,7 +66,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 
 const previousKey='tea.stamp.basin.v1',key='tea.stamp.basin.fitted.v1',names=['Ponds','Mounds','Mountains']
 const shapes=['01','02','03','04','05','06'],prefix=['pond','mound','mountain']
-const bundled={"1/pond-1.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","1/pond-2.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","1/pond-3.txt":"0 1 0\n1 1 1\n0 1 0\n","1/mound-1.txt":"0 0 5 5 5 5 5 5 0 0\n0 5 5 5 5 5 5 5 5 0\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n0 5 5 5 5 5 5 5 5 0\n0 0 5 5 5 5 5 5 0 0\n","1/mound-2.txt":"0 4 4 4 4 0\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n0 4 4 4 4 0\n","1/mound-3.txt":"0 4 4 4 4 4 0\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n0 4 4 4 4 4 0\n","1/mound-4.txt":"6 6 6 0\n6 6 6 6\n6 6 6 6\n0 6 6 6\n","1/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0\n","1/mountain-2.txt":"0 0 8 8 0\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0\n","2/pond-1.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","2/pond-2.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","2/pond-3.txt":"0 1 0\n1 1 1\n0 1 0\n","2/mound-1.txt":"0 0 5 5 5 5 5 5 0 0\n0 5 5 5 5 5 5 5 5 0\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n0 5 5 5 5 5 5 5 5 0\n0 0 5 5 5 5 5 5 0 0\n","2/mound-2.txt":"0 4 4 4 4 0\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n0 4 4 4 4 0\n","2/mound-3.txt":"0 4 4 4 4 4 0\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n0 4 4 4 4 4 0\n","2/mound-4.txt":"6 6 6 0\n6 6 6 6\n6 6 6 6\n0 6 6 6\n","2/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0\n","2/mountain-2.txt":"0 0 8 8 0\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0\n","3/pond-1.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","3/pond-2.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","3/pond-3.txt":"0 1 0\n1 1 1\n0 1 0\n","3/mound-1.txt":"0 0 5 5 5 5 5 5 0 0\n0 5 5 5 5 5 5 5 5 0\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n0 5 5 5 5 5 5 5 5 0\n0 0 5 5 5 5 5 5 0 0\n","3/mound-2.txt":"0 4 4 4 4 0\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n0 4 4 4 4 0\n","3/mound-3.txt":"0 4 4 4 4 4 0\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n0 4 4 4 4 4 0\n","3/mound-4.txt":"6 6 6 0\n6 6 6 6\n6 6 6 6\n0 6 6 6\n","3/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0\n","3/mountain-2.txt":"0 0 8 8 0\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0\n","1/mound-5.txt":"0 0 6 0 0\n0 6 6 6 0\n6 6 6 6 0\n6 6 6 6 6\n0 6 6 6 6\n0 6 6 6 0\n0 0 6 0 0\n","1/mound-6.txt":"0 0 0 0 3 3 3 0\n0 0 0 3 3 3 3 3\n0 0 3 3 3 3 3 3\n0 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 0\n3 3 3 3 3 3 0 0\n0 3 3 3 3 0 0 0\n","2/mound-5.txt":"0 0 6 0 0\n0 6 6 6 0\n6 6 6 6 0\n6 6 6 6 6\n0 6 6 6 6\n0 6 6 6 0\n0 0 6 0 0\n","2/mound-6.txt":"0 0 0 0 3 3 3 0\n0 0 0 3 3 3 3 3\n0 0 3 3 3 3 3 3\n0 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 0\n3 3 3 3 3 3 0 0\n0 3 3 3 3 0 0 0\n","3/mound-5.txt":"0 0 6 0 0\n0 6 6 6 0\n6 6 6 6 0\n6 6 6 6 6\n0 6 6 6 6\n0 6 6 6 0\n0 0 6 0 0\n","3/mound-6.txt":"0 0 0 0 3 3 3 0\n0 0 0 3 3 3 3 3\n0 0 3 3 3 3 3 3\n0 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 0\n3 3 3 3 3 3 0 0\n0 3 3 3 3 0 0 0\n","1/mountain-3.txt":"0 7 7 0\n7 8 8 7\n7 8 8 7\n0 7 7 0\n","2/mountain-3.txt":"0 7 7 0\n7 8 8 7\n7 8 8 7\n0 7 7 0\n","3/mountain-3.txt":"0 7 7 0\n7 8 8 7\n7 8 8 7\n0 7 7 0\n"}
+const bundled={"1/pond-1.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","1/pond-2.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","1/pond-3.txt":"0 1 0\n1 1 1\n0 1 0\n","1/mound-1.txt":"0 0 5 5 5 5 5 5 0 0\n0 5 5 5 5 5 5 5 5 0\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n0 5 5 5 5 5 5 5 5 0\n0 0 5 5 5 5 5 5 0 0\n","1/mound-2.txt":"0 4 4 4 4 0\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n0 4 4 4 4 0\n","1/mound-3.txt":"0 4 4 4 4 4 0\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n0 4 4 4 4 4 0\n","1/mound-4.txt":"6 6 6 0\n6 6 6 6\n6 6 6 6\n0 6 6 6\n","1/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0\n","1/mountain-2.txt":"0 0 8 8 0\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0\n","2/pond-1.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","2/pond-2.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","2/pond-3.txt":"0 1 0\n1 1 1\n0 1 0\n","2/mound-1.txt":"0 0 5 5 5 5 5 5 0 0\n0 5 5 5 5 5 5 5 5 0\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n0 5 5 5 5 5 5 5 5 0\n0 0 5 5 5 5 5 5 0 0\n","2/mound-2.txt":"0 4 4 4 4 0\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n0 4 4 4 4 0\n","2/mound-3.txt":"0 4 4 4 4 4 0\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n0 4 4 4 4 4 0\n","2/mound-4.txt":"6 6 6 0\n6 6 6 6\n6 6 6 6\n0 6 6 6\n","2/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0\n","2/mountain-2.txt":"0 0 8 8 0\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0\n","3/pond-1.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","3/pond-2.txt":"0 1 1 1 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n0 1 1 1 0\n","3/pond-3.txt":"0 1 0\n1 1 1\n0 1 0\n","3/mound-1.txt":"0 0 5 5 5 5 5 5 0 0\n0 5 5 5 5 5 5 5 5 0\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n0 5 5 5 5 5 5 5 5 0\n0 0 5 5 5 5 5 5 0 0\n","3/mound-2.txt":"0 4 4 4 4 0\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n4 4 4 4 4 4\n0 4 4 4 4 0\n","3/mound-3.txt":"0 4 4 4 4 4 0\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n4 4 4 4 4 4 4\n0 4 4 4 4 4 0\n","3/mound-4.txt":"6 6 6 0\n6 6 6 6\n6 6 6 6\n0 6 6 6\n","3/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0\n","3/mountain-2.txt":"0 0 8 8 0\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0\n","1/mound-5.txt":"0 0 6 0 0\n0 6 6 6 0\n6 6 6 6 0\n6 6 6 6 6\n0 6 6 6 6\n0 6 6 6 0\n0 0 6 0 0\n","1/mound-6.txt":"0 0 0 0 3 3 3 0\n0 0 0 3 3 3 3 3\n0 0 3 3 3 3 3 3\n0 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 0\n3 3 3 3 3 3 0 0\n0 3 3 3 3 0 0 0\n","2/mound-5.txt":"0 0 6 0 0\n0 6 6 6 0\n6 6 6 6 0\n6 6 6 6 6\n0 6 6 6 6\n0 6 6 6 0\n0 0 6 0 0\n","2/mound-6.txt":"0 0 0 0 3 3 3 0\n0 0 0 3 3 3 3 3\n0 0 3 3 3 3 3 3\n0 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 0\n3 3 3 3 3 3 0 0\n0 3 3 3 3 0 0 0\n","3/mound-5.txt":"0 0 6 0 0\n0 6 6 6 0\n6 6 6 6 0\n6 6 6 6 6\n0 6 6 6 6\n0 6 6 6 0\n0 0 6 0 0\n","3/mound-6.txt":"0 0 0 0 3 3 3 0\n0 0 0 3 3 3 3 3\n0 0 3 3 3 3 3 3\n0 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n3 3 3 3 3 3 3 0\n3 3 3 3 3 3 0 0\n0 3 3 3 3 0 0 0\n","1/mountain-3.txt":"0 7 7 0\n7 8 8 7\n7 8 8 7\n0 7 7 0\n","2/mountain-3.txt":"0 7 7 0\n7 8 8 7\n7 8 8 7\n0 7 7 0\n","3/mountain-3.txt":"0 7 7 0\n7 8 8 7\n7 8 8 7\n0 7 7 0\n","1/mountain-4.txt":"8 8 0\n8 8 0\n0 8 8\n0 8 8\n","2/mountain-4.txt":"8 8 0\n8 8 0\n0 8 8\n0 8 8\n","3/mountain-4.txt":"8 8 0\n8 8 0\n0 8 8\n0 8 8\n"}
 
 const filename=(g,i)=>prefix[g]+'-'+(i+1)+'.txt'
 const diskMode=location.protocol!=='file:'
@@ -155,7 +155,7 @@ $('reload').onclick=()=>{
 }
 $('set').onchange=()=>useDefault(+$('set').value)
 
-const slotCount=[3,6,3]
+const slotCount=[3,6,4]
 const layerOf=d=>d.group
 const tool=type=>({type,group:type===5?0:type===4?1:2,angle:0,flip:false,glow:false})
 let state={format:'stamp-v1',symmetry:2,moundSlots:6,set:1,points:[],enabled:[true,true,true],seed:42,base:2}
@@ -212,9 +212,28 @@ const bands=names.map((name,i)=>{
  toggle.onchange=()=>{checkpoint();state.enabled[i]=toggle.checked;draw();persist()}
  return ()=>toggle.checked=state.enabled[i]
 })
+let population
+function readPopulation(layout){
+ const counts=slotCount.map(n=>Array(n).fill(0))
+ for(const d of layout.points)counts[d.group][d.type]+=layout.symmetry
+ const total=layout.points.length*layout.symmetry
+ if(!total)throw Error('Set 3 has no stamps. Add a default map before generating.')
+ return {counts,total}
+}
+async function rollMap(shuffle){
+ const main=document.querySelector('main')
+ main.inert=true
+ try{
+  population=readPopulation(await readDefault(3))
+  checkpoint()
+  if(shuffle)state.seed=1+(state.seed+Math.floor(Math.random()*999998))%999999
+  generate()
+ }catch(e){$('status').textContent='Cannot generate from Set 3. '+e.message}
+ finally{main.inert=false}
+}
 function generate(){
- // Work in whole stamp groups, keeping density comparable across symmetry modes.
- const budget=Number($('density').value), count=budget/state.symmetry
+ const density=Number($('density').value)
+ const count=clamp(Math.round((density||population.total)/state.symmetry),1,500)
  let seed=state.seed
  function random(){
   let v=seed=(seed+0x6d2b79f5)|0
@@ -230,7 +249,7 @@ function generate(){
   const x=k%N-32,y=Math.floor(k/N)-32,r=Math.hypot(x,y)
   const theta=Math.atan2(y,x)-startAngle-bend*Math.sin(r/10)
   const a=Math.max(Math.abs(x),Math.abs(y)),b=Math.min(Math.abs(x),Math.abs(y))
-  if(r<5||Math.hypot(a-10,b)<3||Math.hypot(a-16,b-6)<3)protectedCells[k]=2
+  if(r<5||Math.hypot(a-10,b)<3||Math.hypot(a-16,b-6)<3)protectedCells[k]=3
   else if(r<9||Math.abs(Math.sin(2*theta))*r<3.5||Math.abs(r-21)<.8)protectedCells[k]=1
  }
  const points=[]
@@ -253,25 +272,39 @@ function generate(){
   }
   return tail===L-wallCount
  }
- function candidate(group,x,y,chain){
-  const type=group===1?pick([0,1,2,3,4,5,5]):int(3)
-  const d={x,y,group,type,angle:2*int(4),flip:random()<.5,glow:group!==0&&random()<(group===2? .75:.48)}
+ // Leave two clear cells between solid mound footprints, even across symmetry axes.
+ const moundGap=2, moundBuffer=new Uint8Array(L)
+ function candidate(group,x,y,chain,special=null){
+  const type=special?.type??chooseType(group)
+  const d=special??{x,y,group,type,angle:2*int(4),flip:random()<.5,glow:group!==0&&random()<(group===2? .75:.48)}
   let total=0,blocked=false
   const cells=new Set(),peaks=new Set()
+  const moundCells=group===1?new Map():null
   for(let j=0;j<state.symmetry;j++){
    const [u,v]=rotate(x,y,j,state.symmetry)
    footprint(d,j,(dx,dy,h)=>{
+    if(blocked)return
     const a=u+dx,b=v+dy
     total++
     if(a<0||b<0||a>=N||b>=N)return
     const k=b*N+a
-    if(protectedCells[k]===2||(h>=7&&protectedCells[k]))blocked=true
-    if(occupied[k]&&occupied[k]!==group+1)blocked=true
+    if(moundCells){
+     if(moundBuffer[k]){blocked=true;return}
+     if(j>0)for(let row=Math.max(0,b-moundGap);row<=Math.min(N-1,b+moundGap);row++){
+      for(let col=Math.max(0,a-moundGap);col<=Math.min(N-1,a+moundGap);col++){
+       const owner=moundCells.get(row*N+col)
+       if(owner!==undefined&&owner!==j)blocked=true
+      }
+     }
+     moundCells.set(k,j)
+    }
+    if((protectedCells[k]===3||(protectedCells[k]===2&&!(group===1&&h<=4)))||(h>=7&&protectedCells[k]))blocked=true
+    if(occupied[k]&&occupied[k]!==group+1&&!(special&&group===1&&occupied[k]===3))blocked=true
     if(h>=7&&!walls[k])peaks.add(k)
     if(!occupied[k])cells.add(k)
    })
   }
-  if(blocked||!cells.size||cells.size<total*(chain? .32:.68))return false
+  if(blocked||!cells.size||cells.size<total*(group===1&&chain? .14:chain? .32:.68))return false
   if(peaks.size){
    for(const k of peaks)walls[k]=1
    wallCount+=peaks.size
@@ -281,19 +314,70 @@ function generate(){
     return false
    }
   }
+  if(moundCells)for(const k of moundCells.keys()){
+   const a=k%N,b=Math.floor(k/N)
+   for(let row=Math.max(0,b-moundGap);row<=Math.min(N-1,b+moundGap);row++)
+    moundBuffer.fill(1,row*N+Math.max(0,a-moundGap),row*N+Math.min(N,a+moundGap+1))
+  }
   for(const k of cells)occupied[k]=group+1
+  remaining[group][type]--
   points.push(d)
-  return true
+  // A new peak and its connector must fit as a pair.
+  return {cells,peaks}
  }
- // Grow bent ridges and coves in short segments, with scattered mound clusters.
- const quotas=[Math.round(count*.2),Math.round(count*.36)]
- quotas.push(count-quotas[0]-quotas[1])
+
+ // Apportion whole groups by largest remainder. Small seeded transfers let
+ // uncommon variants appear while keeping the reference counts most likely.
+ const targets=population.counts.map(row=>row.map(v=>v*count/population.total))
+ const remaining=targets.map(row=>row.map(Math.floor))
+ const order=targets.flatMap((row,g)=>row.map((v,t)=>({g,t,f:v-Math.floor(v),tie:random()})))
+ order.sort((a,b)=>b.f-a.f||a.tie-b.tie)
+ const missing=count-remaining.flat().reduce((a,b)=>a+b,0)
+ for(const {g,t} of order.slice(0,missing))remaining[g][t]++
+ for(let g=0;g<3;g++){
+  const row=remaining[g]
+  for(let i=0;i<row.length;i++)if(random()<.075){
+   const src=pick(row.map((n,t)=>n>0?t:-1).filter(t=>t>=0))
+   if(src!==undefined&&src!==i){row[src]--;row[i]++}
+  }
+ }
+ const quotas=remaining.map(row=>row.reduce((a,b)=>a+b,0))
+ function chooseType(group){
+  const row=remaining[group].map(n=>Math.max(0,n))
+  const choices=group===2?row.slice(0,3):row
+  let roll=random()*choices.reduce((a,b)=>a+b,0)
+  for(let i=0;i<choices.length;i++)if((roll-=choices[i])<0)return i
+  return 0
+ }
  // Each new ridge segment either joins a tip or runs beside an existing range.
  const attraction=Number($('attraction').value)
  state.attraction=attraction
  const ridges=[],centers=[],ranges=[]
  function nearPeak(x,y,r){
   return centers.some(([a,b])=>(a-x)**2+(b-y)**2<r*r)
+ }
+ function bridge(from,to){
+  const dx=to.x-from.x,dy=to.y-from.y
+  const angle=Math.abs(dx)>Math.abs(dy)?2:0
+  const mx=Math.round((from.x+to.x)/2),my=Math.round((from.y+to.y)/2)
+  for(const a of [angle,angle+4])for(const flip of [false,true]){
+   const d={group:2,type:3,x:mx,y:my,angle:a,flip,glow:false}
+   let near=false,far=false
+   footprint(d,0,(u,v,h)=>{
+    if(h<7)return
+    const x=mx+u,y=my+v
+    if(x<0||x>=N||y<0||y>=N)return
+    for(const [sx,sy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+     const px=x+sx,py=y+sy
+     if(px<0||px>=N||py<0||py>=N||!walls[py*N+px])continue
+     const dot=(px-mx)*dx+(py-my)*dy
+     if(dot<0)near=true
+     if(dot>0)far=true
+    }
+   })
+   if(near&&far&&candidate(2,mx,my,true,d))return true
+  }
+  return false
  }
  function ridge(){
   let left=quotas[2]
@@ -304,15 +388,17 @@ function generate(){
     let x=int(N),y=int(N),heading=random()*Math.PI*2,parallel=false
     const choices=!join&&ranges.length?ranges:ridges
     const parent=choices.length&&attempt<48?pick(choices):null
-    let reverse=false,offsetX=0,offsetY=0
+    let anchor=null,reverse=false,offsetX=0,offsetY=0
     if(parent){
      reverse=random()<.5
      const tip=reverse?parent[0]:parent.at(-1)
      heading=tip.heading+(reverse?Math.PI:0)
      if(join){
       heading+=(random()-.5)*.85
-      x=tip.x+Math.round(3*Math.cos(heading))
-      y=tip.y+Math.round(3*Math.sin(heading))
+      const span=left>=2&&attempt<28&&remaining[2][3]>0?6:3
+      if(span===6)anchor=tip
+      x=tip.x+Math.round(span*Math.cos(heading))
+      y=tip.y+Math.round(span*Math.sin(heading))
      }else{
       parallel=true
       heading+=Math.PI
@@ -324,11 +410,22 @@ function generate(){
     }
     const segment=[],length=Math.min(left,parallel?parent.length:2+int(4))
     const turn=(random()-.5)*.65
-    for(let i=0;i<length;i++){
+    for(let i=0;i<length&&left>0;i++){
      if(x<0||y<0||x>=N||y>=N)break
      const linking=i>0||parent&&join
      if(nearPeak(x,y,linking?2.5:attempt<78?7:3))break
-     if(!candidate(2,x,y,linking))break
+     const stamp=candidate(2,x,y,linking)
+     if(!stamp)break
+     if(i===0&&anchor){
+      if(!bridge(anchor,{x,y})){
+       for(const k of stamp.cells)occupied[k]=0
+       for(const k of stamp.peaks)walls[k]=0
+       wallCount-=stamp.peaks.size
+       remaining[2][points.pop().type]++
+       break
+      }
+      left--
+     }
      segment.push({x,y,heading})
      for(let j=0;j<state.symmetry;j++)centers.push(rotate(x,y,j,state.symmetry))
      placed++;left--
@@ -346,11 +443,19 @@ function generate(){
     if(placed>=2){
      ranges.push(segment)
      if(parallel){
+      // A shallow stamp can tuck under either ridge without raising its crest.
+      if(remaining[1][5]>0){
+       for(const p of segment){
+        const x=Math.round(p.x-offsetX/2),y=Math.round(p.y-offsetY/2)
+        const mound={x,y,group:1,type:5,angle:offsetX*offsetY<0?2:0,flip:false,glow:false}
+        if(candidate(1,x,y,true,mound))break
+       }
+      }
       // Keep a low strip between the paired crests, including their rotated copies.
       for(const p of segment)for(let j=0;j<state.symmetry;j++){
        const [mx,my]=rotate(Math.round(p.x-offsetX/2),Math.round(p.y-offsetY/2),j,state.symmetry)
        for(let a=mx-2;a<=mx+2;a++)for(let b=my-2;b<=my+2;b++){
-        if(a>=0&&b>=0&&a<N&&b<N)protectedCells[b*N+a]=2
+        if(a>=0&&b>=0&&a<N&&b<N)protectedCells[b*N+a]=Math.max(2,protectedCells[b*N+a])
        }
       }
      }
@@ -360,25 +465,53 @@ function generate(){
   }
  }
  ridge()
- // Scatter hills and grow coves after the mountains.
- for(const group of [0,1]){
 
-  let remaining=quotas[group]
-  for(let tries=0;remaining>0&&tries<350;tries++){
-   let x=int(N),y=int(N),direction=random()*Math.PI*2
-   const turn=(random()-.5)*1.6,length=1+int(3)
-   for(let i=0;i<length&&remaining;i++){
-    if(!candidate(group,x,y,i>0))break
-    remaining--
-    direction+=turn+(random()-.5)*.65
-    const step=group===1?5:3
-    x+=Math.round(step*Math.cos(direction));y+=Math.round(step*Math.sin(direction))
-    if(x<0||y<0||x>=N||y>=N)break
+ // Place the largest remaining mounds first to preserve space for small ones.
+ for(const group of [0,1]){
+  const area=t=>{
+   const grid=textures[state.set+'/'+filename(group,t)]
+   return grid.pixels.filter(Boolean).length
+  }
+  const types=remaining[group].map((_,i)=>i).sort((a,b)=>area(b)-area(a))
+  for(const type of types){
+   let tries=0
+   while(remaining[group][type]>0&&tries<850){
+    const edge=tries>3
+    let x=int(N),y=int(N)
+    // Favor gaps near existing buffers and the border, leaving open land for later stamps.
+    if(group===1&&tries<80&&(!edge||tries%3===0)){
+     let best=-1
+     for(let sample=0;sample<24;sample++){
+      const a=int(N),b=int(N)
+      if(moundBuffer[b*N+a]||protectedCells[b*N+a]===3)continue
+      let score=0,clear=true
+      const radius=type===3?2:type===0?5:3
+      for(let v=-radius-2;v<=radius+2;v+=2)for(let u=-radius-2;u<=radius+2;u+=2){
+       const xx=a+u,yy=b+v
+       if(xx<0||xx>=N||yy<0||yy>=N||moundBuffer[yy*N+xx]){
+        if(Math.abs(u)<radius&&Math.abs(v)<radius)clear=false
+        score++
+       }
+      }
+      if(clear&&score>best){best=score;x=a;y=b}
+     }
+    }
+    if(edge&&tries%3!==0){
+     const [a,b]=rotate(int(N),int(6)-4,int(4),4)
+     x=a;y=b
+    }
+    const d={group,type,x,y,angle:2*int(4),flip:random()<.5,glow:group===1&&random()<.48}
+    if(candidate(group,x,y,tries>3,d))tries=0
+    else tries++
    }
   }
  }
- for(let i=0;points.length<count&&i<2400;i++)candidate(pick([0,1,1]),int(N),int(N),i>=500)
- state.points=points;state.density=budget;state.enabled=[true,true,true]
+ // If a particular footprint cannot fit, prefer a smaller mound to extra ponds.
+ for(let i=0;points.length<count&&i<3600;i++){
+  const group=i<700?1:2,x=int(N),y=int(N)
+  candidate(group,x,y,true,{group,type:group===1?3:chooseType(2),x,y,angle:2*int(4),flip:random()<.5,glow:false})
+ }
+ state.points=points;state.density=density;state.enabled=[true,true,true]
  selected=-1;hover=null;$('solo').selectedIndex=0
  sync();draw();persist()
  $('status').textContent='Seed '+state.seed+' · '+points.length+' groups · '+points.length*state.symmetry+' placements'
@@ -513,7 +646,7 @@ const angles=Array.from({length:4},(_,i)=>{
 })
 function sync(){
  for(const item of [brush,active()])if(item.type>=slotCount[item.group])item.type=0
- $('palette').style.gridTemplateColumns='repeat('+Math.min(3,slotCount[active().group])+',1fr)'
+ $('palette').style.gridTemplateColumns='repeat('+(active().group===2?4:3)+',1fr)'
  $('set').value=state.set
  bands.forEach(refresh=>refresh())
  const d=active()
@@ -523,7 +656,7 @@ function sync(){
  $('hint').textContent=selected<0?'Place a stamp or pick an anchor to edit.':'Editing this group. Choose New stamp to prepare the next one.'
  $('remove').disabled=selected<0
  $('attraction').value=state.attraction??60;showOdds()
- $('density').value=state.density??100;$('sym').value=state.symmetry;$('seed').value=state.seed
+ $('density').value=state.density??0;$('sym').value=state.symmetry;$('seed').value=state.seed
 
  $('base').value=state.base;$('baseV').value=state.base
  $('flip').classList.toggle('active',d.flip)
@@ -575,8 +708,8 @@ $('attraction').oninput=showOdds
 $('attraction').onchange=()=>{state.attraction=Number($('attraction').value);persist()}
 $('density').onchange=()=>{state.density=Number($('density').value);persist()}
 $('seed').onchange=()=>{state.seed=clamp(Math.round(+$('seed').value),1,999999);sync();persist()}
-$('generate').onclick=()=>{checkpoint();generate()}
-$('shuffle').onclick=()=>{checkpoint();state.seed=1+(state.seed+Math.floor(Math.random()*999998))%999999;generate()}
+$('generate').onclick=()=>rollMap(false)
+$('shuffle').onclick=()=>rollMap(true)
 $('reset').onclick=()=>{checkpoint();state.points=[];selected=-1;sync();draw();persist()}
 function erase(i){
  if(i<0)return
@@ -679,7 +812,7 @@ function mapSymmetry(s){
 function validate(s){
  function valid(o,fields){return fields.every(([k,,min,max])=>Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max)}
  if(s.attraction!==undefined&&(!Number.isInteger(s.attraction)||s.attraction<0||s.attraction>100||s.attraction%5))throw Error()
- if(s.density!==undefined&&![64,100,136].includes(s.density))throw Error()
+ if(s.density!==undefined&&![0,64,100,136].includes(s.density))throw Error()
  delete s.ranges;s.enabled??=[true,true,true]
 
  if(!Array.isArray(s.enabled)||s.enabled.length!==3||!s.enabled.every(v=>typeof v==='boolean'))throw Error()
