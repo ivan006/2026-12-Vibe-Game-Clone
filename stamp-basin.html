@@ -47,7 +47,9 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <div id="stats"></div><div class="line rangeHead"><h2>Layer levels</h2><button id="defaults">Reset ranges</button></div><div id="bands"></div>
 <figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. Ponds take priority, then Mountains, then Mounds.</figcaption>
 </figure><aside>
-<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
+<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
+<input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p>
+<nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
 <div id="palette"></div>
 <div class="line"><canvas id="preview" width="150" height="150"></canvas><div id="details"><h2 id="title"></h2><p id="info"></p><label>Size <output id="radius"></output><input id="size" type="range" min="1" max="6" value="2"></label></div></div>
 <div id="angles"></div>
@@ -68,10 +70,60 @@ const colours=['#228fb3','#47865b','#65a95d','#8bc563','#b9d66e','#e2cd73','#cc9
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 
 const key='tea.stamp.basin.v1',names=['Ponds','Mounds','Mountains'],defaults=()=>[[1,1],[2,6],[7,9]]
-const shapes=['Spur','Ridge','Elbow','Round','Shelf','Oval']
+const shapes=['01','02','03'],prefix=['pond','mound','mountain']
+const bundled={"1/pond-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGAHgPxZAlAYQE4YJakTXgKyRujaR5adhAgD0Y1qm+3IZTAAAAABJRU5ErkJggg==","1/pond-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGHrgPxIgWQNRGpEUwTFBjfTTRJafsGkkSsPgAgAwaHiIILYiuAAAAABJRU5ErkJggg==","1/pond-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKUlEQVR4nGNgGLrgPxSQrIGgRiwK/8OE8WpCU0i6JnKdR1oAEK1h8AEAw9drlfdF7i8AAAAASUVORK5CYII=","1/mound-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAI0lEQVR4nGNgGJLgPxImWQNRGsGKkAExGumniSw/YdM41AAAp7Y/wYR2BWwAAAAASUVORK5CYII=","1/mound-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIUlEQVR4nGNgGBngPxZMWAMyIKQRQwPZGklyIil+Gg4AAF8pQb+6AqrTAAAAAElFTkSuQmCC","1/mound-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAK0lEQVR4nGNgGLLgPxImXgMIEKPpP7IGojUhA2KdR5ZNZPkJq62kaBoEAADrEDrGYw6fwgAAAABJRU5ErkJggg==","1/mountain-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKUlEQVR4nGNgGJLgPxSTrOE/sZrBipABMRr/YwMENZFjE1l+Qtc4FAEAEqBDvfD4h/oAAAAASUVORK5CYII=","1/mountain-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGP7gPx6MWwM2gEvjfyI1YddIik1k+2m4AADVSlep+AZTbQAAAABJRU5ErkJggg==","1/mountain-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGAV4wX88GLcmbIAoTWTZREjRAGoixg8kAQBX3zvFbVC2/wAAAABJRU5ErkJggg==","2/pond-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAMElEQVR4nGNgGLrgPxSQowG/xv9oACQEw1g1oitEZ+PUhG4ymq24nYfXZCICYKgCABrVb5HUe3wiAAAAAElFTkSuQmCC","2/pond-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGHrgPxIgWQNRGpEUwTFBjfTTRJafsGkkSsPgAgAwaHiIILYiuAAAAABJRU5ErkJggg==","2/pond-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAI0lEQVR4nGNgGAHgPxZAlGIQF4bxasamAV0jdWwiy0/DCAAAIgZyjlk76i4AAAAASUVORK5CYII=","2/mound-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKElEQVR4nGNgGLLgPxImXgMIEKPpP7IGojWhA5rZRJafsNpKiqZBAADmTT3Dp6rFhQAAAABJRU5ErkJggg==","2/mound-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJ0lEQVR4nGNgGHLgPxImWQM6xq8BGRDSiKEBi0bq2ESWn7BpHIoAACdsT7HY4IChAAAAAElFTkSuQmCC","2/mound-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIUlEQVR4nGNgGN7gPxEYuwZsAJdGnBqwaKTMJrL8NJwAAJGZZZvexSksAAAAAElFTkSuQmCC","2/mountain-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGAV4wX9sACROmg6aayLLQ7TVBHU7fj+QCgDXcm6SEi9SjgAAAABJRU5ErkJggg==","2/mountain-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIUlEQVR4nGNgGBngPxZMWAMyIKQRQwPZGklyIil+Gg4AAF8pQb+6AqrTAAAAAElFTkSuQmCC","2/mountain-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGHLgPxZMsgaCGsEKkAFRmrAB2thEjp9waRxKAABkBU2zDPN6lwAAAABJRU5ErkJggg==","3/pond-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGObgPxYAEyeoCcREN4OgLTBNyJqpp4mQv4Y7AADltWmXsdEG5gAAAABJRU5ErkJggg==","3/pond-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAK0lEQVR4nGNgGJrgPxSQrAmmlyjTYRoIakJXjGwG0c4iyiZcTiQ3MIYaAAAv4lWrow4UuAAAAABJRU5ErkJggg==","3/pond-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAMUlEQVR4nGNgGJrg/////4lWiAsQ1ARioptB0BaYJmTNRNtElCZc/iI6MBhICcHBBQCgBnmHcz039AAAAABJRU5ErkJggg==","3/mound-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKUlEQVR4nGNgGP7gPxRjY+PV8B8GYGw0AzA1YQPIBhJlCz5NFPlrOAAAiqZLtS+i8rwAAAAASUVORK5CYII=","3/mound-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAMElEQVR4nGNgGFngP8kaQACqEYWNXwcOQFATFltwavqPbBnR/iFHEwNFmsgJdpwAAOUvXKTMJ673AAAAAElFTkSuQmCC","3/mound-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGP7gPxbMgETj1gQDWDTjtgUdkGQTsZrw+WtYAwB4yT7CCqWJmgAAAABJRU5ErkJggg==","3/mountain-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJ0lEQVR4nGNgGLLgPxQTrRAbxq8JGZClCUkjdTXh8hdB8B8He6gAALsTRbvsX8h7AAAAAElFTkSuQmCC","3/mountain-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKklEQVR4nGNgGNLgPzkakDFxCpEBXg1IilDYRGsixmkMME3EKka3cSgDAIesPcPcJCSYAAAAAElFTkSuQmCC","3/mountain-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKElEQVR4nGNgGLLgPxSTpJhoTWCFMECK5v/IgBJNJPuJ6MBANmCoAQBIXzXL1E+7/AAAAABJRU5ErkJggg=="}
+const filename=(g,i)=>prefix[g]+'-'+(i+1)+'.png'
+const diskMode=location.protocol!=='file:'
+let textures,folderHandle,chosenFiles
+async function decode(url){
+ const img=new Image();img.src=url;await img.decode()
+ const w=img.naturalWidth,h=img.naturalHeight
+ if(!w||!h||w>65||h>65)throw Error('Use PNGs up to 65 × 65.')
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ const g=c.getContext('2d');g.drawImage(img,0,0)
+ const pixels=g.getImageData(0,0,w,h).data
+ return {w,h,pixels}
+}
+async function readTextures(handle,files){
+ const next={},status=$('source')
+ for(const id of Object.keys(bundled)){
+  const [set,name]=id.split('/'),path='set-'+set+'/'+name
+  let url
+  try{
+   if(handle){
+    const dir=await handle.getDirectoryHandle('set-'+set)
+    url=URL.createObjectURL(await (await dir.getFileHandle(name)).getFile())
+   }else if(files){
+    const file=files.find(f=>f.webkitRelativePath.endsWith('/'+path))
+    if(!file)throw Error()
+    url=URL.createObjectURL(file)
+   }else if(diskMode)url='stamp-sets/'+path+'?v='+Date.now()
+   else url='data:image/png;base64,'+bundled[id]
+   next[id]=await decode(url)
+  }catch{throw Error('Check stamp-sets/'+path+' (PNG, max 65 × 65).')}
+  finally{if(url?.startsWith('blob:'))URL.revokeObjectURL(url)}
+ }
+ textures=next;folderHandle=handle;chosenFiles=files
+ status.textContent=handle||files||diskMode?'Disk textures loaded · Reload after editing.':'Built-in textures · Choose the stamp-sets folder for disk edits.'
+}
+async function reload(handle,files){
+ try{await readTextures(handle,files);sync();draw()}
+ catch(e){$('source').textContent=e.message}
+}
+$('folder').onclick=async()=>{
+ if(!window.showDirectoryPicker){$('files').click();return}
+ try{await reload(await window.showDirectoryPicker({mode:'read'}))}catch(e){if(e.name!=='AbortError')$('files').click()}
+}
+$('files').onchange=()=>{if($('files').files.length)reload(null,Array.from($('files').files));$('files').value=''}
+$('reload').onclick=()=>{
+ if(chosenFiles||(!diskMode&&!folderHandle))$('folder').click()
+ else reload(folderHandle)
+}
+$('set').onchange=()=>{checkpoint();state.set=+$('set').value;sync();draw();persist()}
+
 const layerOf=d=>d.group
 const tool=type=>({type,group:type===5?0:type===4?1:2,r:type===4?4:type===5?3:2,angle:0,flip:false,high:false,glow:false,n:1})
-let state={format:'stamp-v1',points:[],ranges:defaults(),enabled:[true,true,true],seed:42,base:2}
+let state={format:'stamp-v1',set:1,points:[],ranges:defaults(),enabled:[true,true,true],seed:42,base:2}
 let brush=tool(0),selected=-1,drag=null,hover=null
 const historyBack=[],forward=[]
 function active(){return state.points[selected]||brush}
@@ -144,7 +196,7 @@ function generate(){
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  selected=-1;state.points=[]
  function put(type,x,y,angle,r,high=false,glow=false,n=4){
-  state.points.push({...tool(type),x,y,r,angle,high,glow,n})
+  state.points.push({...tool(type),type:type===3?0:type===4?1:type===5?0:type,x,y,r,angle,high,glow,n})
  }
  const inset=3+Math.floor(random()*3)
  put(2,inset,inset,0,3,true)
@@ -161,28 +213,23 @@ function generate(){
 }
 // Evaluate the shape in local coordinates so rotations do not accumulate resampling errors.
 function footprint(d,j,visit){
- const a=(d.angle+j*8/d.n)*Math.PI/4,c=Math.cos(a),s=Math.sin(a),r=d.r
- const bound=2*r+2
+ const {w,h,pixels}=textures[state.set+'/'+filename(d.group,d.type)]
+ const a=(d.angle+j*8/d.n)*Math.PI/4,c=Math.cos(a),s=Math.sin(a)
+ const step=3/d.r,bound=Math.ceil(Math.hypot(w,h)/(2*step))
  for(let y=-bound;y<=bound;y++)for(let x=-bound;x<=bound;x++){
-  const u=(x*c+y*s)*(d.flip?-1:1),v=y*c-x*s
-  const p=Math.abs(u),q=Math.abs(v)
-  let distance
-  switch(d.type){
-   case 0:distance=Math.max(p*.77,q+.32*u,(p+q)*.65);break
-   case 1:distance=Math.max(p*.58,q*1.4,(p+q)*.52);break
-   case 2:distance=Math.min(Math.hypot(u-clamp(u,0,r*1.3),v),Math.hypot(u,v-clamp(v,0,r*1.3)))*1.65;break
-   case 3:distance=Math.max(p,q,(p+q)*.7);break
-   case 4:distance=Math.max(p*.85,q,(p+q)*.66);break
-   case 5:distance=Math.hypot(u*.78,v*1.14)
-  }
-  if(distance<=r+.001)visit(x,y,distance<=r*.54+.001)
+  const u=Math.floor((x*c+y*s)*step*(d.flip?-1:1)+w/2+1e-8)
+  const v=Math.floor((y*c-x*s)*step+h/2+1e-8)
+  if(u<0||v<0||u>=w||v>=h)continue
+  const k=(v*w+u)*4
+  if(pixels[k+3]<128)continue
+  visit(x,y,(pixels[k]+pixels[k+1]+pixels[k+2])/765)
  }
 }
-function stampLevel(d,inner){
- const [lo,hi]=state.ranges[layerOf(d)]
- if(d.group===0)return inner?lo:Math.min(hi,lo+1)
- if(d.group===1)return clamp(state.base+(inner?(d.lift||2):Math.max(1,(d.lift||2)-1)),lo,hi)
- return d.high?Math.max(lo,hi-(inner?0:1)):Math.min(hi,lo+(inner?1:0))
+function stampLevel(d,t){
+ const [lo,hi]=state.ranges[d.group]
+ if(d.group===0)return Math.round(lo+t*(hi-lo))
+ if(d.group===1)return clamp(Math.round(state.base+t*(d.lift||2)),lo,hi)
+ return clamp(Math.round((d.high?Math.max(lo,hi-1):lo)+t),lo,hi)
 }
 const fields=names.map(()=>new Uint8Array(L)),shelves=new Uint8Array(L)
 function raster(d,j,x,y,put){
@@ -253,7 +300,7 @@ function thumbnail(c,d){
  const pixels=[]
  footprint(d,0,(x,y,inner)=>pixels.push([x,y,stampLevel(d,inner)]))
  const bound=Math.max(...pixels.map(([x,y])=>Math.max(Math.abs(x),Math.abs(y))))
- const step=Math.floor(sz/(2*bound+3)),start=Math.floor((sz-step)/2)
+ const step=Math.max(1,Math.floor(sz/(2*bound+3))),start=Math.floor((sz-step)/2)
  function tile(x,y,h){
   g.fillStyle=colours[h-1];g.fillRect(start+x*step,start+y*step,step,step)
  }
@@ -283,9 +330,10 @@ const angles=Array.from({length:8},(_,i)=>{
  return b
 })
 function sync(){
+ $('set').value=state.set
  bands.forEach(refresh=>refresh())
  const d=active()
- $('title').textContent=(selected<0?'New':'#'+(selected+1))+' · '+shapes[d.type]
+ $('title').textContent=(selected<0?'New':'#'+(selected+1))+' · '+filename(d.group,d.type)
  $('info').textContent=names[d.group]+' · '+d.angle*45+'° · '+stampLevel(d,false)+' / '+stampLevel(d,true)
  $('hint').textContent=selected<0?'Place a stamp or pick an anchor to edit.':'Editing this group. Choose New stamp to prepare the next one.'
  $('remove').disabled=selected<0
@@ -419,6 +467,11 @@ function validate(s){
  const integer=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
  if(s.format!=='stamp-v1'||!Array.isArray(s.points)||s.points.length>500||!integer(s.seed,1,999999)||!integer(s.base,1,9))throw Error()
  for(const d of s.points)if(!integer(d.x,0,64)||!integer(d.y,0,64)||!integer(d.group,0,2)||!integer(d.type,0,5)||!integer(d.angle,0,7)||!integer(d.r,1,6)||![1,2,4].includes(d.n)||![d.flip,d.glow,d.high].every(v=>typeof v==='boolean')||!integer(d.lift??2,1,5))throw Error()
+ if(s.set==null){
+  s.set=1
+  for(const d of s.points)d.type=[0,1,2,0,1,0][d.type]
+ }
+ if(!integer(s.set,1,3)||s.points.some(d=>d.type>2))throw Error()
  return s
 }
 $('file').onchange=async()=>{
@@ -428,5 +481,17 @@ $('file').onchange=async()=>{
  }catch{$('status').textContent='Choose a valid Stamp Basin project.'}
  $('file').value=''
 }
-try{state=validate(JSON.parse(localStorage.getItem(key)));sync();draw()}catch{generate()}
+async function start(){
+ document.querySelector('main').inert=true
+ try{await readTextures()}catch(e){
+  $('source').textContent=e.message
+  const fallback={}
+  for(const [id,png] of Object.entries(bundled))fallback[id]=await decode('data:image/png;base64,'+png)
+  textures=fallback
+  $('source').textContent+=' Using built-ins.'
+ }
+ try{state=validate(JSON.parse(localStorage.getItem(key)));sync();draw()}catch{generate()}
+ document.querySelector('main').inert=false
+}
+start()
 </script></html>

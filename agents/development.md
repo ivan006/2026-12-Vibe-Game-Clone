@@ -48,3 +48,13 @@ Dot Basin runs directly from dot-basin.html at the repository root. Click to pla
 Dot Basin blends dots separately within Water (1), Land (2–6) and Mountains (7–9). Water takes priority over Mountains, then Land. Dual handles change output ranges. Peaks step directly into the mountain range. Solo preview never changes the combined PNG.
 Dot Basin peak tools include smooth dots and low/high mountain stamps. Stamps use the bottom or top pair of the Mountains range. Rotate Knoll, Spur or Ridge footprints and Shift-drag chains. Overlaps keep maximum height. Glow adds a one-cell shelf one step above the Land base within its range. Existing dots stay smooth until converted. Generate with mountain stamps is enabled by default.
 Stamp Basin is a separate root-level stamp-basin.html editor. Mountains, Mounds and Ponds share six footprints with eight orientations. Q/E rotate, F mirrors, Esc prepares a new stamp, Shift-drag lays a chain. Project JSON and browser storage are independent of Dot Basin. PNG always exports all enabled layers at 65 x 65.
+
+Stamp Basin texture sets
+
+Run Stamp Basin.cmd with Node installed. Edit any PNG in stamp-sets/set-1, set-2 or set-3 and click Reload. The standalone HTML also accepts the entire stamp-sets folder via Folder. Its built-ins are used when no folder is connected. The launcher and direct HTML use separate browser storage. Save project first to transfer a layout.
+
+Each set has mountain-1.png to mountain-3.png, mound-1.png to mound-3.png and pond-1.png to pond-3.png. The chosen set applies to the entire map. Projects reference the set number and slots. Keep the folders together with the project to preserve its appearance.
+
+Use transparent PNGs, up to 65 x 65. The supplied stamps are 13 x 13. Use Size 3 for one source pixel per terrain vertex. The centre is the anchor. Alpha below 128 leaves the ground untouched. Opaque black is the low end, white is the high end. Gray is interpolated and rounded.
+
+Mountains use the lowest two mountain levels or highest two with High peak. Mounds range from the base to the selected lift within their layer. Ponds span their selected range. With Ponds at 1 only, alpha defines the shape and every opaque pixel is water. Only game level 1 is water.
