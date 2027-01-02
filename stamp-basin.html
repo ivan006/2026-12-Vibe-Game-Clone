@@ -48,13 +48,13 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. Ponds take priority, then Mountains, then Mounds.</figcaption>
 </figure><aside>
 <article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
-<input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p>
+<input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>Text grids · 0 leaves terrain untouched. Size 3 uses one vertex per number.</p>
 <nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
 <div id="palette"></div>
 <div class="line"><canvas id="preview" width="150" height="150"></canvas><div id="details"><h2 id="title"></h2><p id="info"></p><label>Size <output id="radius"></output><input id="size" type="range" min="1" max="6" value="2"></label></div></div>
 <div id="angles"></div>
 <nav><button id="left">↶ Q</button><button id="flip">Mirror · F</button><button id="right">E ↷</button></nav>
-<label id="liftLabel">Mound height <output id="liftV"></output><input id="lift" type="range" min="1" max="5"></label><div id="mountOpts" class="line" style="margin-top:9px"><label><input id="high" type="checkbox"> High peak</label><label><input id="glow" type="checkbox"> Glow shelf</label></div>
+<label id="liftLabel">Mound offset <output id="liftV"></output><input id="lift" type="range" min="1" max="5"></label><div id="mountOpts" class="line" style="margin-top:9px"><label><input id="high" type="checkbox"> High peak</label><label><input id="glow" type="checkbox"> Glow shelf</label></div>
 <div class="line" style="margin-top:10px"><label for="sym">Linked copies</label><select id="sym"><option value="1">None</option><option value="2">Half turn</option><option value="4">Four-way</option></select></div>
 <p id="hint"></p><nav style="margin-top:8px"><button id="remove">Delete group</button></nav></article>
 <article><div class="line"><h2>Layout</h2><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
@@ -71,40 +71,42 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 
 const key='tea.stamp.basin.v1',names=['Ponds','Mounds','Mountains'],defaults=()=>[[1,1],[2,6],[7,9]]
 const shapes=['01','02','03'],prefix=['pond','mound','mountain']
-const bundled={"1/pond-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGAHgPxZAlAYQE4YJakTXgKyRujaR5adhAgD0Y1qm+3IZTAAAAABJRU5ErkJggg==","1/pond-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGHrgPxIgWQNRGpEUwTFBjfTTRJafsGkkSsPgAgAwaHiIILYiuAAAAABJRU5ErkJggg==","1/pond-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKUlEQVR4nGNgGLrgPxSQrIGgRiwK/8OE8WpCU0i6JnKdR1oAEK1h8AEAw9drlfdF7i8AAAAASUVORK5CYII=","1/mound-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAI0lEQVR4nGNgGJLgPxImWQNRGsGKkAExGumniSw/YdM41AAAp7Y/wYR2BWwAAAAASUVORK5CYII=","1/mound-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIUlEQVR4nGNgGBngPxZMWAMyIKQRQwPZGklyIil+Gg4AAF8pQb+6AqrTAAAAAElFTkSuQmCC","1/mound-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAK0lEQVR4nGNgGLLgPxImXgMIEKPpP7IGojUhA2KdR5ZNZPkJq62kaBoEAADrEDrGYw6fwgAAAABJRU5ErkJggg==","1/mountain-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKUlEQVR4nGNgGJLgPxSTrOE/sZrBipABMRr/YwMENZFjE1l+Qtc4FAEAEqBDvfD4h/oAAAAASUVORK5CYII=","1/mountain-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGP7gPx6MWwM2gEvjfyI1YddIik1k+2m4AADVSlep+AZTbQAAAABJRU5ErkJggg==","1/mountain-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGAV4wX88GLcmbIAoTWTZREjRAGoixg8kAQBX3zvFbVC2/wAAAABJRU5ErkJggg==","2/pond-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAMElEQVR4nGNgGLrgPxSQowG/xv9oACQEw1g1oitEZ+PUhG4ymq24nYfXZCICYKgCABrVb5HUe3wiAAAAAElFTkSuQmCC","2/pond-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGHrgPxIgWQNRGpEUwTFBjfTTRJafsGkkSsPgAgAwaHiIILYiuAAAAABJRU5ErkJggg==","2/pond-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAI0lEQVR4nGNgGAHgPxZAlGIQF4bxasamAV0jdWwiy0/DCAAAIgZyjlk76i4AAAAASUVORK5CYII=","2/mound-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKElEQVR4nGNgGLLgPxImXgMIEKPpP7IGojWhA5rZRJafsNpKiqZBAADmTT3Dp6rFhQAAAABJRU5ErkJggg==","2/mound-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJ0lEQVR4nGNgGHLgPxImWQM6xq8BGRDSiKEBi0bq2ESWn7BpHIoAACdsT7HY4IChAAAAAElFTkSuQmCC","2/mound-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIUlEQVR4nGNgGN7gPxEYuwZsAJdGnBqwaKTMJrL8NJwAAJGZZZvexSksAAAAAElFTkSuQmCC","2/mountain-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIklEQVR4nGNgGAV4wX9sACROmg6aayLLQ7TVBHU7fj+QCgDXcm6SEi9SjgAAAABJRU5ErkJggg==","2/mountain-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIUlEQVR4nGNgGBngPxZMWAMyIKQRQwPZGklyIil+Gg4AAF8pQb+6AqrTAAAAAElFTkSuQmCC","2/mountain-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGHLgPxZMsgaCGsEKkAFRmrAB2thEjp9waRxKAABkBU2zDPN6lwAAAABJRU5ErkJggg==","3/pond-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGObgPxYAEyeoCcREN4OgLTBNyJqpp4mQv4Y7AADltWmXsdEG5gAAAABJRU5ErkJggg==","3/pond-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAK0lEQVR4nGNgGJrgPxSQrAmmlyjTYRoIakJXjGwG0c4iyiZcTiQ3MIYaAAAv4lWrow4UuAAAAABJRU5ErkJggg==","3/pond-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAMUlEQVR4nGNgGJrg/////4lWiAsQ1ARioptB0BaYJmTNRNtElCZc/iI6MBhICcHBBQCgBnmHcz039AAAAABJRU5ErkJggg==","3/mound-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKUlEQVR4nGNgGP7gPxRjY+PV8B8GYGw0AzA1YQPIBhJlCz5NFPlrOAAAiqZLtS+i8rwAAAAASUVORK5CYII=","3/mound-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAMElEQVR4nGNgGFngP8kaQACqEYWNXwcOQFATFltwavqPbBnR/iFHEwNFmsgJdpwAAOUvXKTMJ673AAAAAElFTkSuQmCC","3/mound-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJUlEQVR4nGNgGP7gPxbMgETj1gQDWDTjtgUdkGQTsZrw+WtYAwB4yT7CCqWJmgAAAABJRU5ErkJggg==","3/mountain-1.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAJ0lEQVR4nGNgGLLgPxQTrRAbxq8JGZClCUkjdTXh8hdB8B8He6gAALsTRbvsX8h7AAAAAElFTkSuQmCC","3/mountain-2.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKklEQVR4nGNgGNLgPzkakDFxCpEBXg1IilDYRGsixmkMME3EKka3cSgDAIesPcPcJCSYAAAAAElFTkSuQmCC","3/mountain-3.png":"iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAKElEQVR4nGNgGLLgPxSTpJhoTWCFMECK5v/IgBJNJPuJ6MBANmCoAQBIXzXL1E+7/AAAAABJRU5ErkJggg=="}
-const filename=(g,i)=>prefix[g]+'-'+(i+1)+'.png'
+const bundled={"1/mound-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 3 3 3 0 0 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 0 0 3 3 3 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/mound-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 3 3 4 4 4 4 4 3 3 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/mound-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 3 4 4 4 3 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0","1/mountain-2.txt":"0 0 8 8 3\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0","1/mountain-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 7 7 7 7 7 7 7 0\r\n0 0 0 0 0 7 8 8 8 8 8 7 0\r\n0 0 0 0 0 7 8 7 7 7 7 7 0\r\n0 0 0 0 0 7 8 7 0 0 0 0 0\r\n0 0 0 0 0 7 8 7 0 0 0 0 0\r\n0 0 0 0 0 7 8 7 0 0 0 0 0\r\n0 0 0 0 0 7 7 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/pond-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/pond-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/pond-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 1 1 0 0 0 0\r\n0 0 0 0 0 0 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 0 0 0 0 0 0\r\n0 0 0 0 1 1 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mound-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 3 4 4 4 4 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mound-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 3 3 3 0 0 0 0 0 0\r\n0 0 0 3 3 3 3 3 3 3 0 0 0\r\n0 0 3 3 3 4 4 4 3 3 3 0 0\r\n0 0 3 3 4 4 4 4 4 3 3 0 0\r\n0 0 3 3 3 4 4 4 3 3 3 0 0\r\n0 0 0 3 3 3 3 3 3 3 0 0 0\r\n0 0 0 0 3 3 3 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mound-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 3 3 3 3 3 3 3 3 3 0 0\r\n0 3 3 3 4 4 4 4 4 3 3 3 0\r\n0 3 3 4 4 4 4 4 4 4 3 3 0\r\n0 3 3 3 4 4 4 4 4 3 3 3 0\r\n0 0 3 3 3 3 3 3 3 3 3 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mountain-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 7 8 8 8 8 8 7 0\r\n0 0 0 0 0 8 8 8 8 8 8 7 0\r\n0 0 0 0 0 8 8 8 8 8 8 7 0\r\n0 0 0 0 0 8 8 8 0 0 0 0 0\r\n0 0 0 0 0 8 8 8 0 0 0 0 0\r\n0 0 0 0 0 8 8 8 0 0 0 0 0\r\n0 0 0 0 0 7 7 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mountain-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 7 7 8 8 8 8 8 7 7 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mountain-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 7 7 7 7 7 7 7 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 7 8 8 8 8 8 7 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 7 7 7 7 7 7 7 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/pond-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 1 1 0 0 0 0\r\n0 0 0 0 0 0 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 0 0 0 0 0 0\r\n0 0 0 0 1 1 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/pond-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/pond-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mound-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 3 3 0 3 3 0 3 0 0 0\r\n0 0 3 3 3 4 4 3 4 3 3 0 0\r\n0 0 3 3 4 4 4 4 4 3 3 3 0\r\n0 3 3 3 4 4 3 4 4 3 3 3 0\r\n0 0 0 0 3 3 0 3 3 0 3 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mound-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 3 0 0 0 0 0 0\r\n0 0 0 0 0 3 4 3 3 4 3 3 0\r\n0 0 0 0 0 4 4 4 4 4 4 4 0\r\n0 0 0 0 0 4 4 3 4 3 3 3 0\r\n0 0 0 0 3 3 4 4 0 0 0 0 0\r\n0 0 0 0 3 3 4 4 0 0 0 0 0\r\n0 0 0 0 0 3 4 4 0 0 0 0 0\r\n0 0 0 0 0 3 4 3 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mound-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 3 3 3 3 3 0 3 0 0 0\r\n0 0 0 3 3 4 4 3 3 3 0 0 0\r\n0 0 3 3 3 4 4 4 4 3 0 0 0\r\n0 0 0 3 3 4 4 4 4 3 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mountain-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 7 7 0 0 0 0 0\r\n0 0 0 7 7 7 7 7 7 7 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 7 7 8 8 8 8 7 0 0 0\r\n0 0 0 7 7 8 8 8 8 7 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 7 0 0 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mountain-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 7 0 0 0 0 0\r\n0 0 0 0 0 0 7 7 7 7 0 0 0\r\n0 0 0 7 7 7 7 8 8 8 0 0 0\r\n0 0 7 7 8 8 7 8 8 7 0 0 0\r\n0 0 7 7 8 8 7 7 7 0 0 0 0\r\n0 0 0 7 8 7 7 0 0 0 0 0 0\r\n0 0 0 0 7 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mountain-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 7 7 0 0 0 0 0\r\n0 0 0 0 7 7 7 7 0 0 0 0 0\r\n0 0 0 7 7 8 8 7 7 7 0 0 0\r\n0 0 0 0 7 8 8 8 7 7 0 0 0\r\n0 0 0 0 7 8 8 8 7 0 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 0 0 0 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/pond-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 1 1 1 1 1 0 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/pond-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 1 1 0 0 0 0 0\r\n0 0 0 0 0 0 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 0 0 0 0\r\n0 0 1 1 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/pond-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 1 0 0 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 1 1 0 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0"}
+const filename=(g,i)=>prefix[g]+'-'+(i+1)+'.txt'
 const diskMode=location.protocol!=='file:'
 let textures,folderHandle,chosenFiles
-async function decode(url){
- const img=new Image();img.src=url;await img.decode()
- const w=img.naturalWidth,h=img.naturalHeight
- if(!w||!h||w>65||h>65)throw Error('Use PNGs up to 65 × 65.')
- const c=document.createElement('canvas');c.width=w;c.height=h
- const g=c.getContext('2d');g.drawImage(img,0,0)
- const pixels=g.getImageData(0,0,w,h).data
- return {w,h,pixels}
+function decode(text){
+ const rows=text.trim().split(/\r?\n/).map(line=>line.trim().split(/\s+/))
+ const h=rows.length,w=rows[0].length
+ if(h>65||w>65)throw Error('Maximum grid size is 65 × 65.')
+ for(const [i,row] of rows.entries()){
+  if(row.length!==w||row.some(v=>!/^\d$/.test(v)))throw Error('Row '+(i+1)+' needs '+w+' numbers from 0 to 9.')
+ }
+ return {w,h,pixels:Uint8Array.from(rows.flat(),Number)}
 }
 async function readTextures(handle,files){
  const next={},status=$('source')
  for(const id of Object.keys(bundled)){
   const [set,name]=id.split('/'),path='set-'+set+'/'+name
-  let url
+  let text
   try{
    if(handle){
     const dir=await handle.getDirectoryHandle('set-'+set)
-    url=URL.createObjectURL(await (await dir.getFileHandle(name)).getFile())
+    text=await (await (await dir.getFileHandle(name)).getFile()).text()
    }else if(files){
     const file=files.find(f=>f.webkitRelativePath.endsWith('/'+path))
-    if(!file)throw Error()
-    url=URL.createObjectURL(file)
-   }else if(diskMode)url='stamp-sets/'+path+'?v='+Date.now()
-   else url='data:image/png;base64,'+bundled[id]
-   next[id]=await decode(url)
-  }catch{throw Error('Check stamp-sets/'+path+' (PNG, max 65 × 65).')}
-  finally{if(url?.startsWith('blob:'))URL.revokeObjectURL(url)}
+    if(!file)throw Error('File missing.')
+    text=await file.text()
+   }else if(diskMode){
+    const response=await fetch('stamp-sets/'+path,{cache:'no-store'})
+    if(!response.ok)throw Error('File missing.')
+    text=await response.text()
+   }else text=bundled[id]
+   next[id]=decode(text)
+  }catch(e){throw Error(path+' · '+e.message)}
  }
  textures=next;folderHandle=handle;chosenFiles=files
- status.textContent=handle||files||diskMode?'Disk textures loaded · Reload after editing.':'Built-in textures · Choose the stamp-sets folder for disk edits.'
+ status.textContent=handle||files||diskMode?'Disk grids loaded · Reload after editing.':'Built-in grids · Choose the stamp-sets folder for disk edits.'
 }
 async function reload(handle,files){
  try{await readTextures(handle,files);sync();draw()}
@@ -122,7 +124,7 @@ $('reload').onclick=()=>{
 $('set').onchange=()=>{checkpoint();state.set=+$('set').value;sync();draw();persist()}
 
 const layerOf=d=>d.group
-const tool=type=>({type,group:type===5?0:type===4?1:2,r:type===4?4:type===5?3:2,angle:0,flip:false,high:false,glow:false,n:1})
+const tool=type=>({type,group:type===5?0:type===4?1:2,r:3,angle:0,flip:false,high:false,glow:false,n:1})
 let state={format:'stamp-v1',set:1,points:[],ranges:defaults(),enabled:[true,true,true],seed:42,base:2}
 let brush=tool(0),selected=-1,drag=null,hover=null
 const historyBack=[],forward=[]
@@ -220,33 +222,34 @@ function footprint(d,j,visit){
   const u=Math.floor((x*c+y*s)*step*(d.flip?-1:1)+w/2+1e-8)
   const v=Math.floor((y*c-x*s)*step+h/2+1e-8)
   if(u<0||v<0||u>=w||v>=h)continue
-  const k=(v*w+u)*4
-  if(pixels[k+3]<128)continue
-  visit(x,y,(pixels[k]+pixels[k+1]+pixels[k+2])/765)
+  const height=pixels[v*w+u]
+  if(height)visit(x,y,height)
  }
 }
 function stampLevel(d,t){
- const [lo,hi]=state.ranges[d.group]
- if(d.group===0)return Math.round(lo+t*(hi-lo))
- if(d.group===1)return clamp(Math.round(state.base+t*(d.lift||2)),lo,hi)
- return clamp(Math.round((d.high?Math.max(lo,hi-1):lo)+t),lo,hi)
+ // Mixed grids may include land at the foot of a mountain.
+ const group=t===1?0:t<7?1:2
+ const [lo,hi]=state.ranges[group]
+ if(group===2&&d.group===2&&d.high)t=Math.max(t,hi-1+(t>=8?1:0))
+ if(group===1&&d.group===1)t+=(d.lift||2)-2
+ return clamp(t,lo,hi)
 }
 const fields=names.map(()=>new Uint8Array(L)),shelves=new Uint8Array(L)
 function raster(d,j,x,y,put){
  footprint(d,j,(dx,dy,inner)=>{
   const px=x+dx,py=y+dy
   if(px<0||py<0||px>=N||py>=N)return
-  put(px,py,stampLevel(d,inner))
+  put(px,py,stampLevel(d,inner),inner)
  })
 }
 function terrain(){
  fields.forEach(f=>f.fill(0));shelves.fill(0)
  copies((d,i,j,x,y)=>{
   const group=layerOf(d),field=fields[group]
-  raster(d,j,x,y,(px,py,value)=>{
+  raster(d,j,x,y,(px,py,value,raw)=>{
    const k=py*N+px
    field[k]=group===0?Math.min(field[k]||9,value):Math.max(field[k],value)
-   if(group===2&&d.glow)for(let a=Math.max(0,px-1);a<=Math.min(64,px+1);a++)
+   if(group===2&&raw>=7&&d.glow)for(let a=Math.max(0,px-1);a<=Math.min(64,px+1);a++)
     for(let b=Math.max(0,py-1);b<=Math.min(64,py+1);b++)shelves[b*N+a]=1
   })
  })
@@ -299,8 +302,8 @@ function thumbnail(c,d){
  g.clearRect(0,0,sz,sz)
  const pixels=[]
  footprint(d,0,(x,y,inner)=>pixels.push([x,y,stampLevel(d,inner)]))
- const bound=Math.max(...pixels.map(([x,y])=>Math.max(Math.abs(x),Math.abs(y))))
- const step=Math.max(1,Math.floor(sz/(2*bound+3))),start=Math.floor((sz-step)/2)
+ const bound=Math.max(0,...pixels.map(([x,y])=>Math.max(Math.abs(x),Math.abs(y))))
+ const step=sz/(2*bound+3),start=Math.floor((sz-step)/2)
  function tile(x,y,h){
   g.fillStyle=colours[h-1];g.fillRect(start+x*step,start+y*step,step,step)
  }
@@ -334,7 +337,8 @@ function sync(){
  bands.forEach(refresh=>refresh())
  const d=active()
  $('title').textContent=(selected<0?'New':'#'+(selected+1))+' · '+filename(d.group,d.type)
- $('info').textContent=names[d.group]+' · '+d.angle*45+'° · '+stampLevel(d,false)+' / '+stampLevel(d,true)
+ const grid=textures[state.set+'/'+filename(d.group,d.type)]
+ $('info').textContent=grid.w+' × '+grid.h+' · '+d.angle*45+'° · '+(d.r===3?'Native size':'Scaled')
  $('hint').textContent=selected<0?'Place a stamp or pick an anchor to edit.':'Editing this group. Choose New stamp to prepare the next one.'
  $('remove').disabled=selected<0
  $('sym').value=d.n;$('seed').value=state.seed
@@ -344,7 +348,7 @@ function sync(){
  $('high').checked=d.high;$('glow').checked=d.glow
  $('mountOpts').hidden=d.group!==2
  $('liftLabel').hidden=d.group!==1
- $('lift').value=d.lift||2;$('liftV').value='+'+(d.lift||2)
+ $('lift').value=d.lift||2;$('liftV').value=(d.lift||2)-2
  angles.forEach((b,i)=>b.classList.toggle('active',d.angle===i))
  Array.from($('types').children).forEach((b,i)=>b.classList.toggle('active',d.group===2-i))
  palette.forEach((b,i)=>{
@@ -486,7 +490,7 @@ async function start(){
  try{await readTextures()}catch(e){
   $('source').textContent=e.message
   const fallback={}
-  for(const [id,png] of Object.entries(bundled))fallback[id]=await decode('data:image/png;base64,'+png)
+  for(const [id,text] of Object.entries(bundled))fallback[id]=decode(text)
   textures=fallback
   $('source').textContent+=' Using built-ins.'
  }

@@ -4,12 +4,12 @@ import {spawn} from 'node:child_process'
 const port=5198,host='127.0.0.1',address='http://'+host+':'+port+'/stamp-basin.html'
 const server=createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
- if(req.headers.host!==host+':'+port||req.method!=='GET'||!(path==='/stamp-basin.html'||/^\/stamp-sets\/set-[123]\/(mountain|mound|pond)-[123]\.png$/.test(path))){
+ if(req.headers.host!==host+':'+port||req.method!=='GET'||!(path==='/stamp-basin.html'||/^\/stamp-sets\/set-[123]\/(mountain|mound|pond)-[123]\.txt$/.test(path))){
   res.writeHead(404).end();return
  }
  try{
   const file=await readFile(new URL('.'+path,import.meta.url))
-  res.writeHead(200,{'Content-Type':path.endsWith('.png')?'image/png':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(file)
+  res.writeHead(200,{'Content-Type':path.endsWith('.txt')?'text/plain; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(file)
  }catch{res.writeHead(404).end()}
 })
 server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Port 5198 is in use. If Stamp Basin is already running, open '+address:e.message);process.exitCode=1})
