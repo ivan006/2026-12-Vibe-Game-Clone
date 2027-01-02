@@ -23,3 +23,5 @@ Reload the probe first. Start paused with no other probes, controller input or m
 Under sessions/pair-*, comparison.json reports the first sampled visual difference, matched-time screen shifts and successive input-frame shifts in pixels. Missing shifts are uncertain. A frame difference can come from any visible object. These are proxies for response timing and camera motion. Compare against an all-NONE pair before attributing changes to input.
 
 With the updated probe, node launchers/gpu.mjs 12 also reports byKind pixel writes for polygons, rectangles, lines and transfers. These measure workload. Primitive counts require separate command instrumentation.
+
+Stationary entity UVs use paired packet evidence. At least three distinct projected polygons must agree on a single buffer spacing. Both copies must match in corner order, opcode, UVs, page and palette. A lone copy or conflicting pair is excluded. The stationary-pair tag records this inference. Matching buffers do not prove visibility or freshness. No movement is required.

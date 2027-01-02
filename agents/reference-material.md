@@ -3,12 +3,37 @@
 Helping an AI see beyond screenshots is a labor of love. It helps us understand what it means to see in the first place. I call this framework **The 5 stages of awareness**. — Ivan
 
 ```
-our awareness system has 5 layers
-1. run world
-2. scout for relevant info
-3. understand info to form observations
-4. compile observations into a situation
-5. compile situation into worldview
+Our awareness system has 5 layers.
+
+1. Run world
+2. Scout for relevant info
+3. Understand info to form observations
+4. Compile observations into a situation
+5. Compile situations into a worldview
+
+In retrospect, this is completely backwards, but such is development.
+Sometimes we push on.
+
+The goal is to create a worldview (layer 5). A worldview is a
+snapshot of the world. It is an OBJ file made up of situations.
+
+A situation (layer 4) is also an OBJ file. It represents what the
+player can see at any given moment. To build a worldview, the
+player must move around the map collecting situations.
+
+A situation is made up of observations (layer 3). Observations are
+also OBJ files. Each represents a different kind of thing the player
+can see. A tree or collection of trees might be one observation.
+The visible terrain is another. Observations describe different
+aspects of the same situation.
+
+Observations are formed by interpreting scouted data (layer 2).
+Scouted data is raw information collected for the purpose of making
+observations. Its structure depends on what we are looking for.
+
+Scouted data comes from world data (layer 1). World data consists
+of the runtime variables made accessible through PCSX-Redux and Lua
+while running Team Buddies.
 ```
 
 - Quote by Ivan
