@@ -56,3 +56,4 @@ Run Stamp Basin.cmd with Node installed. Edit stamp-sets/set-1, set-2 or set-3 a
 Each set contains mountain-1.txt through mountain-3.txt, mound-1.txt through mound-3.txt and pond-1.txt through pond-3.txt. Use a rectangular grid up to 65 by 65 with spaces between digits. Zero leaves terrain untouched. Digits 1 to 9 specify heights directly. Mixed grids can include land alongside a mountain. Old stamp PNGs are ignored.
 
 Each number maps to one vertex. Empty outer rows and columns are unnecessary. Q and E turn 90 degrees. F mirrors. The anchor is the right or lower middle cell for even dimensions. Old diagonal placements snap clockwise to a quarter turn. Size, high peak, offset and range overrides are ignored. PNG is only used for terrain export.
+Stamp Basin opens with the fitted Set 1 layout, then resumes subsequent edits. Default map restores the embedded layout. Open previous autosave recalls the old browser draft when available.
