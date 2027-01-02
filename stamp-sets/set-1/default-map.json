@@ -3,8 +3,8 @@
   "set": 1,
   "points": [
     {
-      "x": 11,
-      "y": 5,
+      "x": 13,
+      "y": 7,
       "n": 4,
       "group": 2,
       "type": 1,
@@ -13,18 +13,18 @@
       "glow": true
     },
     {
-      "x": 53,
-      "y": 5,
+      "x": 13,
+      "y": 58,
       "n": 4,
       "group": 2,
       "type": 1,
       "angle": 0,
-      "flip": true,
+      "flip": false,
       "glow": true
     },
     {
-      "x": 26,
-      "y": 26,
+      "x": 27,
+      "y": 27,
       "n": 4,
       "group": 1,
       "type": 0,
@@ -33,14 +33,34 @@
       "glow": false
     },
     {
-      "x": 4,
-      "y": 4,
+      "x": 56,
+      "y": 8,
       "n": 4,
       "group": 2,
-      "type": 0,
+      "type": 1,
       "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "n": 4,
+      "group": 2,
+      "type": 1,
+      "angle": 4,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 11,
+      "y": 63,
+      "n": 4,
+      "group": 2,
+      "type": 1,
+      "angle": 4,
+      "flip": false,
+      "glow": true
     },
     {
       "x": 33,
@@ -53,6 +73,36 @@
       "glow": false
     },
     {
+      "x": 6,
+      "y": 6,
+      "n": 4,
+      "group": 1,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 22,
+      "y": 12,
+      "n": 2,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 11,
+      "y": 24,
+      "n": 2,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
       "x": 45,
       "y": 18,
       "n": 2,
@@ -63,51 +113,11 @@
       "glow": false
     },
     {
-      "x": 24,
-      "y": 3,
-      "n": 2,
-      "group": 1,
-      "type": 3,
-      "angle": 2,
-      "flip": false,
-      "glow": false
-    },
-    {
-      "x": 2,
-      "y": 27,
-      "n": 2,
-      "group": 1,
-      "type": 3,
-      "angle": 0,
-      "flip": false,
-      "glow": false
-    },
-    {
-      "x": 51,
-      "y": 27,
-      "n": 2,
-      "group": 1,
-      "type": 1,
-      "angle": 0,
-      "flip": false,
-      "glow": false
-    },
-    {
-      "x": 22,
-      "y": 11,
+      "x": 21,
+      "y": 20,
       "n": 2,
       "group": 2,
-      "type": 2,
-      "angle": 0,
-      "flip": false,
-      "glow": true
-    },
-    {
-      "x": 11,
-      "y": 23,
-      "n": 2,
-      "group": 2,
-      "type": 2,
+      "type": 0,
       "angle": 0,
       "flip": false,
       "glow": true
@@ -123,43 +133,53 @@
       "glow": false
     },
     {
-      "x": 21,
-      "y": 19,
+      "x": 23,
+      "y": 3,
       "n": 2,
-      "group": 2,
-      "type": 2,
-      "angle": 0,
-      "flip": false,
-      "glow": true
-    },
-    {
-      "x": 18,
-      "y": 22,
-      "n": 2,
-      "group": 2,
-      "type": 2,
-      "angle": 0,
-      "flip": false,
-      "glow": true
-    },
-    {
-      "x": 29,
-      "y": 0,
-      "n": 4,
       "group": 1,
       "type": 3,
-      "angle": 2,
+      "angle": 0,
       "flip": false,
       "glow": false
     },
     {
-      "x": 22,
-      "y": 64,
-      "n": 1,
+      "x": 2,
+      "y": 28,
+      "n": 2,
       "group": 1,
       "type": 3,
-      "angle": 4,
+      "angle": 6,
       "flip": true,
+      "glow": false
+    },
+    {
+      "x": 18,
+      "y": 23,
+      "n": 2,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "n": 4,
+      "group": 2,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 51,
+      "y": 27,
+      "n": 2,
+      "group": 1,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
       "glow": false
     },
     {
@@ -183,9 +203,29 @@
       "glow": false
     },
     {
-      "x": 21,
+      "x": 6,
+      "y": 1,
+      "n": 4,
+      "group": 2,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 6,
+      "y": 64,
+      "n": 4,
+      "group": 2,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 29,
       "y": 0,
-      "n": 2,
+      "n": 4,
       "group": 1,
       "type": 3,
       "angle": 0,
@@ -193,33 +233,13 @@
       "glow": false
     },
     {
-      "x": 30,
-      "y": 27,
-      "n": 4,
-      "group": 1,
-      "type": 0,
-      "angle": 0,
-      "flip": false,
-      "glow": false
-    },
-    {
-      "x": 39,
-      "y": 14,
-      "n": 2,
-      "group": 2,
-      "type": 2,
-      "angle": 0,
-      "flip": false,
-      "glow": false
-    },
-    {
-      "x": 0,
-      "y": 22,
+      "x": 22,
+      "y": 63,
       "n": 1,
       "group": 1,
       "type": 3,
-      "angle": 2,
-      "flip": true,
+      "angle": 4,
+      "flip": false,
       "glow": false
     },
     {
@@ -227,30 +247,10 @@
       "y": 11,
       "n": 2,
       "group": 2,
-      "type": 2,
-      "angle": 4,
-      "flip": false,
-      "glow": false
-    },
-    {
-      "x": 46,
-      "y": 19,
-      "n": 2,
-      "group": 1,
-      "type": 1,
+      "type": 0,
       "angle": 0,
       "flip": false,
       "glow": false
-    },
-    {
-      "x": 10,
-      "y": 24,
-      "n": 2,
-      "group": 2,
-      "type": 2,
-      "angle": 0,
-      "flip": false,
-      "glow": true
     }
   ],
   "enabled": [

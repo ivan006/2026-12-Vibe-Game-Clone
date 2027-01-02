@@ -13,7 +13,7 @@ export function markers({obj}){
   let entity=false
   for(const line of obj.split(/\r?\n/)){
     const [op,...args]=line.trim().split(/\s+/)
-    if(op==='v') vertices.push(args.slice(0,3).map(Number))
+    if(op==='v') vertices.push(args.map(Number))
     if(op==='o') entity=/Entities$/.test(args[0])
     if(op!=='f'||!entity) continue
     const ids=args.map(n=>Number(n)-1)
@@ -31,7 +31,7 @@ export function markers({obj}){
   for(const shape of shapes.values()){
     const ids=[...new Set(shape.flat())].sort((a,b)=>a-b)
     const point=ids.length===5?vertices[ids[0]]:[0,1,2].map(i=>ids.reduce((t,n)=>t+vertices[n][i],0)/ids.length)
-    found.set(point.map(Math.round).join(),shape.map(face=>face.map(n=>vertices[n])))
+    found.set(point.slice(0,3).map(Math.round).join(),shape.map(face=>face.map(n=>vertices[n])))
   }
   return found
 }
@@ -43,7 +43,7 @@ export function compile(files){
     let terrain=false,drawn=false
     for(const line of obj.split(/\r?\n/)){
       const [op,...args]=line.trim().split(/\s+/)
-      if(op==='v') vertices.push(args.slice(0,3).map(Number))
+      if(op==='v') vertices.push(args.map(Number))
       if(op==='o') terrain=/Terrain-surface$/.test(args[0])
       if(op==='g') drawn=!line.includes('__inferred_')
       if(op!=='f'||!terrain) continue
