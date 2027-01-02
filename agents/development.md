@@ -64,3 +64,4 @@ Stamp Basin Glow extends two cells around mountain peaks at one level above base
 Set 1 uses a diamond Glow footprint (Manhattan radius 2). Sets 2 and 3 retain square Glow.
 Stamp Basin supports opt-in Glow on mounds as well as mountains. Set 1 retains 25 groups with updated mounds 1 and 4 and corresponding placements.
 Stamp Basin overlaps use the maximum nonzero height across all enabled stamps, including ponds. Glow and base fill only cells without solid pixels.
+Balanced uses its own Set 2 mound tiles and 40-group default. Keep stamp edits independent for each candidate.
