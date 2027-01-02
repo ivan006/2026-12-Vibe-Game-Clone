@@ -33,7 +33,7 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <label><input id="markers" type="checkbox" checked> Anchors</label><label><input id="grid" type="checkbox"> Grid</label></div>
 <canvas id="board" width="650" height="650" aria-label="Stamp map"></canvas>
 <div id="stats"></div><div id="bands"></div>
-<figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. Ponds take priority, then Mountains, then Mounds.</figcaption>
+<figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. The highest stamp pixel wins. Glow stays underneath.</figcaption>
 </figure><aside>
 <article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1 · Minimal 25</option><option value="2">Set 2 · Compact 40</option><option value="3">Set 3 · Detail 52</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
 <input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>3–10 rows and columns · 0 leaves terrain untouched.</p>
@@ -255,7 +255,7 @@ function terrain(){
   const group=layerOf(d),field=fields[group]
   raster(d,j,x,y,(px,py,value,raw)=>{
    const k=py*N+px
-   field[k]=group===0?Math.min(field[k]||9,value):Math.max(field[k],value)
+   field[k]=Math.max(field[k],value)
    if(d.glow&&(group===1||(group===2&&raw>=7)))for(let a=Math.max(0,px-glowWidth);a<=Math.min(64,px+glowWidth);a++)
     for(let b=Math.max(0,py-glowWidth);b<=Math.min(64,py+glowWidth);b++)if(glowCovers(a-px,b-py))shelves[b*N+a]=1
   })
@@ -263,7 +263,7 @@ function terrain(){
  const [water,land,rock]=fields,base=state.base
  for(let k=0;k<L;k++){
   // Resolve solid stamps first. A shelf only fills otherwise empty ground.
-  const solid=(state.enabled[0]&&water[k])||(state.enabled[2]&&rock[k])||(state.enabled[1]&&land[k])
+  const solid=Math.max(state.enabled[0]?water[k]:0,state.enabled[1]?land[k]:0,state.enabled[2]?rock[k]:0)
   const shelf=!solid&&state.enabled[2]&&shelves[k]
   levels[k]=solid||(shelf?Math.min(9,base+1):base)
   land[k]=land[k]||base
