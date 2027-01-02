@@ -54,3 +54,9 @@ node 03-understand/observe.mjs 02-scout/raw-data/2026-12-31_18-30-28_OA-007_Diag
 ```
 
 The [surface map](../reference%20material%20collection%20process/03-understand/surface.mjs) preserves planar quads and complete triangle pairs, shares measured vertices and leaves unsupported cells open. Groups indicate height range per face. Packet matches establish prepared geometry only. No collision, texture or walkability claims.
+
+## Entity surfaces during situation capture
+
+Capture-Situation and Auto-Scan-World retain changed entity polygon candidates in entities.json for the selected frame. The observation folder gets an Entity-surfaces.json report when entity parts exist and a separate Entity-surfaces.obj when any faces qualify. Existing marker and situation exports stay compatible. No full memory image or texture image is saved.
+
+Each distinct screen corner must match one measured vertex and all corners must belong to the same part. Repeated screen positions, ambiguous matches and mixed parts remain report-only. OBJ texture coordinates are page-relative texel centres with inverted V. Packet order, raw UVs, page and CLUT remain in JSON. Matches describe partial observed surfaces, not object identities or visibility guarantees. The launcher tests exercise a textured quad in both probe modes. OA-015 Left, Right and Down at ticks 15, 16 and 38 yielded 603 accepted packets and 83 withheld. OA-135 lacks the packets required for retrospective UV export.
