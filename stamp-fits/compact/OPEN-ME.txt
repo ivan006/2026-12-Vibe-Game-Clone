@@ -1,0 +1,14 @@
+Compact Stamp Basin fits
+
+In Stamp Basin click Folder and choose the stamp-sets folder beside this file. Wait for Disk grids loaded. Click Open project and select Compact-40.json. Reconnect this folder after reopening the editor. Re-select the main stamp-sets folder to return to the regular library. The project files store slot references, not embedded grids. Do not use Generate to reproduce these fits.
+
+The three compact layouts use this folder's custom Set 2. The main repository slots are unchanged. Original-stamps-150.json uses the exact project's Set 1 and also works with the normal library. PNGs are ready to import into Terrain with matching off.
+
+Project                 Groups  Placements  All cells     Non-background
+Exact reference           384      663      100.00%       100.00%
+Original-stamps-150       150      352       90.15%        84.27%
+Detail-52                  52       75       96.90%        96.42%
+Compact-40                 40       64       95.83%        94.63%
+Minimal-25                 25       45       92.36%        88.66%
+
+Each placement includes rotated linked copies. Scores compare the exported PNG pixel by pixel against all 4,225 reference vertices and separately against the 2,460 vertices outside reference level 2. The compact fits trade larger stamps for fewer placements, including a 17 x 18 corner and a 21 x 22 centre stamp. The search scored height matches, discounted linked copies, and refined positions and stamp cells. These are fitted layouts, not a claim about the original construction method.
