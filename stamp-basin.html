@@ -36,7 +36,7 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <div id="stats"></div><div id="bands"></div>
 <figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. The highest stamp pixel wins. Glow stays underneath. Margin lets you place anchors up to 10 cells outside the map.</figcaption>
 </figure><aside>
-<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1 · Minimal 25</option><option value="2">Set 2 · Compact 40</option><option value="3">Set 3 · Detail 52</option></select><button id="folder" hidden>Folder</button><button id="reload">Reload</button></div>
+<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option></select><button id="folder" hidden>Folder</button><button id="reload">Reload</button></div>
 <input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>3–10 rows and columns · 0 leaves terrain untouched.</p>
 <nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
 <div id="palette"></div>
@@ -44,9 +44,10 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <div id="angles"></div>
 <nav><button id="left">↶ Q</button><button id="flip">Mirror · F</button><button id="right">E ↷</button></nav>
 <div id="mountOpts" class="line" style="margin-top:9px"><label><input id="glow" type="checkbox"> Glow shelf</label></div>
-<div class="line" style="margin-top:10px"><label for="sym">Linked copies</label><select id="sym"><option value="1">None</option><option value="2">Half turn</option><option value="4">Four-way</option></select></div>
+
 <p id="hint"></p><nav style="margin-top:8px"><button id="remove">Delete group</button></nav></article>
 <article><div class="line"><h2>Layout</h2><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
+<div class="line" style="margin-top:10px"><label for="sym">Map symmetry</label><select id="sym"><option value="1">None</option><option value="2">Half turn</option><option value="4">Four-way</option></select></div>
 <nav style="margin-top:8px"><button id="defaultMap">Default map</button><button id="generate">Generate</button><button id="shuffle">Shuffle</button><button id="reset">Clear</button></nav>
 <button hidden id="draft">Resume set draft</button> <button hidden id="previous">Open previous autosave</button><label>Base level <output id="baseV"></output><input id="base" type="range" min="1" max="9"></label>
 <nav><button id="save">Save project</button><button id="load">Open project</button></nav><input hidden type="file" id="file" accept=".json">
@@ -151,8 +152,8 @@ $('set').onchange=()=>useDefault(+$('set').value)
 
 const slotCount=[3,6,3]
 const layerOf=d=>d.group
-const tool=type=>({type,group:type===5?0:type===4?1:2,angle:0,flip:false,glow:false,n:1})
-let state={format:'stamp-v1',moundSlots:6,set:1,points:[],enabled:[true,true,true],seed:42,base:2}
+const tool=type=>({type,group:type===5?0:type===4?1:2,angle:0,flip:false,glow:false})
+let state={format:'stamp-v1',symmetry:2,moundSlots:6,set:1,points:[],enabled:[true,true,true],seed:42,base:2}
 let brush=tool(0),selected=-1,drag=null,hover=null
 const historyBack=[],forward=[]
 function active(){return state.points[selected]||brush}
@@ -187,8 +188,8 @@ function rotate(x,y,j,n){
 }
 function copies(fn){
  state.points.forEach((d,i)=>{
-  for(let j=0;j<d.n;j++){
-   const [x,y]=rotate(d.x,d.y,j,d.n)
+  for(let j=0;j<state.symmetry;j++){
+   const [x,y]=rotate(d.x,d.y,j,state.symmetry)
    fn(d,i,j,x,y)
    
   }
@@ -211,8 +212,8 @@ function generate(){
  let seed=state.seed
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  selected=-1;state.points=[]
- function put(type,x,y,angle,glow=false,n=4){
-  state.points.push({...tool(type),type:type===3?0:type===4?1:type===5?0:type,x,y,angle,glow,n})
+ function put(type,x,y,angle,glow=false){
+  state.points.push({...tool(type),type:type===3?0:type===4?1:type===5?0:type,x,y,angle,glow})
  }
  const inset=3+Math.floor(random()*3)
  put(1,inset,inset,0)
@@ -224,13 +225,13 @@ function generate(){
  put(3,10,23+Math.floor(random()*4),0,true)
  put(5,28+Math.floor(random()*7),7,2*Math.floor(random()*4))
  put(4,22,26,2);state.points.at(-1).type=5
- put(4,32,32,0,false,1);state.points.at(-1).type=0
+ put(4,32,32,0);state.points.at(-1).type=0
  sync();draw();persist()
 }
 // Integer quarter turns keep every occupied cell, including even-sized grids.
 function footprint(d,j,visit){
  const {w,h,pixels}=textures[state.set+'/'+filename(d.group,d.type)]
- const turns=(d.angle/2+j*4/d.n)%4
+ const turns=(d.angle/2+j*4/state.symmetry)%4
  for(let v=0;v<h;v++)for(let u=0;u<w;u++){
   const height=pixels[v*w+u]
   if(!height)continue
@@ -299,14 +300,14 @@ function paint(){
    ctx.strokeStyle='#ffffff88';raster(d,j,x,y,(a,b)=>ctx.strokeRect(a*10+.5,b*10+.5,9,9))
   }
   if(!$('markers').checked&&selected!==i)return
-  ctx.save();ctx.translate(x*10+5,y*10+5);ctx.rotate((d.angle+j*8/d.n)*Math.PI/4)
+  ctx.save();ctx.translate(x*10+5,y*10+5);ctx.rotate((d.angle+j*8/state.symmetry)*Math.PI/4)
   if(d.flip)ctx.scale(-1,1)
   ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-5,-5);ctx.lineTo(-2,0);ctx.lineTo(-5,5);ctx.closePath()
   ctx.fillStyle=selected===i?'#ffdd56':'white';ctx.fill();ctx.strokeStyle='#142a36';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()
  })
  if(hover&&!drag&&!hit(...hover)){
-  for(let j=0;j<brush.n;j++){
-   const [x,y]=rotate(...hover,j,brush.n)
+  for(let j=0;j<state.symmetry;j++){
+   const [x,y]=rotate(...hover,j,state.symmetry)
    raster(brush,j,x,y,(a,b,height)=>{
     ctx.fillStyle=colours[height-1];ctx.fillRect(a*10,b*10,10,10)
     ctx.strokeStyle='#ffffffcc';ctx.strokeRect(a*10+.5,b*10+.5,9,9)
@@ -365,7 +366,7 @@ function sync(){
  $('info').textContent=grid.w+' × '+grid.h+' · '+d.angle*45+'°'
  $('hint').textContent=selected<0?'Place a stamp or pick an anchor to edit.':'Editing this group. Choose New stamp to prepare the next one.'
  $('remove').disabled=selected<0
- $('sym').value=d.n;$('seed').value=state.seed
+ $('sym').value=state.symmetry;$('seed').value=state.seed
 
  $('base').value=state.base;$('baseV').value=state.base
  $('flip').classList.toggle('active',d.flip)
@@ -387,7 +388,11 @@ function turn(dir){update(d=>d.angle=(d.angle+dir*2+8)%8)}
 $('left').onclick=()=>turn(-1);$('right').onclick=()=>turn(1)
 $('flip').onclick=()=>update(d=>d.flip=!d.flip)
 for(const id of ['glow'])$(id).onchange=()=>update(d=>d[id]=$(id).checked)
-$('sym').onchange=()=>update(d=>d.n=+$('sym').value)
+$('sym').onchange=()=>{
+ checkpoint()
+ state.symmetry=Number($('sym').value)
+ sync();draw();persist()
+}
 for(const id of ['base']){
  let changing=false
  $(id).oninput=()=>{
@@ -455,7 +460,7 @@ canvas.onpointerdown=e=>{
  if(e.button!==0)return
  if(target&&!e.shiftKey){
   selected=target.i;brush={...active()}
-  const d=active(),[a,b]=rotate(d.x,d.y,target.j,d.n)
+  const d=active(),[a,b]=rotate(d.x,d.y,target.j,state.symmetry)
   drag={j:target.j,dx:a-x,dy:b-y,moved:false}
  }else{
   checkpoint()
@@ -476,7 +481,7 @@ canvas.onpointermove=e=>{
  }else{
   const d=active()
   if(!drag.moved){checkpoint();drag.moved=true}
-  ;[d.x,d.y]=rotate(clamp(x+drag.dx,-marginLimit,N-1+marginLimit),clamp(y+drag.dy,-marginLimit,N-1+marginLimit),d.n-drag.j,d.n)
+  ;[d.x,d.y]=rotate(clamp(x+drag.dx,-marginLimit,N-1+marginLimit),clamp(y+drag.dy,-marginLimit,N-1+marginLimit),state.symmetry-drag.j,state.symmetry)
  }
  sync();draw()
 }
@@ -493,14 +498,28 @@ $('export').onclick=()=>{
 }
 $('save').onclick=()=>download('data:application/json;charset=utf-8,'+encodeURIComponent(encode()),'stamp-basin-'+state.seed+'.json')
 $('load').onclick=()=>$('file').click()
+function mapSymmetry(s){
+ // Older projects linked copies separately. Expand mixed layouts without moving any pixels.
+ if(s.symmetry===undefined){
+  const modes=new Set(s.points.map(d=>d.n))
+  s.symmetry=modes.size===1?s.points[0].n:1
+  if(modes.size>1)s.points=s.points.flatMap(d=>Array.from({length:d.n},(_,j)=>{
+   const [x,y]=rotate(d.x,d.y,j,d.n)
+   return {...d,x,y,angle:(d.angle+j*8/d.n)%8}
+  }))
+ }
+ if(![1,2,4].includes(s.symmetry))throw Error('Invalid map symmetry')
+ for(const d of s.points)delete d.n
+ return s
+}
 function validate(s){
  function valid(o,fields){return fields.every(([k,,min,max])=>Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max)}
  delete s.ranges;s.enabled??=[true,true,true]
 
  if(!Array.isArray(s.enabled)||s.enabled.length!==3||!s.enabled.every(v=>typeof v==='boolean'))throw Error()
  const integer=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
- if(s.format!=='stamp-v1'||!Array.isArray(s.points)||s.points.length>500||!integer(s.seed,1,999999)||!integer(s.base,1,9))throw Error()
- for(const d of s.points)if(!integer(d.x,-marginLimit,N-1+marginLimit)||!integer(d.y,-marginLimit,N-1+marginLimit)||!integer(d.group,0,2)||!integer(d.type,0,5)||!integer(d.angle,0,7)||![1,2,4].includes(d.n)||![d.flip,d.glow].every(v=>typeof v==='boolean'))throw Error()
+ if(s.format!=='stamp-v1'||!Array.isArray(s.points)||s.points.length>2000||!integer(s.seed,1,999999)||!integer(s.base,1,9))throw Error()
+ for(const d of s.points)if(!integer(d.x,-marginLimit,N-1+marginLimit)||!integer(d.y,-marginLimit,N-1+marginLimit)||!integer(d.group,0,2)||!integer(d.type,0,5)||!integer(d.angle,0,7)||(s.symmetry===undefined&&![1,2,4].includes(d.n))||![d.flip,d.glow].every(v=>typeof v==='boolean'))throw Error()
  if(s.set==null){
   s.set=1
   for(const d of s.points)d.type=[0,1,2,0,1,0][d.type]
@@ -514,7 +533,7 @@ function validate(s){
   d.angle=(Math.round(d.angle/2)*2)%8
   delete d.r;delete d.high;delete d.lift
  }
- return s
+ return mapSymmetry(s)
 }
 $('file').onchange=async()=>{
  try{

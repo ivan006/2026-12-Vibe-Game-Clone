@@ -3,253 +3,453 @@
   "set": 1,
   "points": [
     {
-      "x": 26,
-      "y": 26,
-      "group": 1,
-      "type": 5,
-      "angle": 0,
+      "x": 1,
+      "y": 9,
+      "group": 2,
+      "type": 1,
+      "angle": 2,
       "flip": false,
-      "n": 4,
-      "glow": false
+      "glow": true
     },
     {
-      "x": 13,
-      "y": 7,
+      "x": 4,
+      "y": 6,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 7,
+      "y": 4,
       "group": 2,
       "type": 1,
       "angle": 0,
       "flip": false,
-      "n": 4,
       "glow": true
     },
     {
-      "x": 45,
-      "y": 18,
+      "x": 10,
+      "y": 4,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 13,
+      "y": 5,
       "group": 1,
       "type": 2,
       "angle": 0,
       "flip": false,
-      "n": 2,
-      "glow": false
-    },
-    {
-      "x": 1,
-      "y": 1,
-      "group": 2,
-      "type": 1,
-      "angle": 2,
-      "flip": false,
-      "n": 4,
       "glow": true
     },
     {
-      "x": 22,
-      "y": 2,
-      "group": 1,
-      "type": 5,
-      "angle": 0,
-      "flip": true,
-      "n": 2,
-      "glow": true
-    },
-    {
-      "x": 32,
-      "y": 31,
-      "group": 1,
-      "type": 0,
-      "angle": 4,
-      "flip": false,
-      "n": 1,
-      "glow": true
-    },
-    {
-      "x": 21,
-      "y": 11,
-      "group": 2,
-      "type": 0,
-      "angle": 2,
-      "flip": true,
-      "n": 2,
-      "glow": true
-    },
-    {
-      "x": 10,
-      "y": 23,
-      "group": 2,
-      "type": 0,
-      "angle": 2,
-      "flip": true,
-      "n": 2,
-      "glow": true
-    },
-    {
-      "x": 54,
-      "y": 0,
-      "group": 2,
-      "type": 1,
-      "angle": 4,
-      "flip": false,
-      "n": 4,
-      "glow": true
-    },
-    {
-      "x": 10,
-      "y": 1,
-      "group": 2,
-      "type": 1,
-      "angle": 0,
-      "flip": false,
-      "n": 4,
-      "glow": true
-    },
-    {
-      "x": 1,
-      "y": 27,
-      "group": 1,
-      "type": 4,
-      "angle": 0,
-      "flip": false,
-      "n": 2,
-      "glow": true
-    },
-    {
-      "x": 20,
-      "y": 19,
-      "group": 2,
-      "type": 0,
-      "angle": 2,
-      "flip": true,
-      "n": 2,
-      "glow": true
-    },
-    {
-      "x": 8,
-      "y": 7,
-      "group": 2,
-      "type": 1,
-      "angle": 4,
-      "flip": false,
-      "n": 4,
-      "glow": false
-    },
-    {
-      "x": 50,
-      "y": 26,
-      "group": 1,
-      "type": 1,
-      "angle": 4,
-      "flip": false,
-      "n": 2,
-      "glow": false
-    },
-    {
-      "x": 36,
-      "y": 4,
-      "group": 0,
-      "type": 0,
-      "angle": 2,
-      "flip": false,
-      "n": 2,
-      "glow": false
-    },
-    {
-      "x": 58,
-      "y": 0,
-      "group": 2,
-      "type": 1,
-      "angle": 4,
-      "flip": false,
-      "n": 4,
-      "glow": true
-    },
-    {
-      "x": 29,
-      "y": 0,
+      "x": 12,
+      "y": 5,
       "group": 1,
       "type": 3,
       "angle": 0,
       "flip": false,
-      "n": 4,
+      "glow": true
+    },
+    {
+      "x": 24,
+      "y": 0,
+      "group": 0,
+      "type": 0,
+      "angle": 2,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 22,
+      "y": 3,
+      "group": 0,
+      "type": 0,
+      "angle": 2,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "group": 0,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 17,
+      "y": 7,
+      "group": 0,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 34,
+      "y": 5,
+      "group": 1,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 34,
+      "y": 4,
+      "group": 1,
+      "type": 3,
+      "angle": 2,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "group": 2,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
       "glow": true
     },
     {
       "x": 18,
-      "y": 21,
+      "y": 13,
       "group": 2,
       "type": 0,
       "angle": 2,
-      "flip": true,
-      "n": 2,
+      "flip": false,
       "glow": true
     },
     {
+      "x": 20,
+      "y": 15,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 21,
+      "y": 22,
+      "group": 0,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
       "x": 23,
-      "y": 1,
+      "y": 20,
+      "group": 0,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 25,
+      "y": 19,
+      "group": 0,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 18,
+      "y": 21,
+      "group": 0,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 26,
+      "y": 26,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 29,
+      "y": 25,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 32,
+      "y": 16,
+      "group": 1,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 33,
+      "y": 15,
       "group": 1,
       "type": 4,
       "angle": 2,
       "flip": false,
-      "n": 2,
+      "glow": true
+    },
+    {
+      "x": 30,
+      "y": 30,
+      "group": 1,
+      "type": 5,
+      "angle": 2,
+      "flip": false,
       "glow": false
     },
     {
-      "x": 6,
-      "y": 1,
+      "x": 60,
+      "y": 6,
       "group": 2,
       "type": 1,
-      "angle": 0,
+      "angle": 2,
       "flip": false,
-      "n": 4,
-      "glow": false
+      "glow": true
     },
     {
-      "x": 43,
-      "y": 0,
+      "x": 57,
+      "y": 4,
+      "group": 2,
+      "type": 0,
+      "angle": 2,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 54,
+      "y": 6,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 60,
+      "y": 12,
+      "group": 1,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 61,
+      "y": 11,
       "group": 1,
       "type": 3,
-      "angle": 0,
+      "angle": 2,
       "flip": false,
-      "n": 4,
       "glow": true
     },
     {
-      "x": 59,
-      "y": 27,
-      "group": 0,
-      "type": 0,
-      "angle": 0,
-      "flip": false,
-      "n": 1,
-      "glow": false
-    },
-    {
-      "x": 6,
-      "y": 40,
-      "group": 0,
-      "type": 0,
-      "angle": 0,
-      "flip": false,
-      "n": 1,
-      "glow": false
-    },
-    {
-      "x": 51,
-      "y": 6,
+      "x": 52,
+      "y": 23,
       "group": 2,
       "type": 1,
-      "angle": 4,
+      "angle": 2,
       "flip": false,
-      "n": 4,
       "glow": true
     },
     {
-      "x": 6,
-      "y": 6,
+      "x": 50,
+      "y": 26,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 47,
+      "y": 27,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 44,
+      "y": 29,
+      "group": 1,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 38,
+      "y": 32,
       "group": 1,
       "type": 5,
       "angle": 0,
-      "flip": true,
-      "n": 4,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 39,
+      "y": 26,
+      "group": 2,
+      "type": 2,
+      "angle": 2,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 36,
+      "y": 28,
+      "group": 1,
+      "type": 5,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 5,
+      "y": 23,
+      "group": 2,
+      "type": 1,
+      "angle": 2,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 7,
+      "y": 25,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 41,
+      "y": 8,
+      "group": 2,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 44,
+      "y": 9,
+      "group": 2,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 9,
+      "y": 30,
+      "group": 0,
+      "type": 0,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 11,
+      "y": 27,
+      "group": 0,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 13,
+      "y": 25,
+      "group": 0,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 46,
+      "y": 18,
+      "group": 0,
+      "type": 0,
+      "angle": 2,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 49,
+      "y": 20,
+      "group": 0,
+      "type": 1,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 46,
+      "y": 15,
+      "group": 0,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
+      "glow": false
+    },
+    {
+      "x": 42,
+      "y": 4,
+      "group": 1,
+      "type": 4,
+      "angle": 2,
+      "flip": false,
+      "glow": true
+    },
+    {
+      "x": 4,
+      "y": 22,
+      "group": 1,
+      "type": 2,
+      "angle": 0,
+      "flip": false,
       "glow": true
     }
   ],
@@ -258,7 +458,8 @@
     true,
     true
   ],
-  "seed": 42,
+  "seed": 73,
   "base": 2,
-  "moundSlots": 6
+  "moundSlots": 6,
+  "symmetry": 2
 }

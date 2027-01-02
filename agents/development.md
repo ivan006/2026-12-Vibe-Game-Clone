@@ -67,3 +67,4 @@ Stamp Basin overlaps use the maximum nonzero height across all enabled stamps, i
 Balanced uses its own Set 2 mound tiles and 40-group default. Keep stamp edits independent for each candidate.
 Mounds 01–06 are independent TXT grids per set. In order they are 10x10 level 5, 6x6 and 7x7 level 4, 4x4 and 5x7 level 6, and 8x8 level 3. Zero is transparent. Layouts with moundSlots=6 use this order.
 Margin reveals ten extra cells around the board for stamp anchors (-10 through 74). The exported heightmap remains 65 x 65. Mountain 03 is the supplied 4x4 with transparent corners. Detailed uses 52 groups.
+Layout > Map symmetry controls every stamp. Save symmetry once per map (1, 2 or 4). Import older uniform layouts as linked groups and expand mixed legacy copies into independent placements with symmetry 1.
