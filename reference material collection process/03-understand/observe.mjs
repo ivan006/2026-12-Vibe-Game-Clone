@@ -74,8 +74,14 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
   const [file,id,mode]=process.argv.slice(2)
   if(!/^\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_[A-Za-z0-9_-]+$/.test(id??'')) throw Error('Use YYYY-MM-DD_HH-MM-SS_Name')
   if(mode && mode!=='--surface') throw Error('Unknown export mode')
-  const exportOBJ=mode ? surfaceOBJ : toOBJ
-  const obj=exportOBJ(JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,'')))
+  const data=JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
+  let obj
+  if(mode) obj=surfaceOBJ(data)
+  else if(data.type==='terrain') {
+    // Terrain observations infer surfaces. Markers only if no cell is complete.
+    try { obj=surfaceOBJ(data) }
+    catch(e) { if(e.message!=='No complete supported cells') throw e; obj=toOBJ(data) }
+  } else obj=toOBJ(data)
   const dir=new URL('../03-understand/observations/',import.meta.url)
   mkdirSync(dir,{recursive:true})
   const target=new URL(id+'.obj',dir)

@@ -6,7 +6,7 @@ import {diagonals} from './diagonals.mjs'
 export function surfaceOBJ(input) {
   if(input.type && input.type!=='terrain') throw Error('Expected terrain data')
   const {rows}=selectTerrain(input,input.pc)
-  const h=input.packets ? matchPackets(rows,input.packets) : input.h
+  const h=input.packets ? matchPackets(rows,input.packets) : input.h ?? []
   if(!Array.isArray(h)) throw Error('Surface needs matched draw evidence. Use marker mode for points alone.')
   const heights=new Map()
   for(const r of rows) {
@@ -21,7 +21,8 @@ export function surfaceOBJ(input) {
     if(!vertices.has(key)) vertices.set(key,vertices.size+1)
     return vertices.get(key)
   }
-  const stats=diagonals({rows,h},({x,z,corners,faces})=>{
+  const drawn=new Set()
+  function cell({x,z,corners,faces},prefix='') {
     for(const ids of faces) {
       const points=ids.map(i=>[(x+i%2)*512,corners[i],-(z+(i>>1))*512])
       const [a,b,c]=points
@@ -29,11 +30,30 @@ export function surfaceOBJ(input) {
       if(!up) throw Error('Degenerate face')
       if(up<0) points.reverse()
       const rise=Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1]))
-      const group=rise===0?'level':rise<=512?'rise_up_to_512':'rise_over_512'
+      const group=prefix+(rise===0?'level':rise<=512?'rise_up_to_512':'rise_over_512')
       if(!groups.has(group)) groups.set(group,[])
       groups.get(group).push('f '+points.map(vertex).join(' '))
     }
-  })
+  }
+  const stats=diagonals({rows,h},c=>{drawn.add(c.x+','+c.z);cell(c)})
+  // Infer the other complete cells. A cell missing any corner stays open.
+  // Bent cells split along the equal-height diagonal, as drawn in OA-007.
+  stats.inferred=0
+  stats.unconfirmedSplits=0
+  for(const key of heights.keys()) {
+    const [x,z]=key.split(',').map(n=>Number(n)/512)
+    if(drawn.has(x+','+z)) continue
+    const corners=[0,1,2,3].map(i=>-heights.get([(x+i%2)*512,(z+(i>>1))*512].join()))
+    if(!corners.every(Number.isFinite)) continue
+    const [a,b,c,d]=corners, first=Math.abs(a-d), second=Math.abs(b-c)
+    const planar=a+d===b+c
+    const faces=planar?[[0,1,3,2]]:first<=second?[[0,1,3],[0,3,2]]:[[0,1,2],[1,3,2]]
+    // OA-007 only covers splits where the chosen corners are level.
+    const unsure=!planar&&(Math.min(first,second)!==0||first===second)
+    if(unsure) stats.unconfirmedSplits++
+    stats.inferred++
+    cell({x,z,corners,faces},unsure?'inferred_unconfirmed_':'inferred_')
+  }
   if(!vertices.size) throw Error('No complete supported cells')
   const out=['# Partial terrain observation | X,-Y,-Z | 512 unit grid',
     '# Groups describe vertical range per face. No walkability inferred.',

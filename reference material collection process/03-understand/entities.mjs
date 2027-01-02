@@ -52,5 +52,5 @@ export function entityMarkers(data) {
     const name='C'+(i+1)+'_P'+part.id
     groups.set(name,{name,color:palette[i%palette.length],points:part.samples.map(s=>s.point.map(n=>+n.toFixed(3)))})
   }))
-  return {groups,half:8,stats:{parts:all.length,candidates:sets.length,radius:512}}
+  return {groups,half:32,stats:{parts:all.length,candidates:sets.length,radius:512}}
 }

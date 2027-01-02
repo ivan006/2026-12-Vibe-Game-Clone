@@ -1,0 +1,104 @@
+// Compile the most recent situations into one terrain worldview.
+// Terrain surfaces are merged. Entity markers seen at one spot in 3+ situations
+// are grouped as repeated (possibly static). The rest stay tagged by situation.
+import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+
+// Each entity marker is a cube: 6 faces in a row. Match cubes by rounded centre.
+export function markers({obj}){
+  const vertices=[],cubes=new Map()
+  let entity=false,faces=[]
+  for(const line of obj.split(/\r?\n/)){
+    const [op,...args]=line.trim().split(/\s+/)
+    if(op==='v') vertices.push(args.slice(0,3).map(Number))
+    if(op==='o') entity=/Entities$/.test(args[0])
+    if(op!=='f'||!entity) continue
+    faces.push(args.map(n=>vertices[Number(n)-1]))
+    if(faces.length<6) continue
+    const corners=[...new Map(faces.flat().map(p=>[p.join(),p])).values()]
+    const centre=[0,1,2].map(i=>Math.round(corners.reduce((t,p)=>t+p[i],0)/corners.length))
+    cubes.set(centre.join(),faces)
+    faces=[]
+  }
+  return cubes
+}
+
+export function compile(files){
+  const cells=new Map(),heights=new Map(),used=[],skipped=[]
+  for(const {id,obj} of files){
+    const vertices=[],found=new Map()
+    let terrain=false,drawn=false
+    for(const line of obj.split(/\r?\n/)){
+      const [op,...args]=line.trim().split(/\s+/)
+      if(op==='v') vertices.push(args.slice(0,3).map(Number))
+      if(op==='o') terrain=/Terrain-surface$/.test(args[0])
+      if(op==='g') drawn=!line.includes('__inferred_')
+      if(op!=='f'||!terrain) continue
+      const points=args.map(n=>vertices[Number(n)-1])
+      const key=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[2]))].join()
+      if(!found.has(key)) found.set(key,{drawn,faces:[]})
+      found.get(key).faces.push(points)
+    }
+    if(!found.size){skipped.push(id);continue}
+    used.push(id)
+    for(const [key,cell] of found){
+      for(const [x,y,z] of cell.faces.flat()){
+        const site=x+','+z
+        if(!heights.has(site)) heights.set(site,new Set())
+        heights.get(site).add(y)
+      }
+      // Drawn evidence beats inference. Otherwise the newer situation wins.
+      if(!cells.get(key)?.drawn||cell.drawn) cells.set(key,cell)
+    }
+  }
+  const ids=new Map(),groups={drawn:[],inferred:[]}
+  const conflicts=[...heights].filter(([,h])=>h.size>1).map(([site])=>site)
+  const bad=new Set(conflicts)
+  for(const {drawn,faces} of cells.values()){
+    if(faces.flat().some(([x,,z])=>bad.has(x+','+z))) continue
+    for(const face of faces) groups[drawn?'drawn':'inferred'].push('f '+face.map(p=>{
+      const v=p.join(' ')
+      if(!ids.has(v)) ids.set(v,ids.size+1)
+      return ids.get(v)
+    }).join(' '))
+  }
+  const seen=new Map()
+  for(const file of files) for(const [key,faces] of markers(file)){
+    if(!seen.has(key)) seen.set(key,{faces,in:[]})
+    seen.get(key).in.push(file.id)
+  }
+  let repeated=0,single=0
+  for(const marker of seen.values()){
+    const fixed=marker.in.length>=3
+    fixed?repeated++:single++
+    const name=fixed?'entities_repeated':'entities_'+marker.in.at(-1)
+    groups[name]??=[]
+    for(const face of marker.faces) groups[name].push('f '+face.map(p=>{
+      const v=p.join(' ')
+      if(!ids.has(v)) ids.set(v,ids.size+1)
+      return ids.get(v)
+    }).join(' '))
+  }
+  const stats={repeatedMarkers:repeated,otherMarkers:single,situations:used.length,skipped,drawnFaces:groups.drawn.length,inferredFaces:groups.inferred.length,conflictingPoints:conflicts.length}
+  const out=['# Worldview | '+used.join(' '),'# '+JSON.stringify(stats),'o Worldview',...[...ids.keys()].map(v=>'v '+v),'s off']
+  for(const [name,faces] of Object.entries(groups)) if(faces.length) out.push('g '+name,...faces)
+  return {stats,obj:out.join('\n')+'\n',faces:ids.size}
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const dir=new URL('../04-situation/situations/',import.meta.url)
+  const all=readdirSync(dir).filter(f=>f.endsWith('.obj')).sort()
+  const n=Number(process.argv[2])
+  if(!Number.isInteger(n)||n<1||n>all.length) throw Error('Enter a whole number from 1 to '+all.length)
+  const files=all.slice(-n).map(f=>({id:f.match(/SC-\d+/)?.[0]??f,obj:readFileSync(new URL(f,dir),'utf8')}))
+  const {stats,obj,faces}=compile(files)
+  if(!faces) throw Error('No terrain surfaces to compile in those situations')
+  const out=new URL('./worldviews/',import.meta.url)
+  mkdirSync(out,{recursive:true})
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-')
+  const target=new URL(stamp+'_'+files[0].id+'-to-'+files.at(-1).id+'_Worldview.obj',out)
+  writeFileSync(target,obj,{flag:'wx'})
+  console.log(stats)
+  console.log('Saved '+fileURLToPath(target))
+}

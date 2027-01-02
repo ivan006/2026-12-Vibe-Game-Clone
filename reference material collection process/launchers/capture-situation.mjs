@@ -228,14 +228,13 @@ async function main() {
     throw Error(`No terrain rows captured (saved raw data in 02-scout/raw-data/${dataId}). Check if Redux was running markers.lua instead of projection-probe.lua.`)
   }
 
-  const terrainObjName = `${ts}_${oaId}_${best.diag ? 'Terrain-surface' : 'Terrain'}.obj`
+  const terrainObjName = `${ts}_${oaId}_Terrain-surface.obj`
   const terrainObjId = terrainObjName.slice(0, -4)
   const observeArgs = [
     `${ROOT}/03-understand/observe.mjs`,
     `${dataDir}/terrain.json`,
     terrainObjId,
   ]
-  if (best.diag) observeArgs.push('--surface')
   execFileSync(process.execPath, observeArgs, {cwd: ROOT, stdio: 'inherit'})
 
   const situationSources = [terrainObjName]
@@ -268,7 +267,7 @@ async function main() {
     ok: true,
     tick: best.tick,
     sites: best.sites,
-    terrainMode: best.diag ? 'surface' : 'markers',
+    terrainMode: best.diag ? 'drawn+inferred' : 'inferred',
     grid: best.grid,
     diagonals: best.diag,
     entities: best.entSummary,
@@ -279,7 +278,7 @@ async function main() {
     screenTick: best.screenTick, restored: true,
     note: !situationObjPath ? 'Terrain observation only. No usable entity group for a situation.' : best.diag
       ? 'Measured terrain faces and entity markers captured. Coverage may be partial.'
-      : 'Marker situation only. No supported surface in the selected frame. Optional: --allow-nudge. Redux left open and paused.',
+      : 'Terrain surface inferred from measured points; no draw evidence in this frame. Redux left open and paused.',
   }, null, 2))
 }
 

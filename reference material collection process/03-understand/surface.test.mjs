@@ -19,10 +19,15 @@ test('preserve planar quad perimeter and both possible triangle splits',()=>{
     }
   }
 })
-test('leave out unsupported, ambiguous and incomplete cells',()=>{
-  assert.throws(()=>surfaceOBJ({rows}),/draw evidence/)
-  for(const packets of [[],[packet(1,2,3)],[packet(1,2,3),packet(1,2,3)]])
-    assert.throws(()=>surfaceOBJ({rows,packets}),/No complete/)
+test('infer complete cells without draw evidence and leave incomplete cells open',()=>{
+  for(const packets of [undefined,[],[packet(1,2,3)]]) {
+    const obj=surfaceOBJ({rows,packets})
+    assert.match(obj,/^g inferred_level$/m)
+    assert.match(obj,/^f 1 2 3 4$/m)
+  }
+  assert.throws(()=>surfaceOBJ({rows:rows.slice(0,3)}),/No complete/)
   const bent=structuredClone(rows);bent[3][2]=-384
-  assert.throws(()=>surfaceOBJ({rows:bent,packets:[packet(1,2,3,4)]}),/No complete/)
+  assert.equal(surfaceOBJ({rows:bent}).match(/^f /gm).length,2)
+  const twisted=structuredClone(bent);twisted[1][2]=-256
+  assert.match(surfaceOBJ({rows:twisted}),/inferred_unconfirmed_/)
 })
