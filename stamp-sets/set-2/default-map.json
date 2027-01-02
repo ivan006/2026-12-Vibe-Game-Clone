@@ -27,9 +27,9 @@
       "y": 26,
       "n": 4,
       "group": 1,
-      "type": 0,
-      "angle": 2,
-      "flip": true,
+      "type": 5,
+      "angle": 0,
+      "flip": false,
       "glow": false
     },
     {
@@ -37,8 +37,8 @@
       "y": 36,
       "n": 1,
       "group": 1,
-      "type": 0,
-      "angle": 0,
+      "type": 5,
+      "angle": 2,
       "flip": false,
       "glow": false
     },
@@ -67,7 +67,7 @@
       "y": 32,
       "n": 1,
       "group": 1,
-      "type": 2,
+      "type": 0,
       "angle": 2,
       "flip": false,
       "glow": true
@@ -107,8 +107,8 @@
       "y": 18,
       "n": 2,
       "group": 1,
-      "type": 1,
-      "angle": 6,
+      "type": 2,
+      "angle": 0,
       "flip": false,
       "glow": false
     },
@@ -140,7 +140,7 @@
       "type": 3,
       "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 3,
@@ -149,8 +149,8 @@
       "group": 1,
       "type": 3,
       "angle": 6,
-      "flip": true,
-      "glow": false
+      "flip": false,
+      "glow": true
     },
     {
       "x": 19,
@@ -227,10 +227,10 @@
       "y": 0,
       "n": 4,
       "group": 1,
-      "type": 3,
-      "angle": 0,
+      "type": 4,
+      "angle": 2,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 23,
@@ -238,9 +238,9 @@
       "n": 1,
       "group": 1,
       "type": 3,
-      "angle": 6,
+      "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 41,
@@ -357,10 +357,10 @@
       "y": 22,
       "n": 1,
       "group": 1,
-      "type": 3,
-      "angle": 6,
+      "type": 4,
+      "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 45,
@@ -389,8 +389,8 @@
       "group": 1,
       "type": 3,
       "angle": 0,
-      "flip": true,
-      "glow": false
+      "flip": false,
+      "glow": true
     },
     {
       "x": 29,
@@ -409,5 +409,6 @@
     true
   ],
   "seed": 42,
-  "base": 2
+  "base": 2,
+  "moundSlots": 6
 }

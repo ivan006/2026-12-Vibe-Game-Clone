@@ -27,10 +27,10 @@
       "y": 27,
       "n": 4,
       "group": 1,
-      "type": 0,
+      "type": 5,
       "angle": 4,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 56,
@@ -67,7 +67,7 @@
       "y": 32,
       "n": 1,
       "group": 1,
-      "type": 2,
+      "type": 0,
       "angle": 0,
       "flip": false,
       "glow": false
@@ -77,10 +77,10 @@
       "y": 6,
       "n": 4,
       "group": 1,
-      "type": 0,
+      "type": 5,
       "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 22,
@@ -107,7 +107,7 @@
       "y": 18,
       "n": 2,
       "group": 1,
-      "type": 1,
+      "type": 2,
       "angle": 0,
       "flip": false,
       "glow": false
@@ -140,17 +140,17 @@
       "type": 3,
       "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 3,
       "y": 27,
       "n": 2,
       "group": 1,
-      "type": 3,
-      "angle": 6,
-      "flip": true,
-      "glow": false
+      "type": 4,
+      "angle": 2,
+      "flip": false,
+      "glow": true
     },
     {
       "x": 18,
@@ -227,10 +227,10 @@
       "y": 0,
       "n": 4,
       "group": 1,
-      "type": 3,
-      "angle": 0,
+      "type": 4,
+      "angle": 2,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 23,
@@ -238,9 +238,9 @@
       "n": 1,
       "group": 1,
       "type": 3,
-      "angle": 6,
+      "angle": 0,
       "flip": false,
-      "glow": false
+      "glow": true
     },
     {
       "x": 41,
@@ -259,5 +259,6 @@
     true
   ],
   "seed": 42,
-  "base": 2
+  "base": 2,
+  "moundSlots": 6
 }
