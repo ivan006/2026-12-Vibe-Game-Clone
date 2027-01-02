@@ -214,13 +214,14 @@ function updateGrid(){
 }
 // Keep the sampled footprint. Filter bounded summit heights, not the raw wave.
 const cap=new Float64Array(L),coverage=new Float64Array(L)
-function shapeSummits(gain,strength){
+function shapeSummits(fullWave,gain,strength){
  const round=+rounding.value/100
  get('round-value').value=rounding.value+'%'
  for(let k=0;k<L;k++){
   const crest=fields[2][k]*gain*55
   coverage[k]=crest>=2.5?1:0
-  cap[k]=coverage[k]?limit(4+crest,2)-7:0
+  // The sampled crest selects the footprint only. Read height at the original cell.
+  cap[k]=coverage[k]?limit(4+fullWave[k]*gain*55,2)-7:0
  }
  // Smooth the upper two levels independently of how far the wave exceeded level 9.
  const blurCap=()=>{for(let pass=strength;pass>0;pass--)soften(cap,Math.min(1,pass))}
@@ -252,7 +253,7 @@ function draw(){
  }
  const strength=+blur.value
  get('amount').value=strength?strength.toFixed(1)+'×':'Off'
- shapeSummits(gains[2],strength)
+ shapeSummits(frames[2],gains[2],strength)
 
  const counts=[0,0,0]
  for(let k=0;k<L;k++){
