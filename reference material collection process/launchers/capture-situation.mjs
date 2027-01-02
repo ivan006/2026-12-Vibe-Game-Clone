@@ -260,6 +260,7 @@ async function main() {
     if(report.faces){
       writeFileSync(prefix+'.obj',obj,{flag:'wx'})
       surfaceFiles.push(prefix+'.obj')
+      situationSources.push(ts+'_'+oaId+'_Entity-surfaces.obj')
     }
   }
 

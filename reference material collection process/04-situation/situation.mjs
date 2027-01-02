@@ -2,23 +2,34 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve,basename} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
+function localIndex(value,count){
+  const id=+value<0?count+1+Number(value):Number(value)
+  if(!Number.isInteger(id)||id<1||id>count)throw Error('Invalid source index')
+  return id
+}
+
 // One shared coordinate frame. No auto-scaling, warping or welding across observations.
 export function situation(sources) {
   if(sources.length<2)throw Error('A situation needs at least two observations')
   const lines=['# Situation | collection of observations in terrain space X,-Y,-Z',
     '# Composite across trials. Motion lines compare states, not trajectories.']
-  let offset=0
+  let offset=0,uvOffset=0
   const seen=new Set()
   for(const {name,obj} of sources){
     if(seen.has(name)||!/^[-\w.]+\.obj$/.test(name))throw Error('Invalid or repeated source name')
     seen.add(name)
     const label=name.slice(0,-4)
     lines.push('# Source: 03-understand/observations/'+name,'o '+label,'g '+label,'s off')
-    let count=0,primitives=0
+    let count=0,uvCount=0,primitives=0
     for(const line of obj.split(/\r?\n/)){
       const [op,...args]=line.split('#')[0].trim().split(/\s+/)
       if(!op||op==='s'||op==='usemtl'||op==='mtllib')continue
       if(op==='g'||op==='o'){lines.push('g '+label+'__'+args.join('_'));continue}
+      if(op==='vt'){
+        if(args.length!==2||!args.every(x=>Number.isFinite(+x)))throw Error('Invalid UV')
+        uvCount++
+        lines.push('vt '+args.join(' '));continue
+      }
       if(op==='v'){
         if(![3,6].includes(args.length)||!args.every(x=>Number.isFinite(+x)))throw Error('Invalid vertex')
         count++
@@ -30,15 +41,17 @@ export function situation(sources) {
       }
       if(!['p','l','f'].includes(op))throw Error('Unsupported OBJ directive '+op)
       const ids=args.map(x=>{
-        const id=+x<0?count+1+Number(x):Number(x)
-        if(!Number.isInteger(id)||id<1||id>count)throw Error('Invalid source vertex index')
-        return offset+id
+        const fields=x.split('/')
+        if(fields.length>2||(fields.length===2&&op!=='f'))throw Error('Unsupported source index')
+        const vertex=offset+localIndex(fields[0],count)
+        return fields.length===1?vertex:vertex+'/'+(uvOffset+localIndex(fields[1],uvCount))
       })
       if(ids.length<({p:1,l:2,f:3})[op])throw Error('Incomplete primitive')
       lines.push(op+' '+ids.join(' '));primitives++
     }
     if(!primitives)throw Error('Empty observation')
     offset+=count
+    uvOffset+=uvCount
   }
   return lines.join('\n')+'\n'
 }

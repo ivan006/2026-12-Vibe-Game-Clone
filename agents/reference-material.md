@@ -17,7 +17,7 @@ Playing brings new parts of the world into view. **Scout** means searching the i
 
 1. [Run World](reference-material-01-run-world.md) — Run the game. Its runtime variables describe what is available to inspect at this moment. · [Folder](../reference%20material%20collection%20process/01-run-world/)
 2. [Scout](reference-material-02-scout.md) — Search the available signals for what matters to a question. Keep the selected values as **raw data**. · [Folder](../reference%20material%20collection%20process/02-scout/)
-3. [Understand](reference-material-03-understand.md) — Interpret the raw data and record what the evidence supports as **observations**. · [Folder](../reference%20material%20collection%20process/03-understand/)
+3. [Understand](reference-material-03-understand.md) — Interpret the raw data and record what the evidence supports as **observations** (obj file). · [Folder](../reference%20material%20collection%20process/03-understand/)
 4. [Situation](reference-material-04-situation.md) — Compile related observations into a **situation**. A buddy, a hill and their relative positions tell us what was happening together. · [Folder](../reference%20material%20collection%20process/04-situation/)
 5. [Worldview](reference-material-05-worldview.md) — Compile situations across time and viewpoints into a **worldview**. Keep track of shared landmarks, gaps and contradictions. · [Folder](../reference%20material%20collection%20process/05-worldview/)
 

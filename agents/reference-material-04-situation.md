@@ -16,6 +16,8 @@ Keep the existing SC identifiers so each situation still pairs with its original
 
 From reference material collection process/ run `node launchers/capture-situation.mjs --help` for options. The CLI requires paused Redux. Each attempt samples a separate VSync, up to four by default. --vsyncs sets the attempt limit. --screen-delay sets the number of extra VSyncs before each screenshot (default zero). Check alignment visually. The report distinguishes the selected frame's inputs from all attempted inputs.
 
+When available, measured entity faces and their UVs are included alongside terrain and markers. Texture images and materials are not included. The observation JSON retains texture page and palette details.
+
 For a temporary movement only when surface evidence is missing, use `node launchers/capture-situation.mjs Live-surface --allow-nudge`. This permits ten Right ticks. --do accepts an explicit sequence such as SELECT:6,NONE:54. Both run inside the temporary trial. If restoration fails, leave Redux paused and check the error before retrying. A missing or failing GTE handler requires the situation probe launcher.
 
 ## Situations and assessments
