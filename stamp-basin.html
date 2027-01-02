@@ -248,6 +248,7 @@ function raster(d,j,x,y,put){
  })
 }
 const glowWidth=2
+const glowCovers=(dx,dy)=>state.set!==1||Math.abs(dx)+Math.abs(dy)<=glowWidth
 function terrain(){
  fields.forEach(f=>f.fill(0));shelves.fill(0)
  copies((d,i,j,x,y)=>{
@@ -256,7 +257,7 @@ function terrain(){
    const k=py*N+px
    field[k]=group===0?Math.min(field[k]||9,value):Math.max(field[k],value)
    if(group===2&&raw>=7&&d.glow)for(let a=Math.max(0,px-glowWidth);a<=Math.min(64,px+glowWidth);a++)
-    for(let b=Math.max(0,py-glowWidth);b<=Math.min(64,py+glowWidth);b++)shelves[b*N+a]=1
+    for(let b=Math.max(0,py-glowWidth);b<=Math.min(64,py+glowWidth);b++)if(glowCovers(a-px,b-py))shelves[b*N+a]=1
   })
  })
  const [water,land,rock]=fields,base=state.base
@@ -315,7 +316,7 @@ function thumbnail(c,d){
  function tile(x,y,h){
   g.fillStyle=colours[h-1];g.fillRect(start+x*step,start+y*step,step,step)
  }
- if(d.group===2&&d.glow)for(const [x,y,h] of pixels)if(h>=7)for(let a=-glowWidth;a<=glowWidth;a++)for(let b=-glowWidth;b<=glowWidth;b++)tile(x+a,y+b,Math.min(9,state.base+1))
+ if(d.group===2&&d.glow)for(const [x,y,h] of pixels)if(h>=7)for(let a=-glowWidth;a<=glowWidth;a++)for(let b=-glowWidth;b<=glowWidth;b++)if(glowCovers(a,b))tile(x+a,y+b,Math.min(9,state.base+1))
  pixels.forEach(([x,y,h])=>tile(x,y,h))
 }
 function update(fn){
