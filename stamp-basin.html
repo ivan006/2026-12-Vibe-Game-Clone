@@ -26,6 +26,7 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 </style>
 <main><header><div><small>TEA BUDDIES &nbsp; / &nbsp; TERRAIN LAB</small><h1>Stamp Basin</h1></div>
 <nav><button id="undo">Undo</button><button id="redo">Redo</button><button id="export">Save PNG</button></nav></header>
+<article id="launchHint" hidden><h2>Open your saved maps</h2><p>Start <strong>Stamp Basin.cmd</strong> in the project folder. It opens all three sets automatically. If it’s already running, <a style="color:#79e4c6" href="http://127.0.0.1:5198/stamp-basin.html">open the local editor</a>.</p><button id="offlineFolder">Choose stamp-sets for offline use</button></article>
 <section><figure>
 
 <div class="line" id="bar"><select id="solo" aria-label="Layer"><option>Combined</option><option>Ponds</option><option>Mounds</option><option>Mountains</option></select>
@@ -35,7 +36,7 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <div id="stats"></div><div id="bands"></div>
 <figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. The highest stamp pixel wins. Glow stays underneath. Margin lets you place anchors up to 10 cells outside the map.</figcaption>
 </figure><aside>
-<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1 · Minimal 25</option><option value="2">Set 2 · Compact 40</option><option value="3">Set 3 · Detail 52</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
+<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1 · Minimal 25</option><option value="2">Set 2 · Compact 40</option><option value="3">Set 3 · Detail 52</option></select><button id="folder" hidden>Folder</button><button id="reload">Reload</button></div>
 <input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>3–10 rows and columns · 0 leaves terrain untouched.</p>
 <nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
 <div id="palette"></div>
@@ -50,7 +51,6 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <button hidden id="draft">Resume set draft</button> <button hidden id="previous">Open previous autosave</button><label>Base level <output id="baseV"></output><input id="base" type="range" min="1" max="9"></label>
 <nav><button id="save">Save project</button><button id="load">Open project</button></nav><input hidden type="file" id="file" accept=".json">
 <p>Save PNG exports the combined 65 × 65 terrain. Import with colour matching off.</p><p id="status" role="status"></p></article></aside></section></main>
-<script src="stamp-sets/offline-maps.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d')
@@ -112,8 +112,7 @@ async function readDefault(set){
   const res=await fetch('stamp-sets/'+path,{cache:'no-store'})
   if(!res.ok)throw Error('Could not read '+path)
   text=await res.text()
- }else if(window.stampOffline)return validate(structuredClone(window.stampOffline[set-1]))
- else throw Error('Select the stamp-sets folder to load the default map.')
+ }else throw Error('Start Stamp Basin.cmd to open the saved maps.')
  const data=JSON.parse(text.replace(/^\uFEFF/,''))
  data.set=set
  return validate(data)
@@ -126,7 +125,8 @@ async function useDefault(set=state.set){
   if(state.set===set&&!waitingForFolder)checkpoint()
   else {historyBack.length=0;forward.length=0}
   waitingForFolder=false
-  state=next;revealMargin();selected=-1;hover=null;$('solo').selectedIndex=0
+  $('launchHint').hidden=true
+  $('launchHint').hidden=true;state=next;revealMargin();selected=-1;hover=null;$('solo').selectedIndex=0
   sync();draw();draftButton()
   $('source').textContent='Loaded set-'+set+'/default-map.json'
  }catch(e){
@@ -529,7 +529,18 @@ function loadLayout(layout){
 }
 $('defaultMap').onclick=()=>useDefault()
 $('previous').onclick=()=>{try{loadLayout(validate(JSON.parse(localStorage.getItem(key)||localStorage.getItem(previousKey))))}catch{$('status').textContent='Previous autosave unavailable.'}}
+$('offlineFolder').onclick=()=>$('folder').click()
 async function start(){
+ if(!diskMode){
+  const address='http://127.0.0.1:5198/stamp-basin.html'
+  try{
+   await fetch(address,{mode:'no-cors',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(1800)})
+   location.replace(address)
+   return
+  }catch{
+   $('launchHint').hidden=false
+  }
+ }
  document.querySelector('main').inert=true
  try{await readTextures()}catch(e){
   $('source').textContent=e.message
@@ -539,10 +550,10 @@ async function start(){
   $('source').textContent+=' Using built-ins.'
  }
  try{$('previous').hidden=!(localStorage.getItem(key)||localStorage.getItem(previousKey))}catch{}
- if(diskMode||window.stampOffline)await useDefault(1)
+ if(diskMode)await useDefault(1)
  else{
   waitingForFolder=true
-  $('source').textContent='Choose the stamp-sets folder to open its starting map.'
+  $('source').textContent='Start Stamp Basin.cmd to load your maps automatically.'
  }
  sync();draw();draftButton()
  document.querySelector('main').inert=false
