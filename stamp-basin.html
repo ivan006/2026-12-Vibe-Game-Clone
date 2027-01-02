@@ -8,7 +8,7 @@ section{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-it
 article,figure{margin:0 0 12px;background:#102736;border:1px solid #365765;border-radius:16px;padding:15px}
 figure{position:sticky;top:10px}canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;border-radius:8px;margin:12px 0;background:#184963}
 button,select,input[type=number]{background:#204252;color:inherit;font:600 14px "Segoe UI",sans-serif;border:1px solid #4c7284;border-radius:8px;padding:8px;min-width:0}
-button,select,input{cursor:pointer}button:hover{border-color:white}button:disabled{opacity:.45;cursor:default}button.active,#generate{background:#79e4c6;color:#102736}#export{background:#ffdc74;color:#102736;padding:11px 18px}
+button,select,input{cursor:pointer}button:hover{border-color:white}button:disabled{opacity:.45;cursor:default}button.active,#shuffle{background:#79e4c6;color:#102736}#export{background:#ffdc74;color:#102736;padding:11px 18px}
 nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}output{float:right;color:#83e5ca;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:5px 0;accent-color:#77e2b2}input[type=checkbox]{accent-color:#77e2b2}p,figcaption{font-size:13px;color:#bdd4df;margin:8px 0 0}h2{font-size:17px;margin:0;color:#ffcf85}.line label{margin:0}.line select{max-width:52%}#seed{width:88px}#stats{color:#9ae6d2;text-align:center}#controls{margin-top:8px}#kind button{font-size:13px}#kind{gap:4px}#edit{color:#87e4cf}#reset{color:#ffbeac}
 @media(max-width:850px){section{grid-template-columns:1fr}figure{position:static}main{padding:10px}canvas{max-width:65vh;margin:10px auto}header nav{width:100%}figure,article{padding:10px}}
 #bands{display:flex;gap:12px;justify-content:center}#bands label{color:var(--accent)}
@@ -46,9 +46,11 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <div id="mountOpts" class="line" style="margin-top:9px"><label><input id="glow" type="checkbox"> Glow shelf</label></div>
 
 <p id="hint"></p><nav style="margin-top:8px"><button id="remove">Delete group</button></nav></article>
-<article><div class="line"><h2>Layout</h2><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
+<article><div class="line"><h2>Layout</h2><label for="seed" style="margin-left:auto">Seed</label><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
 <div class="line" style="margin-top:10px"><label for="sym">Map symmetry</label><select id="sym"><option value="1">None</option><option value="2">Half turn</option><option value="4">Four-way</option></select></div>
-<nav style="margin-top:8px"><button id="defaultMap">Default map</button><button id="generate">Generate</button><button id="shuffle">Shuffle</button><button id="reset">Clear</button></nav>
+<div class="line" style="margin-top:9px"><label for="density">Terrain density</label><select id="density"><option value="64">Sparse</option><option value="100" selected>Medium</option><option value="136">Dense</option></select></div>
+<nav style="margin-top:10px"><button id="shuffle">Random map</button><button id="generate">Use seed</button></nav>
+<nav style="margin-top:6px"><button id="defaultMap">Default map</button><button id="reset">Clear</button></nav>
 <button hidden id="draft">Resume set draft</button> <button hidden id="previous">Open previous autosave</button><label>Base level <output id="baseV"></output><input id="base" type="range" min="1" max="9"></label>
 <nav><button id="save">Save project</button><button id="load">Open project</button></nav><input hidden type="file" id="file" accept=".json">
 <p>Save PNG exports the combined 65 × 65 terrain. Import with colour matching off.</p><p id="status" role="status"></p></article></aside></section></main>
@@ -208,26 +210,103 @@ const bands=names.map((name,i)=>{
  return ()=>toggle.checked=state.enabled[i]
 })
 function generate(){
- state.enabled=[true,true,true];$("solo").selectedIndex=0
+ // Work in whole stamp groups, keeping density comparable across symmetry modes.
+ const budget=Number($('density').value), count=budget/state.symmetry
  let seed=state.seed
- const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
- selected=-1;state.points=[]
- function put(type,x,y,angle,glow=false){
-  state.points.push({...tool(type),type:type===3?0:type===4?1:type===5?0:type,x,y,angle,glow})
+ function random(){
+  let v=seed=(seed+0x6d2b79f5)|0
+  v=Math.imul(v^(v>>>15),v|1)
+  v^=v+Math.imul(v^(v>>>7),v|61)
+  return ((v^(v>>>14))>>>0)/4294967296
  }
- const inset=3+Math.floor(random()*3)
- put(1,inset,inset,0)
- put(1,inset+7,inset,0)
- put(1,inset,inset+7,2)
- put(0,12,15,0)
- put(0,16,12,4)
- put(1,22+Math.floor(random()*4),17,2*Math.floor(random()*4),true)
- put(3,10,23+Math.floor(random()*4),0,true)
- put(5,28+Math.floor(random()*7),7,2*Math.floor(random()*4))
- put(4,22,26,2);state.points.at(-1).type=5
- put(4,32,32,0);state.points.at(-1).type=0
+ const int=n=>Math.floor(random()*n), pick=a=>a[int(a.length)]
+ const bend=(random()-.5)*.9, startAngle=random()*Math.PI/2
+ const occupied=new Uint8Array(L),protectedCells=new Uint8Array(L)
+ // Keep the plaza and mission sites accessible from all four approaches.
+ for(let k=0;k<L;k++){
+  const x=k%N-32,y=Math.floor(k/N)-32,r=Math.hypot(x,y)
+  const theta=Math.atan2(y,x)-startAngle-bend*Math.sin(r/10)
+  const a=Math.max(Math.abs(x),Math.abs(y)),b=Math.min(Math.abs(x),Math.abs(y))
+  if(r<5||Math.hypot(a-10,b)<3||Math.hypot(a-16,b-6)<3)protectedCells[k]=2
+  else if(r<9||Math.abs(Math.sin(2*theta))*r<4.5||Math.abs(r-21)<1.6)protectedCells[k]=1
+ }
+ const points=[]
+ // Reject a ridge if it seals off a pocket of walkable ground.
+ const queue=new Int32Array(L),seen=new Uint32Array(L),walls=new Uint8Array(L)
+ let epoch=0,wallCount=0
+ function connected(){
+  epoch++
+  let head=0,tail=0
+  function visit(k){
+   if(!walls[k]&&seen[k]!==epoch){seen[k]=epoch;queue[tail++]=k}
+  }
+  visit(32*N+32)
+  while(head<tail){
+   const k=queue[head++]
+   if(k>=N)visit(k-N)
+   if(k<L-N)visit(k+N)
+   if(k%N)visit(k-1)
+   if(k%N<N-1)visit(k+1)
+  }
+  return tail===L-wallCount
+ }
+ function candidate(group,x,y,chain){
+  const type=group===1?pick([0,1,2,3,4,5,5]):int(3)
+  const d={x,y,group,type,angle:2*int(4),flip:random()<.5,glow:group!==0&&random()<(group===2? .75:.48)}
+  let total=0,blocked=false
+  const cells=new Set(),peaks=new Set()
+  for(let j=0;j<state.symmetry;j++){
+   const [u,v]=rotate(x,y,j,state.symmetry)
+   footprint(d,j,(dx,dy,h)=>{
+    const a=u+dx,b=v+dy
+    total++
+    if(a<0||b<0||a>=N||b>=N)return
+    const k=b*N+a
+    if(protectedCells[k]===2||(h>=7&&protectedCells[k]))blocked=true
+    if(occupied[k]&&occupied[k]!==group+1)blocked=true
+    if(h>=7&&!walls[k])peaks.add(k)
+    if(!occupied[k])cells.add(k)
+   })
+  }
+  if(blocked||!cells.size||cells.size<total*(chain? .32:.68))return false
+  if(peaks.size){
+   for(const k of peaks)walls[k]=1
+   wallCount+=peaks.size
+   if(!connected()){
+    for(const k of peaks)walls[k]=0
+    wallCount-=peaks.size
+    return false
+   }
+  }
+  for(const k of cells)occupied[k]=group+1
+  points.push(d)
+  return true
+ }
+ // Grow bent ridges and coves in short segments, with scattered mound clusters.
+ const quotas=[Math.round(count*.2),Math.round(count*.36)]
+ quotas.push(count-quotas[0]-quotas[1])
+ for(const group of [2,0,1]){
+  let remaining=quotas[group]
+  for(let tries=0;remaining>0&&tries<350;tries++){
+   let x=int(N),y=int(N),direction=random()*Math.PI*2
+   const turn=(random()-.5)*1.6,length=group===2?2+int(5):1+int(3)
+   for(let i=0;i<length&&remaining;i++){
+    if(!candidate(group,x,y,i>0))break
+    remaining--
+    direction+=turn+(random()-.5)*.65
+    const step=group===1?5:3
+    x+=Math.round(step*Math.cos(direction));y+=Math.round(step*Math.sin(direction))
+    if(x<0||y<0||x>=N||y>=N)break
+   }
+  }
+ }
+ for(let i=0;points.length<count&&i<2400;i++)candidate(pick([0,1,1,2]),int(N),int(N),i>=500)
+ state.points=points;state.density=budget;state.enabled=[true,true,true]
+ selected=-1;hover=null;$('solo').selectedIndex=0
  sync();draw();persist()
+ $('status').textContent='Seed '+state.seed+' · '+points.length+' groups · '+points.length*state.symmetry+' placements'
 }
+
 // Integer quarter turns keep every occupied cell, including even-sized grids.
 function footprint(d,j,visit){
  const {w,h,pixels}=textures[state.set+'/'+filename(d.group,d.type)]
@@ -366,7 +445,7 @@ function sync(){
  $('info').textContent=grid.w+' × '+grid.h+' · '+d.angle*45+'°'
  $('hint').textContent=selected<0?'Place a stamp or pick an anchor to edit.':'Editing this group. Choose New stamp to prepare the next one.'
  $('remove').disabled=selected<0
- $('sym').value=state.symmetry;$('seed').value=state.seed
+ $('density').value=state.density??100;$('sym').value=state.symmetry;$('seed').value=state.seed
 
  $('base').value=state.base;$('baseV').value=state.base
  $('flip').classList.toggle('active',d.flip)
@@ -410,9 +489,10 @@ $('solo').onchange=()=>{
  sync();draw()
 }
 for(const id of ['grid','markers','view','margin'])$(id).onchange=draw
+$('density').onchange=()=>{state.density=Number($('density').value);persist()}
 $('seed').onchange=()=>{state.seed=clamp(Math.round(+$('seed').value),1,999999);sync();persist()}
 $('generate').onclick=()=>{checkpoint();generate()}
-$('shuffle').onclick=()=>{checkpoint();state.seed=1+Math.floor(Math.random()*999999);generate()}
+$('shuffle').onclick=()=>{checkpoint();state.seed=1+(state.seed+Math.floor(Math.random()*999998))%999999;generate()}
 $('reset').onclick=()=>{checkpoint();state.points=[];selected=-1;sync();draw();persist()}
 function erase(i){
  if(i<0)return
@@ -514,6 +594,7 @@ function mapSymmetry(s){
 }
 function validate(s){
  function valid(o,fields){return fields.every(([k,,min,max])=>Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max)}
+ if(s.density!==undefined&&![64,100,136].includes(s.density))throw Error()
  delete s.ranges;s.enabled??=[true,true,true]
 
  if(!Array.isArray(s.enabled)||s.enabled.length!==3||!s.enabled.every(v=>typeof v==='boolean'))throw Error()
