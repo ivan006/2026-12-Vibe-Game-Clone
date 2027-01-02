@@ -29,7 +29,16 @@ figure{position:sticky;top:12px}canvas{margin-top:12px}#rb-save{padding:12px}
 .toggle input{width:17px;height:17px;margin:0}
 aside .row button{max-width:82px}
 aside.off>label,aside.off>.row:not(:first-child),aside.off button{opacity:.5}
-h2{font-size:16px;line-height:1.2}</style>
+h2{font-size:16px;line-height:1.2}
+.band{position:relative;height:30px;margin:0 0 4px}
+.band:before{content:"";position:absolute;inset:13px 9px;border-radius:4px;background:linear-gradient(to right,#426171 var(--start),var(--accent) var(--start) var(--end),#426171 var(--end))}
+.band input{appearance:none;position:absolute;top:0;margin:0;height:30px;width:calc(100% - 20px);background:none;pointer-events:none}
+.band input:last-child{right:0}
+.band input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--accent);border:3px solid #102736;outline:1px solid var(--accent);border-radius:50%;pointer-events:auto;cursor:grab}
+.band input::-moz-range-thumb{background:var(--accent);pointer-events:auto;cursor:grab}
+.band input:focus-visible{outline:1px dashed var(--accent)}
+#rb-defaults{margin-bottom:10px}
+</style>
 <main id="ripple-basin"><small>TEA BUDDIES &nbsp; / &nbsp; TERRAIN LAB</small><h1>Ripple Basin</h1>
 
 <section><figure>
@@ -45,9 +54,9 @@ h2{font-size:16px;line-height:1.2}</style>
 <input id="rb-round" type="range" min="0" max="100" value="85">
 <p id="rb-hint" role="status" style="margin:4px 0 0;line-height:1.4"></p>
 </div></figure>
-<div><div id="rb-layers"></div>
+<div><button id="rb-defaults">Reset level ranges</button><div id="rb-layers"></div>
 <button id="rb-save">Save combined PNG</button>
-<p>Water creates deep troughs at level 1 and banks at level 2. Land can also reach level 2. Mountain crests claim levels 7–9 on dry ground. Land fills the rest at levels 2–6. Dark areas in solo previews are outside the layer.</p>
+<p>Drag either end to choose levels 1–9. Layers can share levels. Water takes priority, then Mountains, then Land. Only level 1 renders as water in the game. Dark areas in solo previews are outside the layer.</p>
 <p>65 × 65 grayscale · 9 elevations. Import into Terrain with colour matching off.</p>
 </div></section></main><script>
 (()=>{
@@ -118,7 +127,7 @@ function makeLayer(id,title,color,defaults){
  slider('frame','Frame',0,220)+
  '<div class="row">'+slider('gain','Strength',0,200)+slider('width','Impact width',1.3,5,.1)+'</div>'+
  '<div class="row">'+slider('depth','Uneven depth',0,35)+'<label>Boundary<select><option>Reflective</option><option>Absorbing</option></select></label></div>'
- const layer={id,frames:[],button:panel.querySelector('button'),edge:panel.querySelector('select')}
+ const layer={panel,title,id,frames:[],button:panel.querySelector('button'),edge:panel.querySelector('select')}
  layer.enabled=panel.querySelector('[role=switch]')
  layer.enabled.checked=state.enabled!==false
  function syncEnabled(){
@@ -126,7 +135,7 @@ function makeLayer(id,title,color,defaults){
   if(!on)layer.stop()
   panel.classList.toggle('off',!on)
   panel.querySelector('.toggle span').textContent=on?'On':'Off'
-  for(const control of panel.querySelectorAll('button,input[type=range],select'))control.disabled=!on
+  for(const control of panel.querySelectorAll('button,label input[type=range],select'))control.disabled=!on
  }
  layer.enabled.onchange=()=>{syncEnabled();draw();persist()}
  select(layer.edge,state.edge||defaults.edge)
@@ -167,12 +176,48 @@ function makeLayer(id,title,color,defaults){
  simulate(layer)
  return layer
 }
-const water=makeLayer('water','Water · 1–2','#63d5fa',{frame:98,width:2.9,depth:32,gain:85})
-const land=makeLayer('land','Land · 2–6','#77e2b2',{frame:82,width:4,depth:16,gain:35})
-const mountains=makeLayer('mountains','Mountains · 7–9','#ffca76',{frame:115,width:2.4,depth:24,...legacy,gain:100})
+const water=makeLayer('water','Water','#63d5fa',{frame:98,width:2.9,depth:32,gain:85})
+const land=makeLayer('land','Land','#77e2b2',{frame:82,width:4,depth:16,gain:35})
+const mountains=makeLayer('mountains','Mountains','#ffca76',{frame:115,width:2.4,depth:24,...legacy,gain:100})
 const layers=[water,land,mountains]
 const owner=new Uint8Array(L),solo=new Float64Array(L)
-const ranges=[[1,2],[2,6],[7,9]]
+const defaults=[[1,1],[2,6],[7,9]]
+const ranges=defaults.map(([a,b],i)=>{
+ const pair=saved.ranges?.[i]
+ return Array.isArray(pair)&&pair.length===2&&pair.every(Number.isInteger)&&pair[0]>=1&&pair[1]<=9&&pair[0]<=pair[1]?[...pair]:[a,b]
+})
+layers.forEach(({panel,title,id},i)=>{
+ const band=document.createElement('div')
+ band.className='band'
+ panel.firstElementChild.after(band)
+ const handles=['min','max'].map((name,end)=>{
+  const el=document.createElement('input')
+  el.type='range';el.min=1;el.max=9;el.id='rb-'+id+'-'+name
+  el.setAttribute('aria-label',title+(end?' maximum level':' minimum level'))
+  el.oninput=()=>{
+   const pair=ranges[i]
+   pair[end]=+el.value
+   if(pair[0]>pair[1])pair[1-end]=pair[end]
+   refresh();draw();persist()
+  }
+  band.append(el)
+  return el
+ })
+ function refresh(){
+  const [a,b]=ranges[i]
+  handles[0].value=a;handles[1].value=b
+  panel.querySelector('h2').textContent=title+' · '+(a===b?a:a+'–'+b)
+  const pos=n=>'calc('+((n-1)*12.5)+'% - '+((n-1)*2.5)+'px)'
+  band.style.setProperty('--start',pos(a))
+  band.style.setProperty('--end','calc('+pos(b)+' + 20px)')
+ }
+ layers[i].refresh=refresh
+ refresh()
+})
+get('defaults').onclick=()=>{
+ layers.forEach((l,i)=>{ranges[i]=[...defaults[i]];l.refresh()})
+ draw();persist()
+}
 function limit(height,group){
  const [min,max]=ranges[group]
  return Math.max(min,Math.min(max,height))
@@ -215,13 +260,14 @@ function updateGrid(){
 // Keep the sampled footprint. Filter bounded summit heights, not the raw wave.
 const cap=new Float64Array(L),coverage=new Float64Array(L)
 function shapeSummits(fullWave,gain,strength){
+ const span=ranges[2][1]-ranges[2][0]
  const round=+rounding.value/100
  get('round-value').value=rounding.value+'%'
  for(let k=0;k<L;k++){
   const crest=fields[2][k]*gain*55
   coverage[k]=crest>=2.5?1:0
   // The sampled crest selects the footprint only. Read height at the original cell.
-  cap[k]=coverage[k]?limit(4+fullWave[k]*gain*55,2)-7:0
+  cap[k]=coverage[k]?span*Math.min(1,Math.max(0,(fullWave[k]*gain*55-3)/2)):0
  }
  // Smooth the upper two levels independently of how far the wave exceeded level 9.
  const blurCap=()=>{for(let pass=strength;pass>0;pass--)soften(cap,Math.min(1,pass))}
@@ -232,7 +278,7 @@ function shapeSummits(fullWave,gain,strength){
  for(let k=0;k<L;k++){
   if(fields[2][k]*gain*55<2.5)continue
   const t=Math.max(0,Math.min(1,(coverage[k]-.54)/.46))
-  const dome=2*t*t*(3-2*t)
+  const dome=span*t*t*(3-2*t)
   cap[k]+=round*(dome-cap[k])
  }
  blurCap()
@@ -255,16 +301,17 @@ function draw(){
  get('amount').value=strength?strength.toFixed(1)+'×':'Off'
  shapeSummits(frames[2],gains[2],strength)
 
+ const landBase=limit(2,1)
  const counts=[0,0,0]
  for(let k=0;k<L;k++){
   // Work in one-based heights. Water takes priority over processed mountain crests.
   const trough=fields[0][k]*gains[0]*55
-  const wet=trough<=-1.5?1:trough<=-0.5?2:0
-  const ground=limit(4+fields[1][k]*gains[1]*55,1)
+  const wet=trough<=-1.5?limit(ranges[0][1]+trough+1.5,0):0
+  const ground=limit(landBase+fields[1][k]*gains[1]*55,1)
   const crest=fields[2][k]*gains[2]*55
-  const peak=crest>=2.5?7+cap[k]:0
+  const peak=crest>=2.5?ranges[2][0]+cap[k]:0
   owner[k]=enabled[0]&&wet?0:enabled[2]&&peak?2:1
-  compiled[k]=owner[k]===0?wet:owner[k]===2?peak:enabled[1]?ground:4
+  compiled[k]=owner[k]===0?wet:owner[k]===2?peak:enabled[1]?ground:landBase
   solo[k]=mode===1?wet:mode===2?ground:peak
  }
  for(let k=0;k<L;k++){
@@ -273,13 +320,13 @@ function draw(){
   const shade=bins[combined-1]
   grey.fillStyle='rgb('+shade+','+shade+','+shade+')'
   grey.fillRect(x,y,1,1)
-  const v=mode?fields[mode-1][k]*gains[mode-1]:(combined-4)/55
+  const v=mode?fields[mode-1][k]*gains[mode-1]:(combined-landBase)/55
   const b=(mode?Math.round(solo[k]):combined)-1
   if(b<0&&view.selectedIndex!==1){
    g.fillStyle=color('background');g.fillRect(x*8,y*8,8,8);continue
   }
   const n=bins[b],gray='rgb('+n+','+n+','+n+')'
-  const group=b===0?0:b<6?1:2
+  const group=owner[k]
   if(mode===0)counts[group]++
   else if(solo[k])counts[mode-1]++
   g.fillStyle=color('background');g.fillRect(x*8,y*8,8,8)
@@ -292,7 +339,7 @@ function draw(){
  get('result').textContent=mode?Math.round(counts[mode-1]/L*100)+'% '+preview.value+' coverage':counts.map((c,i)=>Math.round(c/L*100)+'% '+['water','land','mountains'][i]).join(' · ')
 }
 function persist(){
- const state={rounding:+rounding.value,pixelate:+pixelate.value,blur:+blur.value,view:view.value,preview:preview.value}
+ const state={ranges,rounding:+rounding.value,pixelate:+pixelate.value,blur:+blur.value,view:view.value,preview:preview.value}
  for(const l of layers)state[l.id]={enabled:l.enabled.checked,frame:+l.frame.value,gain:+l.gain.value,width:+l.width.value,depth:+l.depth.value,edge:l.edge.value}
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
 }

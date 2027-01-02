@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot Basin · Terrain Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#194350,#091925 75%);color:#eefbf6;font:15px/1.45 "Segoe UI",sans-serif;min-height:100vh}
+main{max-width:1120px;margin:auto;padding:22px}header,nav,.line{display:flex;align-items:center;gap:8px;justify-content:space-between}h1{font-size:36px;letter-spacing:-1.5px;margin:0}small{color:#79e4c6;font-weight:800;letter-spacing:2px}header nav button{white-space:nowrap;flex:auto}header{margin-bottom:14px;flex-wrap:wrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+article,figure{margin:0 0 12px;background:#102736;border:1px solid #365765;border-radius:16px;padding:15px}
+figure{position:sticky;top:10px}canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;border-radius:8px;margin:12px 0;background:#184963}
+button,select,input[type=number]{background:#204252;color:inherit;font:600 14px "Segoe UI",sans-serif;border:1px solid #4c7284;border-radius:8px;padding:8px;min-width:0}
+button,select,input{cursor:pointer}button:hover{border-color:white}button:disabled{opacity:.45;cursor:default}button.active,#generate{background:#79e4c6;color:#102736}#export{background:#ffdc74;color:#102736;padding:11px 18px}
+nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}output{float:right;color:#83e5ca;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:5px 0;accent-color:#77e2b2}input[type=checkbox]{accent-color:#77e2b2}p,figcaption{font-size:13px;color:#bdd4df;margin:8px 0 0}h2{font-size:17px;margin:0;color:#ffcf85}.line label{margin:0}.line select{max-width:52%}#seed{width:88px}#stats{color:#9ae6d2;text-align:center}#controls{margin-top:8px}#kind button{font-size:13px}#kind{gap:4px}#edit{color:#87e4cf}#reset{color:#ffbeac}
+@media(max-width:850px){section{grid-template-columns:1fr}figure{position:static}main{padding:10px}canvas{max-width:65vh;margin:10px auto}header nav{width:100%}figure,article{padding:10px}}
+.band{position:relative;height:30px;margin:0 0 4px}
+.band:before{content:"";position:absolute;inset:13px 9px;border-radius:4px;background:linear-gradient(to right,#426171 var(--start),var(--accent) var(--start) var(--end),#426171 var(--end))}
+.band input{appearance:none;position:absolute;top:0;margin:0;height:30px;width:calc(100% - 20px);background:none;pointer-events:none}
+.band input:last-child{right:0}
+.band input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--accent);border:3px solid #102736;outline:1px solid var(--accent);border-radius:50%;pointer-events:auto;cursor:grab}
+.band input::-moz-range-thumb{background:var(--accent);pointer-events:auto;cursor:grab}
+.band input:focus-visible{outline:1px dashed var(--accent)}
+.band input[type=range]{margin:0;left:0}.band input[type=range]:last-child{left:20px}
+#bands{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#bands label{color:var(--accent);margin:0}#bands output{color:inherit}
+#bands input[type=checkbox]{accent-color:var(--accent)}
+#bands>div{min-width:0}.rangeHead{margin:10px 0 6px;border-top:1px solid #365765;padding-top:9px}
+@media(max-width:600px){#bands{grid-template-columns:1fr;gap:0}}
+[hidden]{display:none!important}</style>
+<main><header><div><small>TEA BUDDIES &nbsp; / &nbsp; TERRAIN LAB</small><h1>Dot Basin</h1></div>
+<nav><button id="undo">Undo</button><button id="redo">Redo</button><button id="export">Save PNG</button></nav></header>
+<section><figure>
+<div class="line"><select id="view" aria-label="Preview"><option>Terraces</option><option>Height colours</option><option>Grayscale</option></select><label><input id="dots" type="checkbox" checked> Show dots</label><label><input id="grid" type="checkbox"> Grid</label></div>
+<canvas width="650" height="650" aria-label="Terrain editor"></canvas>
+<div id="stats"></div>
+<div class="line rangeHead"><h2>Layer levels</h2><select id="solo" aria-label="Layer preview"><option>Combined</option><option>Water</option><option>Land</option><option>Mountains</option></select><button id="defaults">Reset ranges</button></div>
+<div id="bands"></div>
+<p>Water takes priority over Mountains, then Land. Ranges can overlap. Only level 1 renders as water in the game.</p><figcaption>Click empty ground to place a dot. Drag a dot to move it. Right-click to remove. Hold Shift and drag to draw a ridge or channel.</figcaption>
+</figure><aside>
+<article><h2>Generate a map</h2>
+<div class="line" style="margin:10px 0"><select id="pattern" aria-label="Layout"><option>Corner arcs</option><option>Ripple crests</option><option>Clusters</option></select><input type="number" id="seed" aria-label="Seed" value="42" min="1" max="999999"><button id="shuffle">Shuffle</button></div>
+<div class="line"><label for="sym">Symmetry</label><select id="sym"><option value="4">Four-way</option><option value="2">Half turn</option><option value="1">None</option></select></div>
+<label><input type="checkbox" id="stampGen" checked> Generate with mountain stamps</label>
+<nav style="margin-top:10px"><button id="generate">Generate</button><button id="reset">Clear</button></nav></article>
+<article><div class="line"><h2 id="edit">New dot</h2><button id="remove">Delete group</button></div>
+<nav id="kind" style="margin-top:10px"><button>Peak</button><button>Plateau</button><button>Pond</button><button>Clearing</button></nav>
+<div class="line" style="margin-top:10px"><label for="layer">Dot layer</label><select id="layer"><option>Water</option><option>Land</option><option>Mountains</option></select></div><div id="mountTools">
+<div class="line" style="margin-top:10px"><label for="profile">Mountain</label><select id="profile"><option value="soft">Smooth dot</option><option value="low">Low stamp</option><option value="high">High stamp</option></select></div>
+<div id="stampTools">
+<div class="line" style="margin-top:10px"><label for="shape">Footprint</label><select id="shape"><option>Knoll</option><option>Spur</option><option>Ridge</option></select></div>
+<div class="line" style="margin-top:10px"><label><input id="glow" type="checkbox"> Glow · raised shelf</label><button id="turn">Rotate 90°</button></div>
+<p id="stampInfo"></p>
+</div></div><div id="controls"></div>
+<p id="hint"></p></article>
+<article><h2>Whole map</h2><div id="global"></div>
+<p>65 × 65 grayscale PNG · 9 levels. Import into Terrain with colour matching off. Dots and grid stay out of the PNG.</p>
+<nav style="margin-top:10px"><button id="save">Save project</button><button id="load">Open project</button></nav><input hidden type="file" id="file" accept=".json"><p id="status" role="status"></p></article>
+</aside></section></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const N=65,L=N*N,bins=[0,48,96,128,152,176,211,245,255],levels=new Uint8Array(L)
+const colours=['#228fb3','#47865b','#65a95d','#8bc563','#b9d66e','#e2cd73','#cc925d','#9f6552','#fff0ce']
+const heat=['#203d83','#27688e','#178e94','#1ba78d','#63ba72','#a4cf56','#dfcf38','#efa32f','#ffdc75']
+const presets=[[5,7,1.8,0],[7,2,1.1,72],[4,-2,1.5,30],[6,0,1.4,54]]
+const spec=[['r','Radius',1,18,.5],['h','Height',-8,8,.25],['f','Falloff',.5,5,.1],['flat','Flat top',0,90,1]]
+const globalSpec=[['base','Base level',1,9,1],['blend','Dot blending',0,100,1]]
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+const key='tea.dot.basin.v1'
+const names=['Water','Land','Mountains'],defaults=()=>[[1,1],[2,6],[7,9]]
+const layerOf=d=>d.kind===3?1:d.h<0?0:d.kind===0?2:1
+let state={ranges:defaults(),enabled:[true,true,true],points:[],base:2,blend:42,seed:42,pattern:0,sym:4},selected=-1,brush=stamp('low'),drag=null
+const historyBack=[],forward=[]
+function make(kind){
+ const [r,h,f,flat]=presets[kind]
+ return {kind,r,h,f,flat}
+}
+function stamp(profile){
+ return {...make(0),profile,r:3,shape:0,turn:0,glow:false}
+}
+function stamped(d){return layerOf(d)===2&&(d.profile==='low'||d.profile==='high')}
+function heights(d){
+ const [lo,hi]=state.ranges[2]
+ return d.profile==='low'?[lo,Math.min(hi,lo+1)]:[Math.max(lo,hi-1),hi]
+}
+function active(){return state.points[selected]||brush}
+function encode(){return JSON.stringify(state)}
+function persist(){try{localStorage.setItem(key,encode())}catch{$('status').textContent='Browser storage unavailable. Save a project file.'}}
+function checkpoint(){
+ if(historyBack.at(-1)!==encode())historyBack.push(encode())
+ if(historyBack.length>70)historyBack.shift()
+ forward.length=0
+}
+function restore(from,to){
+ if(!from.length)return
+ to.push(encode());state=JSON.parse(from.pop());selected=-1;sync();draw();persist()
+}
+$('undo').onclick=()=>restore(historyBack,forward)
+$('redo').onclick=()=>restore(forward,historyBack)
+function rotate(x,y,j,n){
+ for(let k=0;k<(j*4/n)%4;k++) [x,y]=[64-y,x]
+ return [x,y]
+}
+function copies(fn){
+ state.points.forEach((d,i)=>{
+  for(let j=0;j<d.n;j++){
+   const [x,y]=rotate(d.x,d.y,j,d.n)
+   fn(d,i,j,x,y)
+   if(d.x===32&&d.y===32)break
+  }
+ })
+}
+function generate(){
+ let seed=state.seed
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ state.points=[];selected=-1
+ function add(x,y,kind,r,h,n=state.sym){
+  const d={...make(kind),x:clamp(x,0,64),y:clamp(y,0,64),r,h,n}
+  if(kind===0&&$('stampGen').checked){
+   const corner=Math.hypot(x-32,y-32)>29
+   Object.assign(d,{profile:corner?'high':'low',shape:0,turn:0,glow:!corner,r:Math.round(clamp(r*.53,2,3)),x:Math.round(d.x),y:Math.round(d.y)})
+  }
+  state.points.push(d)
+ }
+ for(let q=0;q<4/state.sym;q++){
+  const place=(x,y,...args)=>add(...rotate(x,y,q,4),...args)
+  if(state.pattern===0){
+   const radius=11+rand()*4
+   for(let i=0;i<5;i++){
+    const a=.12+i*.31
+    place(2+radius*Math.cos(a),2+radius*Math.sin(a),0,3+rand()*.6,5+rand()*2)
+   }
+   for(let i=0;i<3;i++)place(3+i*3,8-i*2.5,0,3,5+rand()*2)
+   const x=19+rand()*4
+   place(x,13,0,4.6,6);place(x+2.8,16,0,4.2,5)
+   place(9+rand()*3,24,1,5,2)
+  }else if(state.pattern===1){
+   for(const radius of [16,29,38]){
+    const phase=rand()*.35
+    for(let i=0;i<radius/4;i++){
+     const a=phase+i*5.7/radius
+     const x=32+radius*Math.cos(a),y=32+radius*Math.sin(a)
+     if(x<64&&y<64&&rand()>.28)place(x,y,0,3+rand()*2,4+rand()*3)
+    }
+   }
+  }else{
+   const centres=[]
+   for(let i=0;i<60&&centres.length<5;i++){
+    const x=4+rand()*24,y=4+rand()*24
+    if(Math.hypot(x-32,y-32)<13||centres.some(([a,b])=>Math.hypot(x-a,y-b)<10))continue
+    centres.push([x,y])
+    for(let j=0;j<3;j++)place(x+rand()*6-3,y+rand()*6-3,0,3+rand()*2,3+rand()*4)
+   }
+  }
+  place(29+rand()*4,6+rand()*3,2,4.5,-3)
+  place(23,25,1,4+rand(),1.5)
+ }
+ add(32,32,1,6,2,1)
+ sync();draw();persist()
+}
+const owners=new Uint8Array(L),soloMap=new Uint8Array(L)
+
+const clearance=new Float32Array(L)
+const maxima=names.map(()=>new Float32Array(L)),sums=names.map(()=>new Float32Array(L))
+const rock=new Uint8Array(L),shelf=new Uint8Array(L)
+// Rasterize a faceted footprint and an inset summit. Overlaps take the higher level.
+function paintStamp(d,j,x,y){
+ const [shoulder,top]=heights(d)
+ const turn=(d.turn+j*4/d.n)%4
+ const r=Math.round(d.r),width=d.shape===2?Math.max(1,Math.round(r*.55)):r
+ x=Math.round(x);y=Math.round(y)
+ for(let v=-width;v<=width;v++)for(let u=-r;u<=r;u++){
+  const a=Math.abs(u),b=Math.abs(v)
+  const edge=Math.min(r-a,width-b,Math.floor(r+width*.6)-a-b,
+   d.shape===1?Math.floor((r+u)*.65+1)-b:r)
+  if(edge<0)continue
+  const dx=[u,-v,-u,v][turn],dy=[v,u,-v,-u][turn]
+  const px=x+dx,py=y+dy
+  if(px<0||px>=N||py<0||py>=N)continue
+  const k=py*N+px
+  rock[k]=Math.max(rock[k],edge>=Math.max(1,Math.ceil(width*.45))?top:shoulder)
+  if(d.glow)for(let sy=Math.max(0,py-1);sy<=Math.min(64,py+1);sy++)
+   for(let sx=Math.max(0,px-1);sx<=Math.min(64,px+1);sx++)shelf[sy*N+sx]=1
+ }
+}
+function terrain(){
+ rock.fill(0);shelf.fill(0)
+ for(const field of [...maxima,...sums,clearance])field.fill(0)
+ const mix=state.blend/100
+ copies((d,i,j,cx,cy)=>{
+  if(stamped(d)){paintStamp(d,j,cx,cy);return}
+  const group=layerOf(d),field=d.kind===3?clearance:maxima[group]
+  const sum=sums[group]
+  const flat=d.flat/100
+  for(let y=Math.max(0,Math.ceil(cy-d.r));y<=Math.min(64,cy+d.r);y++){
+   for(let x=Math.max(0,Math.ceil(cx-d.r));x<=Math.min(64,cx+d.r);x++){
+    const t=Math.max(0,(Math.hypot(x-cx,y-cy)/d.r-flat)/(1-flat))
+    if(t>=1)continue
+    const k=y*N+x,v=(d.kind===3?1:Math.abs(d.h))*Math.pow(1-t*t,d.f)
+    field[k]=Math.max(field[k],v)
+    if(d.kind!==3)sum[k]+=v
+   }
+  }
+ })
+ const solo=$('solo').selectedIndex-1
+ const [water,land,mountain]=state.ranges
+ const base=clamp(state.base,...land)
+ function value(group,k){return (1-mix)*maxima[group][k]+mix*sums[group][k]}
+ for(let i=0;i<L;i++){
+  const mask=state.enabled[1]?1-clearance[i]:1
+  const depth=value(0,i),rise=value(2,i)
+  // The footprint makes a hard step. Only the cap varies with peak strength.
+  const pond=v=>v<.5?0:clamp(Math.round(water[1]-(v-.5)),...water)
+  const peak=v=>v<1?0:Math.round(mountain[0]+(mountain[1]-mountain[0])*clamp((v-1)/6,0,1))
+  const bank=state.enabled[2]&&shelf[i]&&!rock[i]?1:0
+  const ground=clamp(Math.round(base+Math.max(bank,value(1,i))*(1-clearance[i])),...land)
+  const summit=Math.max(peak(rise*mask),mask>=.5?rock[i]:0)
+  const wet=state.enabled[0]&&pond(depth*mask),top=state.enabled[2]&&summit
+  owners[i]=wet?0:top?2:1
+  levels[i]=wet||top||(state.enabled[1]?ground:base)
+  soloMap[i]=solo===0?pond(depth):solo===2?Math.max(rock[i],peak(rise)):ground
+ }
+}
+function draw(){
+ terrain()
+ const solo=$('solo').selectedIndex-1,map=solo<0?levels:soloMap
+ const mode=$('view').selectedIndex
+ let wet=0,tall=0
+ for(let k=0;k<L;k++){
+  const b=map[k]-1,x=k%65*10,y=Math.floor(k/65)*10
+  if(owners[k]===0)wet++;if(owners[k]===2)tall++
+  if(b<0){ctx.fillStyle='#102736';ctx.fillRect(x,y,10,10);continue}
+  ctx.fillStyle=mode===2?'rgb('+[bins[b],bins[b],bins[b]]+')':(mode?heat:colours)[b]
+  ctx.fillRect(x,y,10,10)
+  if(mode!==2&&k>=65&&map[k]!==map[k-65]){
+   ctx.fillStyle=map[k]>map[k-65]?'#ffffff49':'#00000032';ctx.fillRect(x,y,10,2)
+  }
+ }
+ if($('grid').checked){
+  ctx.fillStyle='#05142238'
+  for(let x=0;x<650;x+=10){ctx.fillRect(x,0,1,650);ctx.fillRect(0,x,650,1)}
+ }
+ if($('dots').checked)copies((d,i,j,x,y)=>{
+  if(!visible(d))return
+  function ring(r){ctx.beginPath();ctx.arc(x*10+5,y*10+5,r,0,Math.PI*2)}
+  if(i===selected){ring(d.r*10);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}
+  ring(i===selected?7:4);ctx.fillStyle=i===selected?'#fff':['#ffbb6f','#bafa85','#72eaff','#ff88b0'][d.kind];ctx.fill()
+  ctx.strokeStyle='#112c3c';ctx.lineWidth=2;ctx.stroke()
+ })
+ $('stats').textContent=state.points.length+' groups  ·  Combined  ·  '+Math.round(100*wet/L)+'% water  ·  '+(100-Math.round(100*wet/L)-Math.round(100*tall/L))+'% land  ·  '+Math.round(100*tall/L)+'% mountains'
+ $('undo').disabled=!historyBack.length;$('redo').disabled=!forward.length
+}
+</script>
+<script>
+function visible(d){
+ const solo=$('solo').selectedIndex-1
+ return solo<0?state.enabled[layerOf(d)]:layerOf(d)===solo
+}
+const bands=names.map((name,i)=>{
+ const box=document.createElement('div')
+ box.style.setProperty('--accent',['#72eaff','#bafa85','#ffbb6f'][i])
+ box.innerHTML='<label><output></output><input type="checkbox"> '+name+'</label><div class="band"></div>'
+ $('bands').append(box)
+ const toggle=box.querySelector('input'),band=box.querySelector('.band')
+ toggle.onchange=()=>{checkpoint();state.enabled[i]=toggle.checked;sync();draw();persist()}
+ const handles=['min','max'].map((end,j)=>{
+  const el=document.createElement('input')
+  el.type='range';el.min=1;el.max=9;el.id=name+'-'+end;el.setAttribute('aria-label',name+' '+end+' level')
+  let changing=false
+  el.oninput=()=>{
+   if(!changing)checkpoint()
+   changing=true
+   const pair=state.ranges[i]
+   pair[j]=+el.value
+   if(pair[0]>pair[1])pair[1-j]=pair[j]
+   sync();draw();persist()
+  }
+  el.onchange=()=>changing=false
+  band.append(el);return el
+ })
+ return ()=>{
+  const [a,b]=state.ranges[i]
+  toggle.checked=state.enabled[i]
+  box.querySelector('output').value=a===b?a:a+'–'+b
+  handles[0].value=a;handles[1].value=b
+  const pos=n=>'calc('+((n-1)*12.5)+'% - '+((n-1)*2.5)+'px)'
+  band.style.setProperty('--start',pos(a));band.style.setProperty('--end','calc('+pos(b)+' + 20px)')
+ }
+})
+$('defaults').onclick=()=>{checkpoint();state.ranges=defaults();sync();draw();persist()}
+$('solo').onchange=()=>{
+ selected=-1
+ if($('solo').selectedIndex)brush=make([2,1,0][$('solo').selectedIndex-1])
+ sync();draw()
+}
+$('layer').onchange=()=>{
+ const i=$('layer').selectedIndex,d=active()
+ if(selected>=0)checkpoint()
+ d.kind=[2,1,0][i];d.h=(i===0?-1:1)*(Math.abs(d.h)||2)
+ if($('solo').selectedIndex)$('solo').selectedIndex=i+1
+ sync();draw();persist()
+}
+function changeMountain(fn){
+ const d=active()
+ if(selected>=0)checkpoint()
+ fn(d)
+ if(selected>=0)brush={...d}
+ sync();draw();persist()
+}
+$('profile').onchange=()=>changeMountain(d=>{
+ d.profile=$('profile').value
+ d.shape??=0;d.turn??=0;d.glow??=false
+ if(stamped(d))d.r=Math.round(d.r)
+})
+$('shape').onchange=()=>changeMountain(d=>d.shape=$('shape').selectedIndex)
+$('turn').onclick=()=>changeMountain(d=>d.turn=(d.turn+1)%4)
+$('glow').onchange=()=>changeMountain(d=>d.glow=$('glow').checked)
+function sync(){
+ bands.forEach(refresh=>refresh())
+ $('layer').selectedIndex=layerOf(active())
+ const d=active()
+ $('edit').textContent=selected<0?(stamped(d)?'New stamp':'New dot'):'Group '+(selected+1)+' · '+d.n+'×'
+ $('remove').disabled=selected<0
+ $('seed').value=state.seed;$('pattern').selectedIndex=state.pattern;$('sym').value=state.sym
+ Array.from($('kind').children).forEach((b,i)=>b.classList.toggle('active',i===d.kind))
+ for(const [id] of [...spec,...globalSpec]){
+  const value=(id in d?d:state)[id]
+  $(id).value=value;$(id+'v').value=value+(['blend','flat'].includes(id)?'%':'')
+ }
+ $('mountTools').hidden=layerOf(d)!==2
+ $('profile').value=d.profile||'soft'
+ $('stampTools').hidden=!stamped(d)
+ $('shape').selectedIndex=d.shape||0
+ $('glow').checked=!!d.glow
+ $('turn').textContent='Rotate · '+((d.turn||0)*90)+'°'
+ const [shoulder,top]=heights(d)
+ $('stampInfo').textContent='Shoulder '+shoulder+' · Summit '+top+' · Overlaps keep the higher level.'
+ for(const id of ['h','flat','f'])$(id).parentElement.hidden=stamped(d)
+ $('r').step=stamped(d)?1:.5
+ $('h').disabled=d.kind===3
+ $('hint').textContent=stamped(d)?'Glow adds a one-cell land shelf around this stamp. Shift-drag to chain stamps.':selected>=0?'Choose a tool to start a new dot. Edits affect linked copies.':d.kind===3?'Clearings flatten the ground back to the base level.':'Peaks use Mountains, plateaus use Land and negative heights use Water.'
+}
+for(const [id,title,min,max,step] of [...spec,...globalSpec]){
+ const label=document.createElement('label')
+ label.innerHTML=title+'<output id="'+id+'v"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'">'
+ $(globalSpec.some(a=>a[0]===id)?'global':'controls').append(label)
+ let changing=false
+ $(id).oninput=()=>{
+  const obj=id in active()?active():state
+  if(!changing&&obj!==brush)checkpoint()
+  changing=true;obj[id]=+$(id).value
+  if(obj===state.points[selected])brush={...obj}
+  sync();draw();persist()
+ }
+ $(id).onchange=()=>changing=false
+}
+Array.from($('kind').children).forEach((b,i)=>b.onclick=()=>{selected=-1;brush=i===0?stamp('low'):make(i);if($('solo').selectedIndex)$('solo').selectedIndex=layerOf(brush)+1;sync();draw()})
+function erase(i){
+ if(i<0)return
+ checkpoint();state.points.splice(i,1);selected=-1;sync();draw();persist()
+}
+$('remove').onclick=()=>erase(selected)
+$('reset').onclick=()=>{checkpoint();state.points=[];selected=-1;sync();draw();persist()}
+$('generate').onclick=()=>{checkpoint();generate()}
+$('shuffle').onclick=()=>{checkpoint();state.seed=1+Math.floor(Math.random()*999999);generate()}
+$('seed').onchange=()=>{state.seed=clamp(Math.round(+$('seed').value),1,999999);sync();persist()}
+$('pattern').onchange=()=>{state.pattern=$('pattern').selectedIndex;persist()}
+$('sym').onchange=()=>{state.sym=+$('sym').value;persist()}
+for(const id of ['view','grid','dots'])$(id).onchange=draw
+function pos(e){
+ const box=canvas.getBoundingClientRect()
+ return [e.clientX-box.left,e.clientY-box.top].map(v=>clamp(Math.round(v*65/box.width-.5),0,64))
+}
+function hit(x,y){
+ let result=null,min=1.65
+ copies((d,i,j,a,b)=>{
+  if(!visible(d))return
+  const r=Math.hypot(x-a,y-b)
+  if(r<=min){min=r;result={i,j}}
+ })
+ return result
+}
+function place(x,y){
+ state.enabled[layerOf(brush)]=true
+ if(state.points.length>=500){$('status').textContent='500 group limit reached.';return false}
+ selected=state.points.push({...brush,x,y,n:state.sym})-1
+ return true
+}
+canvas.oncontextmenu=e=>e.preventDefault()
+canvas.onpointerdown=e=>{
+ if(drag)return
+ const [x,y]=pos(e),target=hit(x,y)
+ if(e.button===2){if(target)erase(target.i);return}
+ if(e.button!==0)return
+ if(target&&!e.shiftKey){
+  selected=target.i;brush={...active()}
+  const d=active()
+  const [a,b]=rotate(d.x,d.y,target.j,d.n)
+  drag={j:target.j,dx:a-x,dy:b-y,moved:false}
+ }else{
+  checkpoint()
+  if(!place(x,y))return
+  drag={j:0,dx:0,dy:0,moved:true,chain:e.shiftKey,x,y}
+ }
+ canvas.setPointerCapture(e.pointerId);sync();draw()
+}
+canvas.onpointermove=e=>{
+ if(!drag||!canvas.hasPointerCapture(e.pointerId))return
+ const [x,y]=pos(e)
+ if(drag.chain){
+  const dist=Math.hypot(x-drag.x,y-drag.y),count=Math.floor(dist/Math.max(1,brush.r*.78))
+  if(!count)return
+  for(let n=1;n<=count;n++)if(!place(drag.x+(x-drag.x)*n/count,drag.y+(y-drag.y)*n/count))break
+  drag.x=x;drag.y=y
+ }else{
+  const d=active()
+  if(!drag.moved){checkpoint();drag.moved=true}
+  ;[d.x,d.y]=rotate(clamp(x+drag.dx,0,64),clamp(y+drag.dy,0,64),d.n-drag.j,d.n)
+ }
+ sync();draw()
+}
+canvas.onlostpointercapture=()=>{drag=null;persist()}
+function download(url,name){
+ const a=document.createElement('a');a.href=url;a.download=name;a.click()
+}
+$('export').onclick=()=>{
+ const c=document.createElement('canvas');c.width=c.height=65
+ const g=c.getContext('2d'),img=g.createImageData(65,65)
+ levels.forEach((v,i)=>{const n=bins[v-1];img.data.set([n,n,n,255],i*4)})
+ g.putImageData(img,0,0);download(c.toDataURL(),'dot-basin-'+state.seed+'.png')
+}
+$('save').onclick=()=>download('data:application/json;charset=utf-8,'+encodeURIComponent(encode()),'dot-basin-'+state.seed+'.json')
+$('load').onclick=()=>$('file').click()
+function validate(s){
+ function valid(o,fields){return fields.every(([k,,min,max])=>Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max)}
+ s.ranges??=defaults();s.enabled??=[true,true,true]
+ if(!Array.isArray(s.ranges)||s.ranges.length!==3||!s.ranges.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=1&&p[1]<=9&&p[0]<=p[1]))throw Error()
+ if(!Array.isArray(s.enabled)||s.enabled.length!==3||!s.enabled.every(v=>typeof v==='boolean'))throw Error()
+ if(!Array.isArray(s.points)||s.points.length>500||!valid(s,globalSpec)||![1,2,4].includes(s.sym)||![0,1,2].includes(s.pattern)||!Number.isInteger(s.seed))throw Error()
+ for(const d of s.points)if(!valid(d,spec)||![1,2,4].includes(d.n)||![0,1,2,3].includes(d.kind)||![d.x,d.y].every(x=>Number.isFinite(x)&&x>=0&&x<=64))throw Error()
+ for(const d of s.points)if(stamped(d)&&(![0,1,2].includes(d.shape)||![0,1,2,3].includes(d.turn)||typeof d.glow!=='boolean'))throw Error()
+ return s
+}
+$('file').onchange=async()=>{
+ try{
+  const next=validate(JSON.parse(await $('file').files[0].text()))
+  checkpoint();state=next;selected=-1;sync();draw();persist();$('status').textContent='Project loaded.'
+ }catch{$('status').textContent='Choose a valid Dot Basin project.'}
+ $('file').value=''
+}
+try{state=validate(JSON.parse(localStorage.getItem(key)));sync();draw()}catch{generate()}
+</script></html>
