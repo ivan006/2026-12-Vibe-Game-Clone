@@ -35,7 +35,7 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <div id="stats"></div><div id="bands"></div>
 <figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. Ponds take priority, then Mountains, then Mounds.</figcaption>
 </figure><aside>
-<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
+<article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1 · Minimal 25</option><option value="2">Set 2 · Compact 40</option><option value="3">Set 3 · Detail 52</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
 <input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>Text grids · 0 leaves terrain untouched. One vertex per number.</p>
 <nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
 <div id="palette"></div>
@@ -47,7 +47,7 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <p id="hint"></p><nav style="margin-top:8px"><button id="remove">Delete group</button></nav></article>
 <article><div class="line"><h2>Layout</h2><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
 <nav style="margin-top:8px"><button id="defaultMap">Default map</button><button id="generate">Generate</button><button id="shuffle">Shuffle</button><button id="reset">Clear</button></nav>
-<button hidden id="previous">Open previous autosave</button><label>Base level <output id="baseV"></output><input id="base" type="range" min="1" max="9"></label>
+<button hidden id="draft">Resume set draft</button> <button hidden id="previous">Open previous autosave</button><label>Base level <output id="baseV"></output><input id="base" type="range" min="1" max="9"></label>
 <nav><button id="save">Save project</button><button id="load">Open project</button></nav><input hidden type="file" id="file" accept=".json">
 <p>Save PNG exports the combined 65 × 65 terrain. Import with colour matching off.</p><p id="status" role="status"></p></article></aside></section></main>
 <script>
@@ -104,7 +104,7 @@ async function readDefault(set){
   const dir=await folderHandle.getDirectoryHandle('set-'+set)
   text=await (await (await dir.getFileHandle('default-map.json')).getFile()).text()
  }else if(chosenFiles){
-  const f=chosenFiles.find(file=>file.webkitRelativePath.endsWith('/'+path))
+  const f=chosenFiles.find(file=>file.webkitRelativePath.split('/').slice(1).join('/')===path)
   if(!f)throw Error('Missing '+path)
   text=await f.text()
  }else if(diskMode){
@@ -117,14 +117,18 @@ async function readDefault(set){
  return validate(data)
 }
 let waitingForFolder=false
-async function useDefault(){
- const set=state.set
+async function useDefault(set=state.set){
  document.querySelector('main').inert=true
  try{
   const next=await readDefault(set)
-  loadLayout(next)
+  if(state.set===set&&!waitingForFolder)checkpoint()
+  else {historyBack.length=0;forward.length=0}
+  waitingForFolder=false
+  state=next;selected=-1;hover=null;$('solo').selectedIndex=0
+  sync();draw();draftButton()
   $('source').textContent='Loaded set-'+set+'/default-map.json'
  }catch(e){
+  $('set').value=state.set
   $('source').textContent=(!folderHandle&&!chosenFiles&&!diskMode)?e.message:'Check set-'+set+'/default-map.json. Current map unchanged.'
  }finally{document.querySelector('main').inert=false}
 }
@@ -141,7 +145,7 @@ $('reload').onclick=()=>{
  if(chosenFiles||(!diskMode&&!folderHandle))$('folder').click()
  else reload(folderHandle)
 }
-$('set').onchange=()=>{checkpoint();state.set=+$('set').value;sync();draw();persist()}
+$('set').onchange=()=>useDefault(+$('set').value)
 
 const layerOf=d=>d.group
 const tool=type=>({type,group:type===5?0:type===4?1:2,angle:0,flip:false,glow:false,n:1})
@@ -150,7 +154,19 @@ let brush=tool(0),selected=-1,drag=null,hover=null
 const historyBack=[],forward=[]
 function active(){return state.points[selected]||brush}
 function encode(){return JSON.stringify(state)}
-function persist(){waitingForFolder=false;try{localStorage.setItem(key,encode())}catch{$('status').textContent='Browser storage unavailable. Save a project file.'}}
+const draftKey=()=>key+'.set.'+state.set
+function draftButton(){
+ try{
+  const saved=localStorage.getItem(draftKey())
+  $('draft').hidden=!saved||saved===encode()
+  $('draft').textContent='Resume Set '+state.set+' draft'
+ }catch{}
+}
+$('draft').onclick=()=>{
+ try{loadLayout(validate(JSON.parse(localStorage.getItem(draftKey()))))}
+ catch{$('status').textContent='Draft unavailable.'}
+}
+function persist(){waitingForFolder=false;try{localStorage.setItem(draftKey(),encode());draftButton()}catch{$('status').textContent='Browser storage unavailable. Save a project file.'}}
 function checkpoint(){
  if(historyBack.at(-1)!==encode())historyBack.push(encode())
  if(historyBack.length>70)historyBack.shift()
@@ -483,8 +499,8 @@ function loadLayout(layout){
  checkpoint();state=validate(structuredClone(layout));selected=-1;hover=null
  $('solo').selectedIndex=0;sync();draw();persist()
 }
-$('defaultMap').onclick=useDefault
-$('previous').onclick=()=>{try{loadLayout(validate(JSON.parse(localStorage.getItem(previousKey))))}catch{$('status').textContent='Previous autosave unavailable.'}}
+$('defaultMap').onclick=()=>useDefault()
+$('previous').onclick=()=>{try{loadLayout(validate(JSON.parse(localStorage.getItem(key)||localStorage.getItem(previousKey))))}catch{$('status').textContent='Previous autosave unavailable.'}}
 async function start(){
  document.querySelector('main').inert=true
  try{await readTextures()}catch(e){
@@ -494,18 +510,13 @@ async function start(){
   textures=fallback
   $('source').textContent+=' Using built-ins.'
  }
- try{
-  $('previous').hidden=!localStorage.getItem(previousKey)
-  state=validate(JSON.parse(localStorage.getItem(key)))
-  }catch{
-  if(diskMode){
-   try{state=await readDefault(1)}catch{$('source').textContent='Check set-1/default-map.json. Use Default map to retry.'}
-  }else{
-   waitingForFolder=true
-   $('source').textContent='Choose the stamp-sets folder to open its starting map.'
-  }
+ try{$('previous').hidden=!(localStorage.getItem(key)||localStorage.getItem(previousKey))}catch{}
+ if(diskMode)await useDefault(1)
+ else{
+  waitingForFolder=true
+  $('source').textContent='Choose the stamp-sets folder to open its starting map.'
  }
- sync();draw()
+ sync();draw();draftButton()
  document.querySelector('main').inert=false
 }
 start()
