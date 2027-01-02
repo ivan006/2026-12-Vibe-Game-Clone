@@ -248,7 +248,7 @@ function raster(d,j,x,y,put){
  })
 }
 const glowWidth=2
-const glowCovers=(dx,dy)=>state.set!==1||Math.abs(dx)+Math.abs(dy)<=glowWidth
+const glowCovers=(dx,dy)=>Math.abs(dx)+Math.abs(dy)<=glowWidth
 function terrain(){
  fields.forEach(f=>f.fill(0));shelves.fill(0)
  copies((d,i,j,x,y)=>{
