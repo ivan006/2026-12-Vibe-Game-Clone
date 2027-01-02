@@ -39,8 +39,10 @@ h2{font-size:16px;line-height:1.2}</style>
 <figcaption id="rb-result"></figcaption>
 <div style="margin-top:10px;--accent:#77e2b2"><label for="rb-pixelate">Pixelate all layers</label><output id="rb-resolution" for="rb-pixelate"></output>
 <input id="rb-pixelate" aria-describedby="rb-hint" type="range" min="0" max="30" step="1" value="0">
-<label for="rb-blur">Mountain blur after pixelation</label><output id="rb-amount" for="rb-blur"></output>
+<label for="rb-blur">Summit blur</label><output id="rb-amount" for="rb-blur"></output>
 <input id="rb-blur" aria-describedby="rb-hint" type="range" min="0" max="10" step="0.1" value="1">
+<label for="rb-round">Summit rounding</label><output id="rb-round-value" for="rb-round"></output>
+<input id="rb-round" type="range" min="0" max="100" value="85">
 <p id="rb-hint" role="status" style="margin:4px 0 0;line-height:1.4"></p>
 </div></figure>
 <div><div id="rb-layers"></div>
@@ -101,7 +103,9 @@ const blur=get('blur')
 blur.value=saved.blur??1
 const pixelate=get('pixelate')
 pixelate.value=saved.pixelate??0
-pixelate.oninput=blur.oninput=()=>{draw();persist()}
+const rounding=get('round')
+rounding.value=saved.rounding??85
+rounding.oninput=pixelate.oninput=blur.oninput=()=>{draw();persist()}
 function makeLayer(id,title,color,defaults){
  const panel=document.createElement('aside')
  panel.style.setProperty('--accent',color)
@@ -196,7 +200,7 @@ function updateHint(size){
  const status=+blur.value<low?'Edges will look sharper.':+blur.value>high?'Extra blur can soften small details.':'Your blur is in range.'
  const tip=size===N?'Pixelate is off. No anti-aliasing is needed for block edges.': 
   'For light mountain anti-aliasing at '+size+' × '+size+', try '+low+'–'+high+'× blur. '+status
- const message=tip+([1,2].includes(preview.selectedIndex)?' Preview Mountains or Combined to see the blur.':'')
+ const message=(view.selectedIndex===1?'Raw wave shows the original ripple. Use Terraces to see summit shaping.':tip)+([1,2].includes(preview.selectedIndex)?' Preview Mountains or Combined to see the summits.':'')
  if(hint.textContent!==message)hint.textContent=message
 }
 function updateGrid(){
@@ -207,6 +211,30 @@ function updateGrid(){
   const cell=Math.floor((i+.5)*size/N)
   sample[i]=Math.floor((cell+.5)*N/size)
  }
+}
+// Keep the sampled footprint. Filter bounded summit heights, not the raw wave.
+const cap=new Float64Array(L),coverage=new Float64Array(L)
+function shapeSummits(gain,strength){
+ const round=+rounding.value/100
+ get('round-value').value=rounding.value+'%'
+ for(let k=0;k<L;k++){
+  const crest=fields[2][k]*gain*55
+  coverage[k]=crest>=2.5?1:0
+  cap[k]=coverage[k]?limit(4+crest,2)-7:0
+ }
+ // Smooth the upper two levels independently of how far the wave exceeded level 9.
+ const blurCap=()=>{for(let pass=strength;pass>0;pass--)soften(cap,Math.min(1,pass))}
+ if(!round)return blurCap()
+ // Nearby occupied area distinguishes corners from straight edges and ridge centres.
+ const radius=Math.min(3,Math.max(1.1,N/(N-2*Number(pixelate.value))*.48))
+ for(let pass=radius*radius*5;pass>0;pass--)soften(coverage,Math.min(1,pass))
+ for(let k=0;k<L;k++){
+  if(fields[2][k]*gain*55<2.5)continue
+  const t=Math.max(0,Math.min(1,(coverage[k]-.54)/.46))
+  const dome=2*t*t*(3-2*t)
+  cap[k]+=round*(dome-cap[k])
+ }
+ blurCap()
 }
 function draw(){
  updateGrid()
@@ -224,7 +252,7 @@ function draw(){
  }
  const strength=+blur.value
  get('amount').value=strength?strength.toFixed(1)+'×':'Off'
- for(let remaining=strength;remaining>0;remaining--)soften(fields[2],Math.min(1,remaining))
+ shapeSummits(gains[2],strength)
 
  const counts=[0,0,0]
  for(let k=0;k<L;k++){
@@ -233,7 +261,7 @@ function draw(){
   const wet=trough<=-1.5?1:trough<=-0.5?2:0
   const ground=limit(4+fields[1][k]*gains[1]*55,1)
   const crest=fields[2][k]*gains[2]*55
-  const peak=crest>=2.5?limit(4+crest,2):0
+  const peak=crest>=2.5?7+cap[k]:0
   owner[k]=enabled[0]&&wet?0:enabled[2]&&peak?2:1
   compiled[k]=owner[k]===0?wet:owner[k]===2?peak:enabled[1]?ground:4
   solo[k]=mode===1?wet:mode===2?ground:peak
@@ -263,7 +291,7 @@ function draw(){
  get('result').textContent=mode?Math.round(counts[mode-1]/L*100)+'% '+preview.value+' coverage':counts.map((c,i)=>Math.round(c/L*100)+'% '+['water','land','mountains'][i]).join(' · ')
 }
 function persist(){
- const state={pixelate:+pixelate.value,blur:+blur.value,view:view.value,preview:preview.value}
+ const state={rounding:+rounding.value,pixelate:+pixelate.value,blur:+blur.value,view:view.value,preview:preview.value}
  for(const l of layers)state[l.id]={enabled:l.enabled.checked,frame:+l.frame.value,gain:+l.gain.value,width:+l.width.value,depth:+l.depth.value,edge:l.edge.value}
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
 }

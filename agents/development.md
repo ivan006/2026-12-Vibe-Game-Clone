@@ -42,5 +42,5 @@ Ripple Basin runs independently from ripple-basin.html at the repository root or
 Water troughs claim levels 1–2 first. Level 2 banks share the same height as the lowest land. Mountain crests claim levels 7–9 on dry cells. Land fills levels 2–6. Each has an independent timeline. After smoothing, each cell stays within its assigned range. Raw wave shows both signs for individual layers. Save freezes all three and exports the combined map.
 Layer switches pause disabled layers and exclude them from Combined and export. Land off gives a flat level 4 base. Solo previews remain available.
 All three layers use the same pixel grid. Only Mountains receives blur after pixelation, before combining.
-Pixelate samples each ripple on a centered grid from 65 x 65 to 5 x 5. Blur smooths the expanded ripple before crest selection. Export stays 65 x 65.
+Pixelate samples each ripple on a centered grid from 65 x 65 to 5 x 5. Mountain footprints are locked before summit shaping. Summit rounding (default 85%) uses nearby mountain coverage to taper the upper levels. Summit blur then smooths the cap only. Raw wave shows the sampled ripple. Export stays 65 x 65.
 The anti-aliasing hint suggests a blur range for the current pixel grid. It never changes the blur setting.
