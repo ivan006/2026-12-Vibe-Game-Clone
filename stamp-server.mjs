@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process'
 const port=5198,host='127.0.0.1',address='http://'+host+':'+port+'/stamp-basin.html'
 const server=createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
- if(req.headers.host!==host+':'+port||req.method!=='GET'||!(path==='/stamp-basin.html'||/^\/stamp-sets\/set-[123]\/(?:(mountain|mound|pond)-[123]\.txt|default-map\.json)$/.test(path))){
+ if(req.headers.host!==host+':'+port||req.method!=='GET'||!(path==='/stamp-basin.html'||/^\/stamp-sets\/set-[123]\/(?:(?:(?:mountain|pond)-[123]|mound-[1-4])\.txt|default-map\.json)$/.test(path))){
   res.writeHead(404).end();return
  }
  try{
