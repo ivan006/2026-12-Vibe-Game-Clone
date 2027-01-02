@@ -78,8 +78,8 @@ function makeTimestamp() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`
 }
 
-export function nextId(root,prefix,requested) {
-  const used=new Set()
+export function nextId(root,prefix,requested,reserved=[]) {
+  const used=new Set(reserved.map(id=>Number(id.split("-")[1])))
   const scan=name=>{
     const m=name.match(new RegExp('(?:^|_)'+prefix+'-(\\d+)(?:_|$|\\.)'))
     if(m)used.add(Number(m[1]))
@@ -92,6 +92,7 @@ export function nextId(root,prefix,requested) {
       const path=resolve(dir,name,'meta.json')
       if(folder==='02-scout/raw-data' && existsSync(path)){
         const meta=JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''))
+        if(prefix==='OA')for(const id of Object.values(meta.observationIds??{}))scan(id)
         scan(meta[prefix==='OA'?'oaId':'scId']??'')
       }
     }
@@ -206,6 +207,10 @@ async function main() {
   const restored=await command(['regs'])
   if((await command(['status'])).running!==false || restored.left || initial.pc!==restored.pc ||
       JSON.stringify(initial.gpr)!==JSON.stringify(restored.gpr))throw Error('Paused state restoration could not be verified')
+  const observationIds={terrain:oaId}
+  const surfaces=best.entSummary?.parts?entitySurfaces(best.entData):null
+  if(surfaces)observationIds.entities=nextId(ROOT,'OA',null,Object.values(observationIds))
+  if(surfaces?.report.faces)observationIds.entitySurfaces=nextId(ROOT,'OA',null,Object.values(observationIds))
   const ts=makeTimestamp()
   const dataId = `${ts}_${oaId}_${opts.label}`
   const dataDir = `${ROOT}/02-scout/raw-data/${dataId}`
@@ -218,7 +223,7 @@ async function main() {
   }
   writeFileSync(`${dataDir}/frame.png`, best.png, {flag: 'wx'})
   writeFileSync(`${dataDir}/meta.json`, JSON.stringify({
-    ts, oaId, scId, label: opts.label, tick: best.tick, sites: best.sites,
+    ts, oaId, observationIds, scId, label: opts.label, tick: best.tick, sites: best.sites,
     inputs: best.inputs, executed, attempts, screenTick: best.screenTick, screenDelay: opts.screenDelay,
     grid: best.grid,
     diagonals: best.diag,
@@ -243,7 +248,7 @@ async function main() {
   const situationSources = [terrainObjName]
   const surfaceFiles=[]
   if (best.entSummary?.parts) {
-    const entObjId = `${ts}_${oaId}_Entities`
+    const entObjId = `${ts}_${observationIds.entities}_Entities`
     execFileSync(process.execPath, [
       `${ROOT}/03-understand/observe.mjs`,
       `${dataDir}/entities.json`,
@@ -253,14 +258,14 @@ async function main() {
   }
 
   if(best.entSummary?.parts){
-    const {obj,report}=entitySurfaces(best.entData)
-    const prefix=resolve(ROOT,'03-understand/observations',ts+'_'+oaId+'_Entity-surfaces')
+    const {obj,report}=surfaces
+    const prefix=resolve(ROOT,'03-understand/observations',ts+'_'+(observationIds.entitySurfaces??observationIds.entities)+'_Entity-surfaces')
     writeFileSync(prefix+'.json',JSON.stringify(report,null,2),{flag:'wx'})
     surfaceFiles.push(prefix+'.json')
     if(report.faces){
       writeFileSync(prefix+'.obj',obj,{flag:'wx'})
       surfaceFiles.push(prefix+'.obj')
-      situationSources.push(ts+'_'+oaId+'_Entity-surfaces.obj')
+      situationSources.push(ts+'_'+observationIds.entitySurfaces+'_Entity-surfaces.obj')
     }
   }
 
@@ -287,6 +292,7 @@ async function main() {
     grid: best.grid,
     diagonals: best.diag,
     entities: best.entSummary,
+    observationIds,
     surfaceFiles,
     observations: situationSources.map(n => `${ROOT}/03-understand/observations/${n}`),
     situationObj: situationObjPath,

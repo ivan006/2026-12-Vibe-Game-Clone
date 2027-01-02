@@ -4,6 +4,8 @@
 
 Compile related observations into a **situation**. A buddy, a hill and their relative positions tell us what was happening together.
 
+Each observation OBJ gets its own OA number. The capture’s `meta.json` lists them under `observationIds`. Older captures share one OA number across several source files.
+
 Keep the existing SC identifiers so each situation still pairs with its original screenshot and history.
 
 **Hand off** the situation ID, source observation IDs, alignment, screenshot timing and unresolved differences.

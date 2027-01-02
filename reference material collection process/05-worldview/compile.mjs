@@ -36,6 +36,38 @@ export function markers({obj}){
   return found
 }
 
+// Preserve measured surfaces per situation. Vertex and UV indices are global in each OBJ.
+function appendSurfaces(files,out,vertexCount){
+  let uvCount=0,faceCount=0
+  for(const {id,obj} of files){
+    const vertices=[null],uvs=[null],vMap=new Map(),uvMap=new Map()
+    let source=null
+    for(const line of obj.split(/\r?\n/)){
+      const [op,...args]=line.trim().split(/\s+/)
+      if(op==='v')vertices.push(line)
+      if(op==='vt')uvs.push(line)
+      if(op==='o'){
+        source=/Entity-surfaces$/.test(args[0])?args[0]:null
+        if(source)out.push('o '+id+'_'+source,'g '+id+'_'+source)
+      }
+      if(!source)continue
+      if(op==='g')out.push('g '+id+'_'+args.join('_'))
+      if(op!=='f')continue
+      const corners=args.map(token=>{
+        const [v,t]=token.split('/').map(Number)
+        if(!vertices[v]||(token.includes('/')&&!uvs[t]))throw Error('Invalid surface index in '+id)
+        if(!vMap.has(v)){out.push(vertices[v]);vMap.set(v,++vertexCount)}
+        if(!t)return vMap.get(v)
+        if(!uvMap.has(t)){out.push(uvs[t]);uvMap.set(t,++uvCount)}
+        return vMap.get(v)+'/'+uvMap.get(t)
+      })
+      out.push('f '+corners.join(' '))
+      faceCount++
+    }
+  }
+  return faceCount
+}
+
 export function compile(files){
   const cells=new Map(),heights=new Map(),used=[],skipped=[]
   for(const {id,obj} of files){
@@ -95,6 +127,8 @@ export function compile(files){
   const stats={repeatedMarkers:repeated,otherMarkers:single,situations:used.length,skipped,drawnFaces:groups.drawn.length,inferredFaces:groups.inferred.length,conflictingPoints:conflicts.length}
   const out=['# Worldview | '+used.join(' '),'# '+JSON.stringify(stats),'o Worldview',...[...ids.keys()].map(v=>'v '+v),'s off']
   for(const [name,faces] of Object.entries(groups)) if(faces.length) out.push('g '+name,...faces)
+  stats.entitySurfaceFaces=appendSurfaces(files,out,ids.size)
+  out[1]='# '+JSON.stringify(stats)
   return {stats,obj:out.join('\n')+'\n',faces:ids.size}
 }
 

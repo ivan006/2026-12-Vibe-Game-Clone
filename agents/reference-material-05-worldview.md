@@ -4,6 +4,8 @@
 
 Compile situations across time and viewpoints into a **worldview**. Keep track of shared landmarks, gaps and contradictions.
 
+The live worldview compiler keeps measured entity faces and UVs grouped by source situation.
+
 A **worldview** is what we understand about the whole world across multiple situations. The first [terrain tool](../reference%20material%20collection%20process/05-worldview/terrain.mjs) combines two named OBJ surfaces in a shared coordinate system.
 
 From `reference material collection process/`, run `node 05-worldview/terrain.mjs --demo` for an original test hill, or `node 05-worldview/terrain.mjs A.obj TerrainA B.obj TerrainB` with your own files and exact OBJ object names. Outputs stay local under `05-worldview/worldviews/`. Blue marks the first view, gold the overlap and green the second. Boundary vertices are split for colour.
