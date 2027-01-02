@@ -11,19 +11,7 @@ button,select,input[type=number]{background:#204252;color:inherit;font:600 14px 
 button,select,input{cursor:pointer}button:hover{border-color:white}button:disabled{opacity:.45;cursor:default}button.active,#generate{background:#79e4c6;color:#102736}#export{background:#ffdc74;color:#102736;padding:11px 18px}
 nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}output{float:right;color:#83e5ca;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:5px 0;accent-color:#77e2b2}input[type=checkbox]{accent-color:#77e2b2}p,figcaption{font-size:13px;color:#bdd4df;margin:8px 0 0}h2{font-size:17px;margin:0;color:#ffcf85}.line label{margin:0}.line select{max-width:52%}#seed{width:88px}#stats{color:#9ae6d2;text-align:center}#controls{margin-top:8px}#kind button{font-size:13px}#kind{gap:4px}#edit{color:#87e4cf}#reset{color:#ffbeac}
 @media(max-width:850px){section{grid-template-columns:1fr}figure{position:static}main{padding:10px}canvas{max-width:65vh;margin:10px auto}header nav{width:100%}figure,article{padding:10px}}
-.band{position:relative;height:30px;margin:0 0 4px}
-.band:before{content:"";position:absolute;inset:13px 9px;border-radius:4px;background:linear-gradient(to right,#426171 var(--start),var(--accent) var(--start) var(--end),#426171 var(--end))}
-.band input{appearance:none;position:absolute;top:0;margin:0;height:30px;width:calc(100% - 20px);background:none;pointer-events:none}
-.band input:last-child{right:0}
-.band input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--accent);border:3px solid #102736;outline:1px solid var(--accent);border-radius:50%;pointer-events:auto;cursor:grab}
-.band input::-moz-range-thumb{background:var(--accent);pointer-events:auto;cursor:grab}
-.band input:focus-visible{outline:1px dashed var(--accent)}
-.band input[type=range]{margin:0;left:0}.band input[type=range]:last-child{left:20px}
-#bands{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-#bands label{color:var(--accent);margin:0}#bands output{color:inherit}
-#bands input[type=checkbox]{accent-color:var(--accent)}
-#bands>div{min-width:0}.rangeHead{margin:10px 0 6px;border-top:1px solid #365765;padding-top:9px}
-@media(max-width:600px){#bands{grid-template-columns:1fr;gap:0}}
+#bands{display:flex;gap:12px;justify-content:center}#bands label{color:var(--accent)}
 [hidden]{display:none!important}
 #palette{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
 #palette button{padding:5px;font-size:12px}
@@ -44,17 +32,17 @@ nav>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:8px 0 0}o
 <select id="view" aria-label="View"><option>Terraces</option><option>Grayscale</option></select>
 <label><input id="markers" type="checkbox" checked> Anchors</label><label><input id="grid" type="checkbox"> Grid</label></div>
 <canvas id="board" width="650" height="650" aria-label="Stamp map"></canvas>
-<div id="stats"></div><div class="line rangeHead"><h2>Layer levels</h2><button id="defaults">Reset ranges</button></div><div id="bands"></div>
+<div id="stats"></div><div id="bands"></div>
 <figcaption>Click to stamp. Drag an anchor to move it. Shift-drag to lay a chain. Right-click an anchor to delete its group. Ponds take priority, then Mountains, then Mounds.</figcaption>
 </figure><aside>
 <article><div class="line"><h2>Stamp library</h2><button id="fresh">New stamp</button></div><div class="line" style="margin-top:10px"><select id="set" aria-label="Stamp set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option></select><button id="folder">Folder</button><button id="reload">Reload</button></div>
-<input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>Text grids · 0 leaves terrain untouched. Size 3 uses one vertex per number.</p>
+<input type="file" id="files" webkitdirectory multiple hidden><p id="source" role="status">Loading stamps…</p><p>Text grids · 0 leaves terrain untouched. One vertex per number.</p>
 <nav id="types" style="margin-top:10px"><button>Mountains</button><button>Mounds</button><button>Ponds</button></nav>
 <div id="palette"></div>
-<div class="line"><canvas id="preview" width="150" height="150"></canvas><div id="details"><h2 id="title"></h2><p id="info"></p><label>Size <output id="radius"></output><input id="size" type="range" min="1" max="6" value="2"></label></div></div>
+<div class="line"><canvas id="preview" width="150" height="150"></canvas><div id="details"><h2 id="title"></h2><p id="info"></p></div></div>
 <div id="angles"></div>
 <nav><button id="left">↶ Q</button><button id="flip">Mirror · F</button><button id="right">E ↷</button></nav>
-<label id="liftLabel">Mound offset <output id="liftV"></output><input id="lift" type="range" min="1" max="5"></label><div id="mountOpts" class="line" style="margin-top:9px"><label><input id="high" type="checkbox"> High peak</label><label><input id="glow" type="checkbox"> Glow shelf</label></div>
+<div id="mountOpts" class="line" style="margin-top:9px"><label><input id="glow" type="checkbox"> Glow shelf</label></div>
 <div class="line" style="margin-top:10px"><label for="sym">Linked copies</label><select id="sym"><option value="1">None</option><option value="2">Half turn</option><option value="4">Four-way</option></select></div>
 <p id="hint"></p><nav style="margin-top:8px"><button id="remove">Delete group</button></nav></article>
 <article><div class="line"><h2>Layout</h2><input type="number" min="1" max="999999" value="42" id="seed" aria-label="Seed"></div>
@@ -69,9 +57,9 @@ const N=65,L=N*N,bins=[0,48,96,128,152,176,211,245,255],levels=new Uint8Array(L)
 const colours=['#228fb3','#47865b','#65a95d','#8bc563','#b9d66e','#e2cd73','#cc925d','#9f6552','#fff0ce']
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 
-const key='tea.stamp.basin.v1',names=['Ponds','Mounds','Mountains'],defaults=()=>[[1,1],[2,6],[7,9]]
+const key='tea.stamp.basin.v1',names=['Ponds','Mounds','Mountains']
 const shapes=['01','02','03'],prefix=['pond','mound','mountain']
-const bundled={"1/mound-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 3 3 3 0 0 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 0 0 3 3 3 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/mound-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 3 3 4 4 4 4 4 3 3 0 0\r\n0 0 0 3 3 4 4 4 3 3 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/mound-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 3 4 4 4 3 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0","1/mountain-2.txt":"0 0 8 8 3\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0","1/mountain-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 7 7 7 7 7 7 7 0\r\n0 0 0 0 0 7 8 8 8 8 8 7 0\r\n0 0 0 0 0 7 8 7 7 7 7 7 0\r\n0 0 0 0 0 7 8 7 0 0 0 0 0\r\n0 0 0 0 0 7 8 7 0 0 0 0 0\r\n0 0 0 0 0 7 8 7 0 0 0 0 0\r\n0 0 0 0 0 7 7 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/pond-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/pond-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","1/pond-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 1 1 0 0 0 0\r\n0 0 0 0 0 0 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 0 0 0 0 0 0\r\n0 0 0 0 1 1 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mound-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 3 4 4 4 4 3 0 0 0 0\r\n0 0 0 3 3 3 4 4 3 0 0 0 0\r\n0 0 0 0 0 3 3 4 3 0 0 0 0\r\n0 0 0 0 0 0 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mound-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 3 3 3 0 0 0 0 0 0\r\n0 0 0 3 3 3 3 3 3 3 0 0 0\r\n0 0 3 3 3 4 4 4 3 3 3 0 0\r\n0 0 3 3 4 4 4 4 4 3 3 0 0\r\n0 0 3 3 3 4 4 4 3 3 3 0 0\r\n0 0 0 3 3 3 3 3 3 3 0 0 0\r\n0 0 0 0 3 3 3 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mound-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 3 3 3 3 3 3 3 3 3 0 0\r\n0 3 3 3 4 4 4 4 4 3 3 3 0\r\n0 3 3 4 4 4 4 4 4 4 3 3 0\r\n0 3 3 3 4 4 4 4 4 3 3 3 0\r\n0 0 3 3 3 3 3 3 3 3 3 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mountain-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 7 8 8 8 8 8 7 0\r\n0 0 0 0 0 8 8 8 8 8 8 7 0\r\n0 0 0 0 0 8 8 8 8 8 8 7 0\r\n0 0 0 0 0 8 8 8 0 0 0 0 0\r\n0 0 0 0 0 8 8 8 0 0 0 0 0\r\n0 0 0 0 0 8 8 8 0 0 0 0 0\r\n0 0 0 0 0 7 7 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mountain-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 7 7 8 8 8 8 8 7 7 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/mountain-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 7 7 7 7 7 7 7 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 7 8 8 8 8 8 7 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 7 7 7 7 7 7 7 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/pond-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 1 1 0 0 0 0\r\n0 0 0 0 0 0 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 0 0 0 0 0 0\r\n0 0 0 0 1 1 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/pond-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 1 1 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","2/pond-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 1 1 1 1 1 1 1 1 1 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mound-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 3 3 0 3 3 0 3 0 0 0\r\n0 0 3 3 3 4 4 3 4 3 3 0 0\r\n0 0 3 3 4 4 4 4 4 3 3 3 0\r\n0 3 3 3 4 4 3 4 4 3 3 3 0\r\n0 0 0 0 3 3 0 3 3 0 3 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mound-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 3 0 0 0 0 0 0\r\n0 0 0 0 0 3 4 3 3 4 3 3 0\r\n0 0 0 0 0 4 4 4 4 4 4 4 0\r\n0 0 0 0 0 4 4 3 4 3 3 3 0\r\n0 0 0 0 3 3 4 4 0 0 0 0 0\r\n0 0 0 0 3 3 4 4 0 0 0 0 0\r\n0 0 0 0 0 3 4 4 0 0 0 0 0\r\n0 0 0 0 0 3 4 3 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mound-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 3 3 3 3 3 0 3 0 0 0\r\n0 0 0 3 3 4 4 3 3 3 0 0 0\r\n0 0 3 3 3 4 4 4 4 3 0 0 0\r\n0 0 0 3 3 4 4 4 4 3 0 0 0\r\n0 0 0 0 3 3 3 3 3 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mountain-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 7 7 0 0 0 0 0\r\n0 0 0 7 7 7 7 7 7 7 0 0 0\r\n0 0 0 7 7 8 8 8 7 7 0 0 0\r\n0 0 0 7 7 8 8 8 8 7 0 0 0\r\n0 0 0 7 7 8 8 8 8 7 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 7 0 0 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mountain-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 7 0 0 0 0 0\r\n0 0 0 0 0 0 7 7 7 7 0 0 0\r\n0 0 0 7 7 7 7 8 8 8 0 0 0\r\n0 0 7 7 8 8 7 8 8 7 0 0 0\r\n0 0 7 7 8 8 7 7 7 0 0 0 0\r\n0 0 0 7 8 7 7 0 0 0 0 0 0\r\n0 0 0 0 7 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/mountain-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 7 7 0 0 0 0 0\r\n0 0 0 0 7 7 7 7 0 0 0 0 0\r\n0 0 0 7 7 8 8 7 7 7 0 0 0\r\n0 0 0 0 7 8 8 8 7 7 0 0 0\r\n0 0 0 0 7 8 8 8 7 0 0 0 0\r\n0 0 0 0 7 7 7 7 7 0 0 0 0\r\n0 0 0 0 0 0 0 7 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/pond-1.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 1 1 1 1 1 0 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/pond-2.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 1 1 0 0 0 0 0\r\n0 0 0 0 0 0 1 1 1 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 0 0 0 0\r\n0 0 1 1 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 0 0 0 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0","3/pond-3.txt":"0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 1 0 0 0 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 1 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 1 1 1 1 1 1 1 0 0 0\r\n0 0 0 0 1 1 1 1 1 0 0 0 0\r\n0 0 0 0 1 1 0 1 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0\r\n0 0 0 0 0 0 0 0 0 0 0 0 0"}
+const bundled={"1/mound-1.txt":"0 0 3 3 3 0 0\n0 3 3 3 3 3 0\n3 3 4 4 4 3 3\n3 3 4 4 4 3 3\n3 3 4 4 4 3 3\n0 3 3 3 3 3 0\n0 0 3 3 3 0 0","1/mound-2.txt":"0 0 3 3 3 3 3 0 0\n0 3 3 4 4 4 3 3 0\n3 3 4 4 4 4 4 3 3\n0 3 3 4 4 4 3 3 0\n0 0 3 3 3 3 3 0 0","1/mound-3.txt":"0 0 0 3 3 3\n0 0 3 3 4 3\n3 3 3 4 4 3\n3 4 4 4 3 3\n3 3 3 4 4 3\n0 0 3 3 4 3\n0 0 0 3 3 3","1/mountain-1.txt":"0 7 7 7\n7 8 8 7\n7 8 8 7\n7 7 7 0","1/mountain-2.txt":"0 0 8 8 3\n8 8 9 9 8\n8 8 9 9 8\n0 0 8 8 0","1/mountain-3.txt":"7 7 7 7 7 7 7\n7 8 8 8 8 8 7\n7 8 7 7 7 7 7\n7 8 7 0 0 0 0\n7 8 7 0 0 0 0\n7 8 7 0 0 0 0\n7 7 7 0 0 0 0","1/pond-1.txt":"0 1 1 1 1 1 0\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n0 1 1 1 1 1 0","1/pond-2.txt":"0 0 1 1 1 0 0\n0 1 1 1 1 1 0\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n0 1 1 1 1 1 0\n0 0 1 1 1 0 0","1/pond-3.txt":"0 0 0 0 1 1 0\n0 0 0 1 1 1 1\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n1 1 1 1 0 0 0\n0 1 1 0 0 0 0","2/mound-1.txt":"0 0 0 3 3 3\n0 0 3 3 4 3\n3 3 3 4 4 3\n3 4 4 4 4 3\n3 3 3 4 4 3\n0 0 3 3 4 3\n0 0 0 3 3 3","2/mound-2.txt":"0 0 3 3 3 0 0 0 0\n0 3 3 3 3 3 3 3 0\n3 3 3 4 4 4 3 3 3\n3 3 4 4 4 4 4 3 3\n3 3 3 4 4 4 3 3 3\n0 3 3 3 3 3 3 3 0\n0 0 3 3 3 0 0 0 0","2/mound-3.txt":"0 3 3 3 3 3 3 3 3 3 0\n3 3 3 4 4 4 4 4 3 3 3\n3 3 4 4 4 4 4 4 4 3 3\n3 3 3 4 4 4 4 4 3 3 3\n0 3 3 3 3 3 3 3 3 3 0","2/mountain-1.txt":"7 8 8 8 8 8 7\n8 8 8 8 8 8 7\n8 8 8 8 8 8 7\n8 8 8 0 0 0 0\n8 8 8 0 0 0 0\n8 8 8 0 0 0 0\n7 7 7 0 0 0 0","2/mountain-2.txt":"0 0 7 7 7 7 7 0 0\n0 7 7 8 8 8 7 7 0\n7 7 8 8 8 8 8 7 7\n0 7 7 8 8 8 7 7 0\n0 0 7 7 7 7 7 0 0","2/mountain-3.txt":"0 7 7 7 7 7 0\n7 7 7 7 7 7 7\n7 7 8 8 8 7 7\n7 8 8 8 8 8 7\n7 7 8 8 8 7 7\n7 7 7 7 7 7 7\n0 7 7 7 7 7 0","2/pond-1.txt":"0 0 0 0 0 1 1 0 0\n0 0 0 0 1 1 1 1 0\n0 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1 0\n0 1 1 1 1 0 0 0 0\n0 0 1 1 0 0 0 0 0","2/pond-2.txt":"0 0 1 1 1 0 0\n0 1 1 1 1 1 0\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n1 1 1 1 1 1 1\n0 1 1 1 1 1 0\n0 0 1 1 1 0 0","2/pond-3.txt":"0 0 1 1 1 1 1 0 0\n1 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1 1\n0 0 1 1 1 1 1 0 0","3/mound-1.txt":"0 0 3 3 0 3 3 0 3 0 0\n0 3 3 3 4 4 3 4 3 3 0\n0 3 3 4 4 4 4 4 3 3 3\n3 3 3 4 4 3 4 4 3 3 3\n0 0 0 3 3 0 3 3 0 3 0","3/mound-2.txt":"0 0 3 0 0 0 0 0\n0 3 4 3 3 4 3 3\n0 4 4 4 4 4 4 4\n0 4 4 3 4 3 3 3\n3 3 4 4 0 0 0 0\n3 3 4 4 0 0 0 0\n0 3 4 4 0 0 0 0\n0 3 4 3 0 0 0 0","3/mound-3.txt":"0 3 3 3 3 3 0 3\n0 3 3 4 4 3 3 3\n3 3 3 4 4 4 4 3\n0 3 3 4 4 4 4 3\n0 0 3 3 3 3 3 0","3/mountain-1.txt":"0 0 0 7 7 0 0\n7 7 7 7 7 7 7\n7 7 8 8 8 7 7\n7 7 8 8 8 8 7\n7 7 8 8 8 8 7\n0 7 7 7 7 7 0\n0 7 0 0 7 0 0","3/mountain-2.txt":"0 0 0 0 0 7 0 0\n0 0 0 0 7 7 7 7\n0 7 7 7 7 8 8 8\n7 7 8 8 7 8 8 7\n7 7 8 8 7 7 7 0\n0 7 8 7 7 0 0 0\n0 0 7 0 0 0 0 0","3/mountain-3.txt":"0 0 0 7 7 0 0\n0 7 7 7 7 0 0\n7 7 8 8 7 7 7\n0 7 8 8 8 7 7\n0 7 8 8 8 7 0\n0 7 7 7 7 7 0\n0 0 0 0 7 0 0","3/pond-1.txt":"0 1 1 1 1 1 0 1\n0 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n0 0 1 1 1 1 1 0","3/pond-2.txt":"0 0 0 0 1 1 0\n0 0 0 0 1 1 1\n0 1 1 1 1 1 1\n1 1 1 1 1 1 1\n0 0 1 1 1 1 1\n0 0 1 1 1 1 1\n0 0 0 0 0 1 0","3/pond-3.txt":"0 0 0 0 1 0 0 0\n0 1 1 1 1 1 1 1\n0 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n0 1 1 1 1 1 1 1\n0 0 1 1 1 1 1 0\n0 0 1 1 0 1 0 0"}
 const filename=(g,i)=>prefix[g]+'-'+(i+1)+'.txt'
 const diskMode=location.protocol!=='file:'
 let textures,folderHandle,chosenFiles
@@ -124,8 +112,8 @@ $('reload').onclick=()=>{
 $('set').onchange=()=>{checkpoint();state.set=+$('set').value;sync();draw();persist()}
 
 const layerOf=d=>d.group
-const tool=type=>({type,group:type===5?0:type===4?1:2,r:3,angle:0,flip:false,high:false,glow:false,n:1})
-let state={format:'stamp-v1',set:1,points:[],ranges:defaults(),enabled:[true,true,true],seed:42,base:2}
+const tool=type=>({type,group:type===5?0:type===4?1:2,angle:0,flip:false,glow:false,n:1})
+let state={format:'stamp-v1',set:1,points:[],enabled:[true,true,true],seed:42,base:2}
 let brush=tool(0),selected=-1,drag=null,hover=null
 const historyBack=[],forward=[]
 function active(){return state.points[selected]||brush}
@@ -160,86 +148,52 @@ function visible(d){
  return solo<0?state.enabled[layerOf(d)]:layerOf(d)===solo
 }
 const bands=names.map((name,i)=>{
- const box=document.createElement('div')
- box.style.setProperty('--accent',['#72eaff','#bafa85','#ffbb6f'][i])
- box.innerHTML='<label><output></output><input type="checkbox"> '+name+'</label><div class="band"></div>'
- $('bands').append(box)
- const toggle=box.querySelector('input'),band=box.querySelector('.band')
- toggle.onchange=()=>{checkpoint();state.enabled[i]=toggle.checked;sync();draw();persist()}
- const handles=['min','max'].map((end,j)=>{
-  const el=document.createElement('input')
-  el.type='range';el.min=1;el.max=9;el.id=name+'-'+end;el.setAttribute('aria-label',name+' '+end+' level')
-  let changing=false
-  el.oninput=()=>{
-   if(!changing)checkpoint()
-   changing=true
-   const pair=state.ranges[i]
-   pair[j]=+el.value
-   if(pair[0]>pair[1])pair[1-j]=pair[j]
-   sync();draw();persist()
-  }
-  el.onchange=()=>changing=false
-  band.append(el);return el
- })
- return ()=>{
-  const [a,b]=state.ranges[i]
-  toggle.checked=state.enabled[i]
-  box.querySelector('output').value=a===b?a:a+'–'+b
-  handles[0].value=a;handles[1].value=b
-  const pos=n=>'calc('+((n-1)*12.5)+'% - '+((n-1)*2.5)+'px)'
-  band.style.setProperty('--start',pos(a));band.style.setProperty('--end','calc('+pos(b)+' + 20px)')
- }
+ const label=document.createElement('label'),toggle=document.createElement('input')
+ toggle.type='checkbox'
+ label.style.setProperty('--accent',['#72eaff','#bafa85','#ffbb6f'][i])
+ label.append(toggle,' '+name);$('bands').append(label)
+ toggle.onchange=()=>{checkpoint();state.enabled[i]=toggle.checked;draw();persist()}
+ return ()=>toggle.checked=state.enabled[i]
 })
-$('defaults').onclick=()=>{checkpoint();state.ranges=defaults();sync();draw();persist()}
-
 function generate(){
  state.enabled=[true,true,true];$("solo").selectedIndex=0
  let seed=state.seed
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  selected=-1;state.points=[]
- function put(type,x,y,angle,r,high=false,glow=false,n=4){
-  state.points.push({...tool(type),type:type===3?0:type===4?1:type===5?0:type,x,y,r,angle,high,glow,n})
+ function put(type,x,y,angle,glow=false,n=4){
+  state.points.push({...tool(type),type:type===3?0:type===4?1:type===5?0:type,x,y,angle,glow,n})
  }
  const inset=3+Math.floor(random()*3)
- put(2,inset,inset,0,3,true)
- put(1,inset+7,inset,0,2,true)
- put(1,inset,inset+7,2,2,true)
- put(0,12,15,1,2,true)
- put(0,16,12,5,2,true)
- put(1,22+Math.floor(random()*4),17,Math.floor(random()*4),2,false,true)
- put(3,10,23+Math.floor(random()*4),0,2,false,true)
- put(5,28+Math.floor(random()*7),7,Math.floor(random()*4),3)
- put(4,22,26,1,3)
- put(4,32,32,0,5,false,false,1)
+ put(2,inset,inset,0)
+ put(1,inset+7,inset,0)
+ put(1,inset,inset+7,2)
+ put(0,12,15,0)
+ put(0,16,12,4)
+ put(1,22+Math.floor(random()*4),17,2*Math.floor(random()*4),true)
+ put(3,10,23+Math.floor(random()*4),0,true)
+ put(5,28+Math.floor(random()*7),7,2*Math.floor(random()*4))
+ put(4,22,26,2)
+ put(4,32,32,0,false,1)
  sync();draw();persist()
 }
-// Evaluate the shape in local coordinates so rotations do not accumulate resampling errors.
+// Integer quarter turns keep every occupied cell, including even-sized grids.
 function footprint(d,j,visit){
  const {w,h,pixels}=textures[state.set+'/'+filename(d.group,d.type)]
- const a=(d.angle+j*8/d.n)*Math.PI/4,c=Math.cos(a),s=Math.sin(a)
- const step=3/d.r,bound=Math.ceil(Math.hypot(w,h)/(2*step))
- for(let y=-bound;y<=bound;y++)for(let x=-bound;x<=bound;x++){
-  const u=Math.floor((x*c+y*s)*step*(d.flip?-1:1)+w/2+1e-8)
-  const v=Math.floor((y*c-x*s)*step+h/2+1e-8)
-  if(u<0||v<0||u>=w||v>=h)continue
+ const turns=(d.angle/2+j*4/d.n)%4
+ for(let v=0;v<h;v++)for(let u=0;u<w;u++){
   const height=pixels[v*w+u]
-  if(height)visit(x,y,height)
+  if(!height)continue
+  let x=(u-Math.floor(w/2))*(d.flip?-1:1),y=v-Math.floor(h/2)
+  for(let i=0;i<turns;i++) [x,y]=[-y,x]
+  visit(x,y,height)
  }
-}
-function stampLevel(d,t){
- // Mixed grids may include land at the foot of a mountain.
- const group=t===1?0:t<7?1:2
- const [lo,hi]=state.ranges[group]
- if(group===2&&d.group===2&&d.high)t=Math.max(t,hi-1+(t>=8?1:0))
- if(group===1&&d.group===1)t+=(d.lift||2)-2
- return clamp(t,lo,hi)
 }
 const fields=names.map(()=>new Uint8Array(L)),shelves=new Uint8Array(L)
 function raster(d,j,x,y,put){
  footprint(d,j,(dx,dy,inner)=>{
   const px=x+dx,py=y+dy
   if(px<0||py<0||px>=N||py>=N)return
-  put(px,py,stampLevel(d,inner),inner)
+  put(px,py,inner,inner)
  })
 }
 function terrain(){
@@ -253,10 +207,10 @@ function terrain(){
     for(let b=Math.max(0,py-1);b<=Math.min(64,py+1);b++)shelves[b*N+a]=1
   })
  })
- const [water,land,rock]=fields,base=clamp(state.base,...state.ranges[1])
+ const [water,land,rock]=fields,base=state.base
  for(let k=0;k<L;k++){
   const glow=state.enabled[2]&&shelves[k]&&!rock[k]?1:0
-  land[k]=Math.max(land[k],clamp(base+glow,...state.ranges[1]))
+  land[k]=Math.max(land[k],Math.min(9,base+glow))
   levels[k]=(state.enabled[0]&&water[k])||(state.enabled[2]&&rock[k])||(state.enabled[1]?land[k]:base)
  }
 }
@@ -301,13 +255,13 @@ function thumbnail(c,d){
  const g=c.getContext('2d'),sz=c.width
  g.clearRect(0,0,sz,sz)
  const pixels=[]
- footprint(d,0,(x,y,inner)=>pixels.push([x,y,stampLevel(d,inner)]))
+ footprint(d,0,(x,y,inner)=>pixels.push([x,y,inner]))
  const bound=Math.max(0,...pixels.map(([x,y])=>Math.max(Math.abs(x),Math.abs(y))))
  const step=sz/(2*bound+3),start=Math.floor((sz-step)/2)
  function tile(x,y,h){
   g.fillStyle=colours[h-1];g.fillRect(start+x*step,start+y*step,step,step)
  }
- if(d.group===2&&d.glow)for(const [x,y] of pixels)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tile(x+a,y+b,clamp(state.base+1,...state.ranges[1]))
+ if(d.group===2&&d.glow)for(const [x,y] of pixels)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tile(x+a,y+b,Math.min(9,state.base+1))
  pixels.forEach(([x,y,h])=>tile(x,y,h))
 }
 function update(fn){
@@ -327,9 +281,9 @@ const palette=shapes.map((name,i)=>{
  return btn
 })
 Array.from($('types').children).forEach((b,i)=>b.onclick=()=>update(d=>d.group=2-i))
-const angles=Array.from({length:8},(_,i)=>{
- const b=document.createElement('button');b.textContent=i*45+'°';$('angles').append(b)
- b.onclick=()=>update(d=>d.angle=i)
+const angles=Array.from({length:4},(_,i)=>{
+ const b=document.createElement('button');b.textContent=i*90+'°';$('angles').append(b)
+ b.onclick=()=>update(d=>d.angle=i*2)
  return b
 })
 function sync(){
@@ -338,37 +292,37 @@ function sync(){
  const d=active()
  $('title').textContent=(selected<0?'New':'#'+(selected+1))+' · '+filename(d.group,d.type)
  const grid=textures[state.set+'/'+filename(d.group,d.type)]
- $('info').textContent=grid.w+' × '+grid.h+' · '+d.angle*45+'° · '+(d.r===3?'Native size':'Scaled')
+ $('info').textContent=grid.w+' × '+grid.h+' · '+d.angle*45+'°'
  $('hint').textContent=selected<0?'Place a stamp or pick an anchor to edit.':'Editing this group. Choose New stamp to prepare the next one.'
  $('remove').disabled=selected<0
  $('sym').value=d.n;$('seed').value=state.seed
- $('size').value=d.r;$('radius').value=d.r
+
  $('base').value=state.base;$('baseV').value=state.base
  $('flip').classList.toggle('active',d.flip)
- $('high').checked=d.high;$('glow').checked=d.glow
+ $('glow').checked=d.glow
  $('mountOpts').hidden=d.group!==2
- $('liftLabel').hidden=d.group!==1
- $('lift').value=d.lift||2;$('liftV').value=(d.lift||2)-2
- angles.forEach((b,i)=>b.classList.toggle('active',d.angle===i))
+
+
+ angles.forEach((b,i)=>b.classList.toggle('active',d.angle===i*2))
  Array.from($('types').children).forEach((b,i)=>b.classList.toggle('active',d.group===2-i))
  palette.forEach((b,i)=>{
   b.classList.toggle('active',i===d.type)
-  thumbnail(b.firstChild,{...d,type:i,r:3})
+  thumbnail(b.firstChild,{...d,type:i})
  })
  thumbnail($('preview'),d)
 }
-function turn(dir){update(d=>d.angle=(d.angle+dir+8)%8)}
+function turn(dir){update(d=>d.angle=(d.angle+dir*2+8)%8)}
 $('left').onclick=()=>turn(-1);$('right').onclick=()=>turn(1)
 $('flip').onclick=()=>update(d=>d.flip=!d.flip)
-for(const id of ['glow','high'])$(id).onchange=()=>update(d=>d[id]=$(id).checked)
+for(const id of ['glow'])$(id).onchange=()=>update(d=>d[id]=$(id).checked)
 $('sym').onchange=()=>update(d=>d.n=+$('sym').value)
-for(const id of ['size','lift','base']){
+for(const id of ['base']){
  let changing=false
  $(id).oninput=()=>{
   if(!changing&&(id==='base'||selected>=0))checkpoint()
   changing=true
   if(id==='base')state.base=+$(id).value
-  else active()[id==='size'?'r':'lift']=+$(id).value
+
   brush={...active()};sync();draw();persist()
  }
  $(id).onchange=()=>changing=false
@@ -410,6 +364,10 @@ function hit(x,y){
  })
  return found
 }
+function chainSpacing(){
+ const {w,h}=textures[state.set+'/'+filename(brush.group,brush.type)]
+ return Math.max(1,Math.floor(Math.min(w,h)*.7))
+}
 function place(x,y){
  if(state.points.length>=500){$('status').textContent='500 group limit reached.';return false}
  state.enabled[brush.group]=true
@@ -439,7 +397,7 @@ canvas.onpointermove=e=>{
  if(!canvas.hasPointerCapture(e.pointerId))return
  const [x,y]=pos(e)
  if(drag.chain){
-  const count=Math.floor(Math.hypot(x-drag.x,y-drag.y)/Math.max(1,brush.r*1.3))
+  const count=Math.floor(Math.hypot(x-drag.x,y-drag.y)/chainSpacing())
   if(!count)return
   for(let k=1;k<=count;k++)if(!place(Math.round(drag.x+(x-drag.x)*k/count),Math.round(drag.y+(y-drag.y)*k/count)))break
   drag.x=x;drag.y=y
@@ -465,17 +423,21 @@ $('save').onclick=()=>download('data:application/json;charset=utf-8,'+encodeURIC
 $('load').onclick=()=>$('file').click()
 function validate(s){
  function valid(o,fields){return fields.every(([k,,min,max])=>Number.isFinite(o[k])&&o[k]>=min&&o[k]<=max)}
- s.ranges??=defaults();s.enabled??=[true,true,true]
- if(!Array.isArray(s.ranges)||s.ranges.length!==3||!s.ranges.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=1&&p[1]<=9&&p[0]<=p[1]))throw Error()
+ delete s.ranges;s.enabled??=[true,true,true]
+
  if(!Array.isArray(s.enabled)||s.enabled.length!==3||!s.enabled.every(v=>typeof v==='boolean'))throw Error()
  const integer=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
  if(s.format!=='stamp-v1'||!Array.isArray(s.points)||s.points.length>500||!integer(s.seed,1,999999)||!integer(s.base,1,9))throw Error()
- for(const d of s.points)if(!integer(d.x,0,64)||!integer(d.y,0,64)||!integer(d.group,0,2)||!integer(d.type,0,5)||!integer(d.angle,0,7)||!integer(d.r,1,6)||![1,2,4].includes(d.n)||![d.flip,d.glow,d.high].every(v=>typeof v==='boolean')||!integer(d.lift??2,1,5))throw Error()
+ for(const d of s.points)if(!integer(d.x,0,64)||!integer(d.y,0,64)||!integer(d.group,0,2)||!integer(d.type,0,5)||!integer(d.angle,0,7)||![1,2,4].includes(d.n)||![d.flip,d.glow].every(v=>typeof v==='boolean'))throw Error()
  if(s.set==null){
   s.set=1
   for(const d of s.points)d.type=[0,1,2,0,1,0][d.type]
  }
  if(!integer(s.set,1,3)||s.points.some(d=>d.type>2))throw Error()
+ for(const d of s.points){
+  d.angle=(Math.round(d.angle/2)*2)%8
+  delete d.r;delete d.high;delete d.lift
+ }
  return s
 }
 $('file').onchange=async()=>{
