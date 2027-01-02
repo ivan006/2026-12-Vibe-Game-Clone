@@ -2,6 +2,17 @@
 
 Helping an AI see beyond screenshots is a labor of love. It helps us understand what it means to see in the first place. I call this framework **The 5 stages of awareness**. — Ivan
 
+```
+our awareness system has 5 layers
+1. run world
+2. scout for relevant info
+3. understand info to form observations
+4. compile observations into a situation
+5. compile situation into worldview
+```
+
+- Quote by Ivan
+
 Playing brings new parts of the world into view. **Scout** means searching the information already available. Walking around a hill changes what we can see. Selecting the terrain readings from that view is scouting.
 
 1. [Run World](reference-material-01-run-world.md) — Run the game. Its runtime variables describe what is available to inspect at this moment. · [Folder](../reference%20material%20collection%20process/01-run-world/)
